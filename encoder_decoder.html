@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full-Unicode Base-52 Cipher & PNG Steganography Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-brand-600 p-2 rounded-xl text-white shadow-lg shadow-brand-500/30">
+          <i class="fa-solid fa-globe text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-white">Full-Unicode Base-52 Cipher & Stego Engine</h1>
+          <p class="text-xs text-slate-400">100% Unicode (<span class="text-brand-400 font-mono">U+0000–U+10FFFF</span>) • Pure <span class="text-emerald-400 font-mono">A–Z / a–z</span> • PNG LSB Steganography</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 text-xs">
+        <span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <i class="fa-solid fa-infinity text-brand-500 mr-1"></i> 1,114,112 Codepoints
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Control Panel & Input -->
+    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+      
+      <!-- Mode Switcher Tabs & Options -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="tabEncode" onclick="setMode('encode')" class="px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-lock"></i> Encode Unicode → Base-52
+          </button>
+          <button type="button" id="tabDecode" onclick="setMode('decode')" class="px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2">
+            <i class="fa-solid fa-unlock"></i> Decode Base-52 → Unicode
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="spaceGroupingToggle" onchange="refreshOutputFormatting()" class="rounded bg-slate-900 border-slate-700 text-brand-600 focus:ring-brand-500">
+            <span>Space-Group 4-Char Blocks</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none" title="Append a 2-character Base-52 integrity checksum">
+            <input type="checkbox" id="checksumToggle" checked class="rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-emerald-500">
+            <span>2-Char Base-52 Checksum</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Seed & Passphrase Security Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- 12-Char Base-52 Seed Box -->
+        <div id="seedControlRow" class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-dice text-brand-400"></i>
+            <div>
+              <div class="text-xs font-semibold text-slate-200">12-Char Base-52 Seed Prefix</div>
+              <div class="text-[11px] text-slate-400">52¹² keyspace prepended to output</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input 
+              type="text" 
+              id="seedInput" 
+              maxlength="12" 
+              autocomplete="off"
+              placeholder="Auto-random"
+              class="w-36 bg-slate-950 border border-slate-700 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-lg px-2.5 py-1.5 font-mono text-xs text-center text-amber-300 placeholder-slate-500 tracking-wider"
+            />
+            <button type="button" onclick="rollNewSeedInput()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition" title="Roll random 12-char Base-52 seed">
+              <i class="fa-solid fa-shuffle text-brand-400"></i>
+            </button>
+            <button type="button" onclick="clearSeedInput()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-lg border border-slate-700 transition" title="Reset to auto-random on submit">
+              Auto
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Passphrase Salt (Autofill-proof) -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-key text-emerald-400"></i>
+            <div>
+              <div class="text-xs font-semibold text-slate-200">Optional Passphrase Salt</div>
+              <div class="text-[11px] text-slate-400">Leave blank for seed-only, or lock with a secret key</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input 
+              type="text" 
+              id="passphraseInput" 
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="No passphrase (public)"
+              class="w-44 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg px-2.5 py-1.5 font-mono text-xs text-emerald-300 placeholder-slate-500"
+            />
+            <button type="button" onclick="togglePassphraseMask()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition" title="Mask/Unmask Passphrase">
+              <i id="passEyeIcon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-Detect Banner -->
+      <div id="autoDetectBanner" class="hidden p-2.5 bg-brand-950/50 border border-brand-700/70 rounded-xl text-xs text-brand-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i>
+          <span>Looks like you pasted a Base-52 cipher string while in Encode mode.</span>
+        </div>
+        <button type="button" onclick="switchToDecodeNow()" class="px-3 py-1 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg transition">
+          Switch to Decode
+        </button>
+      </div>
+
+      <form id="codecForm" onsubmit="handleProcess(event)" autocomplete="off" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="mainInput" id="inputLabel" class="block text-sm font-semibold text-slate-300">
+              Enter Any Unicode Text to Encode
+              <span class="text-xs font-normal text-slate-400 ml-1">(Supports every Unicode character, CJK, ancient scripts, math & ZWJ emojis)</span>
+            </label>
+            <span id="liveCharCounter" class="text-xs font-mono text-slate-400">0 codepoints</span>
+          </div>
+          <div class="relative">
+            <textarea 
+              id="mainInput" 
+              rows="4" 
+              oninput="handleLiveInput(this.value)"
+              placeholder="e.g. Every Unicode symbol works: 👨‍👩‍👧‍👦 漢字 한글 العربية हिन्दी Ελληνικά 𓂀 𝄞 ∑∫∞!"
+              class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl p-3 font-mono text-sm sm:text-base text-slate-100 placeholder-slate-600 transition resize-y"
+              required></textarea>
+            <div class="absolute right-3 bottom-3 flex space-x-2">
+              <button type="button" onclick="clearInput()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition border border-slate-700 flex items-center gap-1">
+                <i class="fa-solid fa-eraser"></i> Clear
+              </button>
+              <button type="button" onclick="swapInputOutput()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition border border-slate-700 flex items-center gap-1">
+                <i class="fa-solid fa-right-left"></i> Swap Result to Input
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets and Submit -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Presets</label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="loadProjectTestText()" class="px-2.5 py-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition">Original Scratch Test Text</button>
+              <button type="button" onclick="loadFullUnicodeSample()" class="px-2.5 py-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition">Full Unicode Planes & CJK/Emoji Sample</button>
+            </div>
+          </div>
+
+          <div class="flex items-end">
+            <button 
+              type="submit" 
+              id="runBtn"
+              class="w-full bg-brand-600 hover:bg-brand-500 text-white font-semibold py-2 px-4 rounded-xl shadow-lg shadow-brand-600/30 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt"></i> <span id="runBtnText">Encode to Base-52</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Warning / Error Alert -->
+      <div id="errorAlert" class="hidden mt-4 p-3 bg-rose-950/50 border border-rose-800/80 rounded-xl text-rose-300 text-sm flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="errorMsg">Invalid input</span>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <div id="resultsWrapper" class="hidden space-y-6">
+
+      <!-- Summary Metrics Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <span>Active Base-52 Seed</span>
+            <i class="fa-solid fa-key text-amber-400"></i>
+          </div>
+          <div id="metricSeed" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono tracking-wider break-all">AAAAAAAAAAAA</div>
+          <p id="metricSeedNote" class="text-xs text-slate-500 mt-1">12-char Base-52 key</p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <span>Codepoints Processed</span>
+            <i class="fa-solid fa-font text-emerald-500"></i>
+          </div>
+          <div id="metricCharCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">0</div>
+          <p class="text-xs text-slate-500 mt-1">0 skipped (100% Unicode)</p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <span>Checksum Status</span>
+            <i class="fa-solid fa-check-double text-brand-500"></i>
+          </div>
+          <div id="metricChecksum" class="text-xl sm:text-2xl font-bold text-slate-200 font-mono">Verified</div>
+          <p id="metricChecksumNote" class="text-xs text-slate-500 mt-1">2-char Base-52 guard</p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <span>Base-52 String Length</span>
+            <i class="fa-solid fa-hashtag text-purple-500"></i>
+          </div>
+          <div id="metricDigitLength" class="text-2xl sm:text-3xl font-extrabold text-purple-400 font-mono">0</div>
+          <p class="text-xs text-slate-500 mt-1">12-char seed + 4 chars/codepoint</p>
+        </div>
+      </div>
+
+      <!-- Primary Output Box -->
+      <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-terminal text-brand-500"></i> Output Result
+            </h2>
+            <p id="outputSubtitle" class="text-xs text-slate-400">Generated output stream</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyResultToClipboard()" class="px-3 py-1.5 text-xs bg-brand-600 hover:bg-brand-500 text-white font-medium rounded-xl shadow transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Result
+            </button>
+            <button type="button" onclick="downloadTXT()" class="px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-lines text-indigo-400"></i> Export TXT
+            </button>
+            <button type="button" onclick="downloadCSV()" class="px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv text-emerald-500"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="outputDisplay" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-4 font-mono text-sm sm:text-base text-emerald-300 break-all select-all min-h-[5rem] max-h-64 overflow-y-auto whitespace-pre-wrap"></div>
+      </section>
+
+      <!-- Character-by-Character Token Breakdown -->
+      <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-brand-500"></i> Base-52 Codepoint Mapping Log
+            </h2>
+            <p class="text-xs text-slate-400">Each Unicode codepoint (<code class="text-brand-400">U+0000–U+10FFFF</code>) is permuted via Feistel cipher for seed <span id="logSeedLabel" class="text-amber-300 font-mono"></span> and encoded as a 4-letter Base-52 block</p>
+          </div>
+          <div class="text-xs text-slate-400">
+            Showing <span id="displayedCount" class="font-semibold text-slate-200">0</span> tokens
+          </div>
+        </div>
+
+        <div id="tokenGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 max-h-96 overflow-y-auto pr-1 font-mono text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PNG LSB Steganography Section -->
+    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-emerald-600/20 border border-emerald-500/30 p-2.5 rounded-xl text-emerald-400">
+            <i class="fa-solid fa-image text-lg"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-100 text-base">PNG Image Steganography (LSB Pixel Vault)</h2>
+            <p class="text-xs text-slate-400">Hide your Base-52 cipher string invisibly inside lossless PNG pixel RGB bits, or extract and decode from a stego-PNG</p>
+          </div>
+        </div>
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+          <i class="fa-solid fa-eye-slash text-emerald-400 mr-1"></i> Lossless PNG Only
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Hide Cipher in PNG -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-sm text-emerald-300 flex items-center gap-2">
+              <i class="fa-solid fa-file-arrow-up"></i> 1. Hide Cipher Inside Image
+            </h3>
+            <button type="button" onclick="generateDefaultCoverImage()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">
+              <i class="fa-solid fa-wand-magic-sparkles text-brand-400 mr-1"></i> Auto-Generate Cover
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs text-slate-400">Select Cover Image (PNG, JPG, WebP — exported as lossless PNG)</label>
+            <input 
+              type="file" 
+              id="coverImageInput" 
+              accept="image/*" 
+              onchange="handleCoverImageUpload(event)"
+              class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-500 cursor-pointer bg-slate-950 border border-slate-800 rounded-lg p-1.5"
+            />
+          </div>
+
+          <div id="coverPreviewBox" class="hidden space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span id="coverDimensionsLabel">0 × 0 px</span>
+              <span id="coverCapacityLabel" class="text-emerald-400 font-mono">Capacity: 0 chars</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-center max-h-48 overflow-hidden">
+              <img id="coverPreviewImg" alt="Cover preview" class="max-h-44 rounded-lg object-contain" />
+            </div>
+          </div>
+
+          <button 
+            type="button" 
+            onclick="embedCipherIntoPng()" 
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+            <i class="fa-solid fa-download"></i> Embed Active Base-52 Cipher & Download PNG
+          </button>
+          <p class="text-[11px] text-slate-500">
+            Note: Always send the downloaded <code class="text-slate-300">.png</code> as an uncompressed file attachment so messaging apps do not re-compress its pixels.
+          </p>
+        </div>
+
+        <!-- Right: Extract Cipher from PNG -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-4">
+          <h3 class="font-semibold text-sm text-brand-300 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass"></i> 2. Extract & Decode From Stego-PNG
+          </h3>
+
+          <div class="space-y-2">
+            <label class="block text-xs text-slate-400">Upload a Stego-PNG containing a hidden Base-52 cipher</label>
+            <input 
+              type="file" 
+              id="stegoImageInput" 
+              accept="image/png,image/*" 
+              onchange="handleStegoImageUpload(event)"
+              class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer bg-slate-950 border border-slate-800 rounded-lg p-1.5"
+            />
+          </div>
+
+          <div id="stegoStatusBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 space-y-1.5 min-h-[7.5rem] flex flex-col justify-center">
+            <div class="flex items-center gap-2 text-slate-300 font-medium">
+              <i class="fa-solid fa-circle-info text-brand-400"></i>
+              <span>Ready to inspect PNG pixels</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              When you upload a stego-PNG, this tool reads the 32-bit length header from the RGB Least Significant Bits, extracts the Base-52 cipher string, and automatically decodes it (applying your Passphrase Salt if one is entered above).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Base-52 Alphabet & Architecture Reference Accordion -->
+    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <button type="button" onclick="toggleCharTable()" class="w-full flex items-center justify-between text-left">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-book text-brand-500"></i>
+          <span class="font-bold text-slate-200 text-sm">Inspect Base-52 Alphabet & Full-Unicode Permutation Math</span>
+        </div>
+        <i id="charTableChevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+      </button>
+      <div id="charTablePanel" class="hidden mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="text-brand-400 font-bold">Base-52 Digit Set (Values 0 – 51)</div>
+          <div class="text-slate-300 break-all leading-relaxed">0–25: ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>26–51: abcdefghijklmnopqrstuvwxyz</div>
+        </div>
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="text-amber-400 font-bold">Bijective Unicode Space Mapping</div>
+          <div class="text-slate-300 leading-relaxed">Unicode Scalar Space: 1,114,112 codepoints (0x000000 – 0x10FFFF).<br>4-Letter Base-52 Capacity: 52⁴ = 7,311,616 unique blocks.<br>Bijective 6-round Feistel permutation maps every codepoint 1-to-1 across the 52⁴ space.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      Full-Unicode Base-52 Cipher & PNG Steganography Engine — Supports all 1,114,112 Unicode codepoints (Planes 0–16) with lossless RGB LSB embedding.
+    </div>
+  </footer>
+
+  <!-- Hidden Offscreen Canvas for Steganography -->
+  <canvas id="stegoCanvas" class="hidden"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-slate-100 border border-slate-700 px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none flex items-center gap-2 z-50 text-sm">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastText">Action completed successfully</span>
+  </div>
+
+  <script>
+    const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const BASE = 52;
+    const SEED_LEN = 12;
+    const BLOCK_LEN = 4;
+    const CHECKSUM_LEN = 2;
+    const MAX_UNICODE = 0x110000;
+    const FEISTEL_HALF = 2704; // 52^2
+
+    function intToBase52(num, length) {
+      let n = num;
+      const chars = new Array(length);
+      for (let i = length - 1; i >= 0; i--) {
+        chars[i] = BASE52_ALPHABET[n % BASE];
+        n = Math.floor(n / BASE);
+      }
+      return chars.join('');
+    }
+
+    function base52ToInt(str) {
+      let val = 0;
+      for (let i = 0; i < str.length; i++) {
+        const idx = BASE52_ALPHABET.indexOf(str[i]);
+        if (idx === -1) {
+          throw new Error(`Invalid Base-52 character "${str[i]}". Only A–Z and a–z are allowed.`);
+        }
+        val = val * BASE + idx;
+      }
+      return val;
+    }
+
+    function deriveRoundKeys(seedStr, passphrase = "") {
+      const material = `${seedStr}::${passphrase}`;
+      let h1 = 0x811c9dc5, h2 = 0x1b873593, h3 = 0x85ebca6b, h4 = 0xc2b2ae35;
+      for (let i = 0; i < material.length; i++) {
+        const ch = material.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 0x01000193);
+        h2 = Math.imul(h2 ^ (ch << 5), 0x85ebca6b);
+        h3 = Math.imul(h3 ^ (ch >>> 3), 0xc2b2ae35);
+        h4 = Math.imul(h4 ^ (ch * 37), 0x27d4eb2f);
+      }
+
+      let a = h1 >>> 0, b = h2 >>> 0, c = h3 >>> 0, d = h4 >>> 0;
+      function next32() {
+        a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+        let t = (a + b) | 0;
+        a = b ^ (b >>> 9);
+        b = (c + (c << 3)) | 0;
+        c = (c << 21) | (c >>> 11);
+        d = (d + 1) | 0;
+        t = (t + d) | 0;
+        c = (c + t) | 0;
+        return t >>> 0;
+      }
+      for (let i = 0; i < 16; i++) next32();
+      return [next32(), next32(), next32(), next32(), next32(), next32()];
+    }
+
+    function feistelRound(halfVal, roundKey) {
+      let x = (halfVal ^ (roundKey & 0xFFFF)) >>> 0;
+      x = Math.imul(x ^ (x >>> 7), 0x45d9f3b) >>> 0;
+      x = (x ^ (roundKey >>> 16)) >>> 0;
+      return x % FEISTEL_HALF;
+    }
+
+    function permuteForward(codepoint, roundKeys) {
+      let L = Math.floor(codepoint / FEISTEL_HALF);
+      let R = codepoint % FEISTEL_HALF;
+      for (let r = 0; r < roundKeys.length; r++) {
+        const nextL = R;
+        const nextR = (L + feistelRound(R, roundKeys[r])) % FEISTEL_HALF;
+        L = nextL;
+        R = nextR;
+      }
+      return L * FEISTEL_HALF + R;
+    }
+
+    function permuteInverse(permutedVal, roundKeys) {
+      let L = Math.floor(permutedVal / FEISTEL_HALF);
+      let R = permutedVal % FEISTEL_HALF;
+      for (let r = roundKeys.length - 1; r >= 0; r--) {
+        const prevR = L;
+        const f = feistelRound(prevR, roundKeys[r]);
+        const prevL = (R - f + FEISTEL_HALF) % FEISTEL_HALF;
+        L = prevL;
+        R = prevR;
+      }
+      return L * FEISTEL_HALF + R;
+    }
+
+    function computeBase52Checksum(seedStr, bodyStr) {
+      const mod = BASE * BASE;
+      let acc = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        acc = (acc * 31 + BASE52_ALPHABET.indexOf(seedStr[i])) % mod;
+      }
+      for (let i = 0; i < bodyStr.length; i += BLOCK_LEN) {
+        const blockVal = base52ToInt(bodyStr.slice(i, i + BLOCK_LEN));
+        const pos = (i / BLOCK_LEN) + 1;
+        acc = (acc + (blockVal % mod) * pos) % mod;
+      }
+      return intToBase52(acc, CHECKSUM_LEN);
+    }
+
+    function generateRandomBase52Seed() {
+      const buf = new Uint8Array(SEED_LEN);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < SEED_LEN; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      let seed = "";
+      for (let i = 0; i < SEED_LEN; i++) {
+        seed += BASE52_ALPHABET[buf[i] % BASE];
+      }
+      return seed;
+    }
+
+    function rollNewSeedInput() {
+      document.getElementById('seedInput').value = generateRandomBase52Seed();
+    }
+
+    function clearSeedInput() {
+      document.getElementById('seedInput').value = '';
+    }
+
+    let isPassMasked = false;
+    function togglePassphraseMask() {
+      const input = document.getElementById('passphraseInput');
+      const icon = document.getElementById('passEyeIcon');
+      isPassMasked = !isPassMasked;
+      input.style.webkitTextSecurity = isPassMasked ? 'disc' : 'none';
+      icon.className = isPassMasked ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+
+    let activeMode = 'encode';
+    let lastResult = {
+      mode: 'encode',
+      seed: '',
+      hasChecksum: true,
+      checksumStatus: 'Verified',
+      input: '',
+      rawOutput: '',
+      tokens: []
+    };
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastText.textContent = message;
+      toastIcon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function showError(msg) {
+      const errBox = document.getElementById('errorAlert');
+      document.getElementById('errorMsg').textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function clearError() {
+      document.getElementById('errorAlert').classList.add('hidden');
+    }
+
+    function handleLiveInput(val) {
+      const count = Array.from(val).length;
+      document.getElementById('liveCharCounter').textContent = `${count.toLocaleString()} codepoints`;
+
+      const cleaned = val.replace(/\s+/g, '');
+      const banner = document.getElementById('autoDetectBanner');
+      if (
+        activeMode === 'encode' &&
+        cleaned.length >= SEED_LEN + BLOCK_LEN &&
+        /^[A-Za-z]+$/.test(cleaned) &&
+        ((cleaned.length - SEED_LEN) % BLOCK_LEN === 0 || (cleaned.length - SEED_LEN - CHECKSUM_LEN) % BLOCK_LEN === 0)
+      ) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function switchToDecodeNow() {
+      setMode('decode');
+      document.getElementById('autoDetectBanner').classList.add('hidden');
+      handleProcess();
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      clearError();
+      document.getElementById('autoDetectBanner').classList.add('hidden');
+      const tabEncode = document.getElementById('tabEncode');
+      const tabDecode = document.getElementById('tabDecode');
+      const inputLabel = document.getElementById('inputLabel');
+      const mainInput = document.getElementById('mainInput');
+      const runBtnText = document.getElementById('runBtnText');
+      const seedControlRow = document.getElementById('seedControlRow');
+
+      if (mode === 'encode') {
+        tabEncode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow transition flex items-center gap-2';
+        tabDecode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+        inputLabel.innerHTML = 'Enter Any Unicode Text to Encode <span class="text-xs font-normal text-slate-400 ml-1">(Supports every Unicode character, CJK, ancient scripts, math & ZWJ emojis)</span>';
+        mainInput.placeholder = 'e.g. Every Unicode symbol works: 👨‍👩‍👧‍👦 漢字 한글 العربية हिन्दी Ελληνικά 𓂀 𝄞 ∑∫∞!';
+        runBtnText.textContent = 'Encode to Base-52';
+        seedControlRow.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        tabDecode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow transition flex items-center gap-2';
+        tabEncode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+        inputLabel.innerHTML = 'Enter Base-52 Cipher String to Decode <span class="text-xs font-normal text-slate-400 ml-1">(12-char Base-52 seed followed by 4-char Base-52 blocks)</span>';
+        mainInput.placeholder = 'e.g. kLmPqRzXwVaB cDeFgHiJkLmN...';
+        runBtnText.textContent = 'Decode Base-52';
+        seedControlRow.classList.add('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function loadProjectTestText() {
+      setMode('encode');
+      const sample = "This Is α τεΣτ ομ Μυ  βαδ i was yApp!!!ngG in grεεκ anyway test g000)()R)) :0})";
+      document.getElementById('mainInput').value = sample;
+      handleLiveInput(sample);
+    }
+
+    function loadFullUnicodeSample() {
+      setMode('encode');
+      const sample = "All Unicode Planes Supported!\nCJK: 漢字テスト • 한국어 • ไทย • हिन्दी\nRTL: العربية • עברית\nAncient & Music: 𓂀 𐍈 𝄞 𝄢\nZWJ & Symbols: 👨‍👩‍👧‍👦 🏳️‍🌈 ∑∫√∞ ≠ ≈";
+      document.getElementById('mainInput').value = sample;
+      handleLiveInput(sample);
+    }
+
+    function clearInput() {
+      document.getElementById('mainInput').value = '';
+      handleLiveInput('');
+      clearError();
+    }
+
+    function getFormattedOutput() {
+      if (lastResult.mode === 'encode' && document.getElementById('spaceGroupingToggle').checked) {
+        const seedPart = lastResult.rawOutput.slice(0, SEED_LEN);
+        const rest = lastResult.rawOutput.slice(SEED_LEN);
+        const grouped = rest.match(/.{1,4}/g)?.join(' ') || '';
+        return grouped ? `${seedPart} ${grouped}` : seedPart;
+      }
+      return lastResult.rawOutput;
+    }
+
+    function refreshOutputFormatting() {
+      if (!lastResult.rawOutput) return;
+      document.getElementById('outputDisplay').textContent = getFormattedOutput();
+    }
+
+    function swapInputOutput() {
+      if (!lastResult.rawOutput) {
+        showToast('No output available to swap yet.', 'error');
+        return;
+      }
+      const nextMode = lastResult.mode === 'encode' ? 'decode' : 'encode';
+      const valToSwap = getFormattedOutput();
+      setMode(nextMode);
+      document.getElementById('mainInput').value = valToSwap;
+      handleLiveInput(valToSwap);
+      showToast(`Swapped output into ${nextMode.toUpperCase()} input.`);
+    }
+
+    function encodeToBase52(str, seedStr, passphrase, useChecksum) {
+      const roundKeys = deriveRoundKeys(seedStr, passphrase);
+      const tokens = [];
+      let encodedBody = "";
+
+      for (const ch of Array.from(str)) {
+        const cp = ch.codePointAt(0);
+        const permuted = permuteForward(cp, roundKeys);
+        const block = intToBase52(permuted, BLOCK_LEN);
+        encodedBody += block;
+        tokens.push({
+          char: ch,
+          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+          block
+        });
+      }
+
+      const checksumBlock = useChecksum ? computeBase52Checksum(seedStr, encodedBody) : "";
+      return {
+        seed: seedStr,
+        hasChecksum: useChecksum,
+        checksumStatus: useChecksum ? `Attached (${checksumBlock})` : 'Disabled',
+        output: seedStr + encodedBody + checksumBlock,
+        tokens
+      };
+    }
+
+    function decodeFromBase52(b52Str, passphrase) {
+      const cleaned = b52Str.replace(/\s+/g, '');
+      if (!/^[A-Za-z]+$/.test(cleaned)) {
+        throw new Error("Base-52 cipher input must contain only letters A–Z and a–z (plus optional spaces).");
+      }
+      if (cleaned.length < SEED_LEN) {
+        throw new Error(`Cipher input is too short: must begin with a ${SEED_LEN}-character Base-52 seed.`);
+      }
+
+      const seedStr = cleaned.slice(0, SEED_LEN);
+      let payload = cleaned.slice(SEED_LEN);
+
+      let hasChecksum = false;
+      let checksumStatus = 'Not present';
+
+      if (payload.length % BLOCK_LEN === CHECKSUM_LEN && payload.length >= CHECKSUM_LEN) {
+        hasChecksum = true;
+        const receivedGuard = payload.slice(-CHECKSUM_LEN);
+        payload = payload.slice(0, -CHECKSUM_LEN);
+        const expectedGuard = computeBase52Checksum(seedStr, payload);
+        if (receivedGuard !== expectedGuard) {
+          throw new Error(`Checksum mismatch! Expected [${expectedGuard}] but found [${receivedGuard}]. Verify passphrase or check for missing characters.`);
+        }
+        checksumStatus = `Verified (${receivedGuard})`;
+      } else if (payload.length % BLOCK_LEN !== 0) {
+        throw new Error(`Invalid Base-52 payload length (${payload.length} chars after seed). Expected multiples of ${BLOCK_LEN} (plus optional ${CHECKSUM_LEN}-char checksum).`);
+      }
+
+      const roundKeys = deriveRoundKeys(seedStr, passphrase);
+      const tokens = [];
+      let decodedStr = "";
+
+      for (let i = 0; i < payload.length; i += BLOCK_LEN) {
+        const block = payload.slice(i, i + BLOCK_LEN);
+        const permutedVal = base52ToInt(block);
+        const cp = permuteInverse(permutedVal, roundKeys);
+
+        if (cp < 0 || cp >= MAX_UNICODE || (cp >= 0xD800 && cp <= 0xDFFF)) {
+          throw new Error(`Decoded invalid Unicode scalar (0x${cp.toString(16).toUpperCase()}) at block "${block}". Check passphrase or seed.`);
+        }
+
+        const ch = String.fromCodePoint(cp);
+        decodedStr += ch;
+        tokens.push({
+          char: ch,
+          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+          block
+        });
+      }
+
+      return {
+        seed: seedStr,
+        hasChecksum,
+        checksumStatus,
+        output: decodedStr,
+        tokens
+      };
+    }
+
+    function handleProcess(e) {
+      if (e) e.preventDefault();
+      clearError();
+
+      const rawInput = document.getElementById('mainInput').value;
+      const passphrase = document.getElementById('passphraseInput').value;
+      const useChecksum = document.getElementById('checksumToggle').checked;
+      if (!rawInput) return;
+
+      try {
+        let res;
+        if (activeMode === 'encode') {
+          let customSeed = document.getElementById('seedInput').value.trim();
+          if (customSeed === '') {
+            customSeed = generateRandomBase52Seed();
+          } else if (!/^[A-Za-z]{12}$/.test(customSeed)) {
+            throw new Error("Custom seed must be an exact 12-character Base-52 string (A–Z, a–z), or leave blank for auto-random.");
+          }
+          res = encodeToBase52(rawInput, customSeed, passphrase, useChecksum);
+        } else {
+          res = decodeFromBase52(rawInput, passphrase);
+        }
+
+        lastResult = {
+          mode: activeMode,
+          seed: res.seed,
+          hasChecksum: res.hasChecksum,
+          checksumStatus: res.checksumStatus,
+          input: rawInput,
+          rawOutput: res.output,
+          tokens: res.tokens
+        };
+
+        updateMetrics();
+        renderTokenGrid();
+
+        document.getElementById('outputDisplay').textContent = getFormattedOutput();
+        document.getElementById('resultsWrapper').classList.remove('hidden');
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function updateMetrics() {
+      const { mode, seed, hasChecksum, checksumStatus, rawOutput, tokens } = lastResult;
+
+      document.getElementById('metricSeed').textContent = seed;
+      document.getElementById('metricSeedNote').textContent = mode === 'encode'
+        ? 'Prepended 12-char Base-52 key'
+        : 'Extracted from first 12 chars';
+      document.getElementById('logSeedLabel').textContent = seed;
+
+      document.getElementById('metricCharCount').textContent = tokens.length.toLocaleString();
+      document.getElementById('metricChecksum').textContent = checksumStatus;
+      document.getElementById('metricChecksumNote').textContent = hasChecksum ? '2-char Base-52 guard active' : 'Guard disabled';
+
+      const totalLen = mode === 'encode'
+        ? rawOutput.length
+        : SEED_LEN + (tokens.length * BLOCK_LEN) + (hasChecksum ? CHECKSUM_LEN : 0);
+      document.getElementById('metricDigitLength').textContent = totalLen.toLocaleString();
+
+      document.getElementById('outputSubtitle').textContent = mode === 'encode'
+        ? `12-char Base-52 seed (${seed}) + ${tokens.length} 4-char blocks${hasChecksum ? ' + 2-char checksum' : ''}`
+        : `Reconstructed Unicode message (${tokens.length} codepoints from seed ${seed})`;
+    }
+
+    function formatDisplayChar(ch) {
+      if (ch === ' ') return '␣ (space)';
+      if (ch === '\n') return '↵ (newline)';
+      if (ch === '\t') return '⇥ (tab)';
+      if (ch === '\r') return '␍ (CR)';
+      if (ch === '\u200D') return 'ZWJ';
+      if (ch === '\uFE0F') return 'VS16';
+      const cp = ch.codePointAt(0);
+      if (cp >= 0x1F3FB && cp <= 0x1F3FF) return `Tone ${ch}`;
+      if (/\p{M}/u.test(ch)) return `◌${ch}`;
+      return ch;
+    }
+
+    function renderTokenGrid() {
+      const grid = document.getElementById('tokenGrid');
+      const tokens = lastResult.tokens;
+      grid.innerHTML = '';
+
+      const limit = Math.min(tokens.length, 400);
+      document.getElementById('displayedCount').textContent = `${limit.toLocaleString()} of ${tokens.length.toLocaleString()}`;
+
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < limit; i++) {
+        const t = tokens[i];
+        const displayChar = formatDisplayChar(t.char);
+        const isAstral = t.char.codePointAt(0) > 0xFFFF;
+
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl border flex flex-col justify-between ${
+          isAstral
+            ? 'bg-brand-950/30 border-brand-800/60 text-brand-200'
+            : 'bg-slate-900/70 border-slate-800 text-slate-200'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+            <span>#${i + 1}</span>
+            <span class="${isAstral ? 'text-amber-400' : 'text-emerald-400'} font-bold">${t.block}</span>
+          </div>
+          <div class="text-center text-base font-bold py-1 select-all">${escapeHtml(displayChar)}</div>
+          <div class="text-[10px] text-center text-slate-400 truncate mt-1">${t.codepointHex}</div>
+        `;
+        fragment.appendChild(card);
+      }
+      grid.appendChild(fragment);
+    }
+
+    // ==========================================
+    // PNG LSB STEGANOGRAPHY ENGINE
+    // ==========================================
+    const STEGO_MAGIC = [0x42, 0x35, 0x32, 0x53]; // "B52S" header signature
+    let loadedCoverImage = null;
+
+    function handleCoverImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          loadedCoverImage = img;
+          updateCoverPreview(img);
+          showToast('Cover image loaded.');
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateDefaultCoverImage() {
+      const canvas = document.getElementById('stegoCanvas');
+      const w = 640, h = 400;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      // Rich gradient & subtle geometric noise background (ideal for hiding LSB bits)
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#1e1b4b');
+      grad.addColorStop(0.5, '#312e81');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = `hsla(${(i * 19) % 360}, 70%, 60%, 0.14)`;
+        ctx.beginPath();
+        ctx.arc((i * 73) % w, (i * 47) % h, 25 + (i % 45), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const img = new Image();
+      img.onload = function() {
+        loadedCoverImage = img;
+        updateCoverPreview(img);
+        showToast('Generated 640×400 cover PNG.');
+      };
+      img.src = canvas.toDataURL('image/png');
+    }
+
+    function updateCoverPreview(img) {
+      const totalPixels = img.width * img.height;
+      // 3 bits per pixel; minus 8 bytes (64 bits) for magic + length header
+      const maxChars = Math.max(0, Math.floor((totalPixels * 3) / 8) - 8);
+      document.getElementById('coverDimensionsLabel').textContent = `${img.width} × ${img.height} px`;
+      document.getElementById('coverCapacityLabel').textContent = `Max Capacity: ${maxChars.toLocaleString()} chars`;
+      document.getElementById('coverPreviewImg').src = img.src;
+      document.getElementById('coverPreviewBox').classList.remove('hidden');
+    }
+
+    function embedCipherIntoPng() {
+      clearError();
+
+      // Use already-encoded output, or auto-encode current text input if in encode mode
+      let cipherStr = '';
+      if (lastResult.mode === 'encode' && lastResult.rawOutput) {
+        cipherStr = lastResult.rawOutput;
+      } else if (activeMode === 'encode' && document.getElementById('mainInput').value.trim()) {
+        handleProcess();
+        cipherStr = lastResult.rawOutput;
+      } else {
+        const cleaned = document.getElementById('mainInput').value.replace(/\s+/g, '');
+        if (/^[A-Za-z]{16,}$/.test(cleaned)) {
+          cipherStr = cleaned;
+        }
+      }
+
+      if (!cipherStr) {
+        showToast('Encode a message first before embedding into a PNG.', 'error');
+        return;
+      }
+
+      if (!loadedCoverImage) {
+        generateDefaultCoverImage();
+        setTimeout(() => embedCipherIntoPng(), 100);
+        return;
+      }
+
+      const canvas = document.getElementById('stegoCanvas');
+      const w = loadedCoverImage.width;
+      const h = loadedCoverImage.height;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(loadedCoverImage, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // Build byte array: [4-byte Magic "B52S"] + [4-byte Uint32 payload length] + [ASCII Base-52 bytes]
+      const payloadBytes = new TextEncoder().encode(cipherStr);
+      const totalBytes = 8 + payloadBytes.length;
+      const totalBits = totalBytes * 8;
+      const maxBits = (data.length / 4) * 3;
+
+      if (totalBits > maxBits) {
+        showError(`Cover image is too small (${w}×${h}) to hold ${cipherStr.length.toLocaleString()} Base-52 characters. Choose a larger image.`);
+        return;
+      }
+
+      const packet = new Uint8Array(totalBytes);
+      packet.set(STEGO_MAGIC, 0);
+      const view = new DataView(packet.buffer);
+      view.setUint32(4, payloadBytes.length, false); // big-endian length
+      packet.set(payloadBytes, 8);
+
+      // Embed bits into R, G, B channels (skipping Alpha channel so transparency never distorts RGB)
+      let bitIdx = 0;
+      for (let i = 0; i < data.length && bitIdx < totalBits; i += 4) {
+        for (let c = 0; c < 3 && bitIdx < totalBits; c++) {
+          const bytePos = Math.floor(bitIdx / 8);
+          const bitOffset = 7 - (bitIdx % 8);
+          const bit = (packet[bytePos] >> bitOffset) & 1;
+          data[i + c] = (data[i + c] & 0xFE) | bit;
+          bitIdx++;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      canvas.toBlob(function(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `stego_cipher_${cipherStr.slice(0, 12)}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Embedded ${cipherStr.length} Base-52 chars into lossless PNG!`);
+      }, 'image/png');
+    }
+
+    function handleStegoImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      clearError();
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          extractCipherFromImage(img, file.name);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractCipherFromImage(img, fileName) {
+      const canvas = document.getElementById('stegoCanvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const data = ctx.getImageData(0, 0, img.width, img.height).data;
+      const statusBox = document.getElementById('stegoStatusBox');
+
+      function readBytes(numBytes, startBit = 0) {
+        const out = new Uint8Array(numBytes);
+        let bitIdx = startBit;
+        const endBit = startBit + numBytes * 8;
+        for (let i = Math.floor(bitIdx / 3) * 4; i < data.length && bitIdx < endBit; i += 4) {
+          for (let c = 0; c < 3 && bitIdx < endBit; c++) {
+            const currentChannelBit = (i / 4) * 3 + c;
+            if (currentChannelBit < startBit) continue;
+            const bit = data[i + c] & 1;
+            const relBit = bitIdx - startBit;
+            const bytePos = Math.floor(relBit / 8);
+            const bitOffset = 7 - (relBit % 8);
+            out[bytePos] |= (bit << bitOffset);
+            bitIdx++;
+          }
+        }
+        return out;
+      }
+
+      const header = readBytes(8, 0);
+      const isMagicValid =
+        header[0] === STEGO_MAGIC[0] &&
+        header[1] === STEGO_MAGIC[1] &&
+        header[2] === STEGO_MAGIC[2] &&
+        header[3] === STEGO_MAGIC[3];
+
+      if (!isMagicValid) {
+        statusBox.innerHTML = `
+          <div class="flex items-center gap-2 text-rose-400 font-semibold">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span>No hidden Base-52 cipher found in "${escapeHtml(fileName)}"</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Either this image has no embedded payload, or it was compressed/converted to JPEG.</p>
+        `;
+        showToast('No stego payload detected in image.', 'error');
+        return;
+      }
+
+      const view = new DataView(header.buffer);
+      const payloadLen = view.getUint32(4, false);
+      const maxPossibleBytes = Math.floor(((data.length / 4) * 3) / 8) - 8;
+
+      if (payloadLen === 0 || payloadLen > maxPossibleBytes) {
+        statusBox.innerHTML = `
+          <div class="flex items-center gap-2 text-rose-400 font-semibold">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Corrupted stego header detected</span>
+          </div>
+        `;
+        return;
+      }
+
+      const payloadBytes = readBytes(payloadLen, 64);
+      const extractedCipher = new TextDecoder().decode(payloadBytes);
+
+      statusBox.innerHTML = `
+        <div class="flex items-center justify-between text-emerald-400 font-semibold">
+          <span><i class="fa-solid fa-circle-check mr-1"></i> Extracted ${payloadLen.toLocaleString()} Base-52 chars!</span>
+          <span class="font-mono text-[11px] text-amber-300">Seed: ${escapeHtml(extractedCipher.slice(0, 12))}</span>
+        </div>
+        <div class="font-mono text-[11px] text-slate-300 bg-slate-900 p-2 rounded-lg border border-slate-800 truncate">
+          ${escapeHtml(extractedCipher)}
+        </div>
+      `;
+
+      setMode('decode');
+      document.getElementById('mainInput').value = extractedCipher;
+      handleLiveInput(extractedCipher);
+      handleProcess();
+      showToast('Extracted & decoded hidden message from PNG!');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function toggleCharTable() {
+      const panel = document.getElementById('charTablePanel');
+      const chevron = document.getElementById('charTableChevron');
+      panel.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function copyResultToClipboard() {
+      const formatted = getFormattedOutput();
+      if (!formatted) return;
+      navigator.clipboard.writeText(formatted).then(() => {
+        showToast('Base-52 result copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy result.', 'error');
+      });
+    }
+
+    function downloadTXT() {
+      const formatted = getFormattedOutput();
+      if (!formatted) return;
+      const lines = [
+        `Full-Unicode Base-52 Cipher Engine (${lastResult.mode.toUpperCase()})`,
+        `12-Char Base-52 Seed: ${lastResult.seed}`,
+        `Checksum: ${lastResult.checksumStatus}`,
+        `Codepoints Processed: ${lastResult.tokens.length}`,
+        `----------------------------------------`,
+        formatted
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `unicode_base52_${lastResult.mode}_${lastResult.seed}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('TXT file downloaded.');
+    }
+
+    function downloadCSV() {
+      if (!lastResult.tokens.length) return;
+      let csv = "Position,Character,UnicodeScalar,Base52Block,Seed\n";
+      lastResult.tokens.forEach((t, idx) => {
+        const printable = t.char === '\n' ? '\\n' : t.char === '\t' ? '\\t' : t.char === '\r' ? '\\r' : t.char.replace(/"/g, '""');
+        csv += `${idx + 1},"${printable}","${t.codepointHex}","${t.block}","${lastResult.seed}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `unicode_base52_tokens_${lastResult.seed}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV token map downloaded.');
+    }
+  </script>
+</body>
+</html>
