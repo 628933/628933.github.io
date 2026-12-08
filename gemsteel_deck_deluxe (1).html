@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GemSteel Deck Deluxe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 0%, #172136 0%, #090d16 65%, #05070c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .steel-panel {
+      background: linear-gradient(145deg, rgba(24, 33, 52, 0.94), rgba(11, 16, 28, 0.97));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(90deg, #fde68a 0%, #f59e0b 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-slot {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .card-slot:hover {
+      transform: translateY(-6px);
+    }
+
+    .card-slot.selected {
+      transform: translateY(-16px);
+    }
+
+    .card-slot.selected .card-frame {
+      box-shadow: 0 18px 34px rgba(245, 158, 11, 0.42), 0 0 0 3px #f59e0b;
+    }
+
+    .card-slot.selected.scoring-card .card-frame {
+      box-shadow: 0 18px 34px rgba(16, 185, 129, 0.48), 0 0 0 3px #10b981;
+    }
+
+    .card-frame {
+      aspect-ratio: 2.5 / 3.5;
+      border-radius: 0.875rem;
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .gem-shiny-glow {
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(255, 255, 255, 0.14);
+    }
+
+    .gem-negative-glow {
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.45), inset 0 0 16px rgba(15, 23, 42, 0.9);
+      background-image: radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.25), transparent 55%) !important;
+    }
+
+    .gem-gold-border {
+      border-color: rgba(250, 204, 21, 0.75) !important;
+      background: linear-gradient(145deg, rgba(113, 63, 18, 0.35), rgba(15, 23, 42, 0.95));
+    }
+
+    .gem-rainbow-border {
+      border-color: rgba(232, 121, 249, 0.85) !important;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(168, 85, 247, 0.22), rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.96));
+    }
+
+    @keyframes dealPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .deal-animate {
+      animation: dealPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+    <!-- Top Header & Run Telemetry -->
+    <header class="steel-panel rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase">
+          <span>✦ GemSteel Deluxe</span>
+          <span class="text-slate-500">•</span>
+          <span id="headerRoundBadge">Round 1</span>
+          <span class="text-slate-500">•</span>
+          <span id="headerShopLockText" class="text-emerald-300">Shop Unlocked</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight gold-gradient-text">
+          GemSteel Deck Deluxe
+        </h1>
+        <p class="text-xs text-slate-400">
+          Meet the Round Target to advance • Fuse same-Class &amp; Shiny gemstones • Forge Golden &amp; Rainbow mutations
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="rounded-2xl bg-slate-950/85 border border-amber-500/40 px-3 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Spendable Pts</div>
+          <div id="headerPoints" class="font-display text-base sm:text-lg font-extrabold text-amber-400">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/85 border border-emerald-500/35 px-3 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-300/80 font-bold">Round Score / Goal</div>
+          <div id="headerRoundProgress" class="font-display text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">0 / 1,200</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Hands</div>
+          <div id="headerHands" class="font-display text-base sm:text-lg font-bold text-sky-400">2 / 2</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Discards</div>
+          <div id="headerDiscards" class="font-display text-base sm:text-lg font-bold text-amber-300">1 / 1</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-center col-span-2 sm:col-span-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Draw Shoe</div>
+          <div id="headerDeckCount" class="font-display text-base sm:text-lg font-bold text-purple-300">47 / 52</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-lg">
+        <button data-tab="table" onclick="switchTab('table')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow cursor-pointer">
+          ♠ Table
+        </button>
+        <button data-tab="gems" onclick="switchTab('gems')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          💎 Gemstones (<span id="navGemCount">0</span>)
+        </button>
+        <button data-tab="shop" onclick="switchTab('shop')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          🛒 Shop
+        </button>
+        <button data-tab="lab" onclick="switchTab('lab')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          ✧ Card Lab
+        </button>
+        <button data-tab="roster" onclick="switchTab('roster')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          🂠 Deck (<span id="navDeckCount">52</span>)
+        </button>
+        <button data-tab="hands" onclick="switchTab('hands')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          📖 Hands
+        </button>
+        <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer">
+          ⚙️ Settings
+        </button>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="sortHandByRank()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 cursor-pointer">
+          ⇅ Rank
+        </button>
+        <button onclick="sortHandBySuit()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 cursor-pointer">
+          ♠♥ Suit
+        </button>
+        <button onclick="selectBestHand()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-emerald-500/20 hover:from-amber-500/30 hover:to-emerald-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">
+          ✦ Best Hand
+        </button>
+      </div>
+    </div>
+
+    <!-- Notification Banner -->
+    <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 border border-amber-400/40 bg-amber-500/10 text-amber-200 text-xs sm:text-sm flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-amber-400">✦</span>
+        <span id="statusBannerText" class="font-medium"></span>
+      </div>
+      <button onclick="hideBanner()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: TABLE ==================== -->
+    <div id="tab-table" class="tab-panel space-y-5">
+      <!-- Equipped Gemstones Bar -->
+      <section class="steel-panel rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-sm sm:text-base font-bold text-amber-300">💎 Active Gemstone Pedestals</h2>
+            <span id="pedestalCountLabel" class="text-xs text-slate-400">(1 / 10 Unlocked)</span>
+          </div>
+          <button onclick="switchTab('gems')" class="text-xs font-bold text-sky-300 hover:text-sky-200 underline cursor-pointer">
+            Manage Gemstones &amp; Forge →
+          </button>
+        </div>
+        <div id="tablePedestalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </section>
+
+      <!-- Main Hand Table -->
+      <main class="steel-panel rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="tableSelectionBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                0 / 5 Selected
+              </span>
+              <span id="tableHighScorePill" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/30">
+                Best Hand: 0 pts
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-3 pt-1">
+              <h2 id="tableHandName" class="font-display text-xl sm:text-2xl font-bold text-white">No Cards Selected</h2>
+              <span id="tableHandPreview" class="text-sm sm:text-base font-bold text-emerald-400">0 pts</span>
+            </div>
+            <p id="tableSynergyBreakdown" class="text-xs text-slate-400">Select 1–5 cards to preview poker hand &amp; gemstone triggers.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnClearSel" onclick="clearSelection()" class="px-4 py-3 rounded-xl font-semibold text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer disabled:opacity-40">
+              Clear
+            </button>
+            <button id="btnDiscard" onclick="discardSelected()" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              Discard (0)
+            </button>
+            <button id="btnPlayHand" onclick="playSelectedHand()" class="px-6 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              Play Hand (+0)
+            </button>
+          </div>
+        </div>
+
+        <!-- Dealt Hand Grid -->
+        <div id="tableHandGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 py-2"></div>
+      </main>
+
+      <!-- Recent Hands Log -->
+      <section class="steel-panel rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm sm:text-base font-bold text-slate-200">Recent Played Hands</h3>
+          <span class="text-[11px] text-slate-400">Keys: 1–9/0 toggle • Enter play • D discard • B best hand</span>
+        </div>
+        <div id="recentHandsLog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: GEMSTONES & MUTATION FORGE ==================== -->
+    <div id="tab-gems" class="tab-panel hidden space-y-6">
+      <!-- Summon, Pedestals & Forge Launcher -->
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold gold-gradient-text">💎 Gemstone Sanctum &amp; Mutation Forge</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              6 Classes (Common → Mythic) • Same-Tier, Same-Class &amp; Shiny-locked fusion • Golden (x2.5) &amp; Rainbow (x6.25) mutations
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btnSummonGem" onclick="summonGemstonesBatch(1)" class="px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              ✦ Summon 1 • 1,750
+            </button>
+            <button id="btnSummonGem5" onclick="summonGemstonesBatch(5)" class="px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              ✦ Summon 5 • 8,750
+            </button>
+            <button id="btnSummonGem10" onclick="summonGemstonesBatch(10)" class="px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              ✦ Summon 10 • 17,500
+            </button>
+            <button id="btnSummonGem25" onclick="summonGemstonesBatch(25)" class="px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+              ✦ Summon 25 • 43,750
+            </button>
+            <button id="btnUnlockPedestal" onclick="unlockPedestalSlot()" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-lg cursor-pointer disabled:opacity-40">
+              + Unlock Pedestal • 5,000 pts
+            </button>
+            <button onclick="openMutationCraftModal('GOLD')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-yellow-400 via-amber-500 to-fuchsia-600 hover:opacity-95 text-slate-950 shadow-lg cursor-pointer">
+              🔥 Golden / Rainbow Forge
+            </button>
+          </div>
+        </div>
+
+        <!-- Equipped Pedestals -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Equipped Pedestals (<span id="sanctumPedestalCountLabel">1 / 10 Unlocked</span> — Click to Unequip / Refine)</h3>
+          <div id="sanctumPedestalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- Inventory Controls, Bulk Actions & Multi-Criteria Filters -->
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <h3 class="font-display text-lg font-bold text-white">Stored Gemstones (<span id="invFilteredCount">0</span> / <span id="invTotalCount">0</span>)</h3>
+            <p class="text-xs text-slate-400">All displayed gemstone values are rounded to the nearest 0.001.</p>
+          </div>
+
+          <!-- Sort & Bulk Merge Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="sortInventoryByRarity()" class="px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-xs font-bold text-purple-200 cursor-pointer">
+              👑 Sort Rarity
+            </button>
+            <button onclick="sortInventoryByTier()" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 cursor-pointer">
+              ⇅ Sort Tier
+            </button>
+            <button onclick="mergeAllFreeInventoryGems()" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 cursor-pointer">
+              ⚡ Merge All Compatible
+            </button>
+            <button onclick="mergeAllGoldInventoryGems()" class="px-3 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/40 text-xs font-bold text-yellow-200 cursor-pointer">
+              🪙 Craft All Gold
+            </button>
+            <button onclick="mergeAllRainbowInventoryGems()" class="px-3 py-2 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-200 cursor-pointer">
+              🌈 Craft All Rainbow
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar (Class, Type, Tier, Effect, Mutation) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
+          <div>
+            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Class</label>
+            <select id="filterGemClass" onchange="updateInventoryFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">
+              <option value="ALL">All Classes</option>
+              <option value="COMMON">Common</option>
+              <option value="UNCOMMON">Uncommon</option>
+              <option value="RARE">Rare</option>
+              <option value="EPIC">Epic</option>
+              <option value="LEGENDARY">Legendary</option>
+              <option value="MYTHIC">Mythic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Type (Owned)</label>
+            <select id="filterGemType" onchange="updateInventoryFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">
+              <option value="ALL">All Owned Types</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Tier</label>
+            <select id="filterGemTier" onchange="updateInventoryFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">
+              <option value="ALL">All Tiers</option>
+              <option value="F">Tier F</option>
+              <option value="E">Tier E</option>
+              <option value="D">Tier D</option>
+              <option value="C">Tier C</option>
+              <option value="B">Tier B</option>
+              <option value="A">Tier A</option>
+              <option value="S">Tier S</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Effect(s)</label>
+            <select id="filterGemEffect" onchange="updateInventoryFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">
+              <option value="ALL">All Effects</option>
+              <option value="SHINY">✨ Shiny Only</option>
+              <option value="NEGATIVE">🌑 Negative Only</option>
+              <option value="NONE">No Special Effect</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Mutation</label>
+            <select id="filterGemMutation" onchange="updateInventoryFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">
+              <option value="ALL">All Mutations</option>
+              <option value="NORMAL">Normal</option>
+              <option value="GOLD">🪙 Golden (x2.5)</option>
+              <option value="RAINBOW">🌈 Rainbow (x6.25)</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button onclick="resetInventoryFilters()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Gemstone Inventory Grid -->
+        <div id="gemInventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: UPGRADE SHOP ==================== -->
+    <div id="tab-shop" class="tab-panel hidden space-y-6">
+      <div id="shopLockBanner" class="hidden rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs sm:text-sm flex items-center gap-3">
+        <span class="text-lg">🔒</span>
+        <div>
+          <strong class="font-bold block">Shop Locked Mid-Round</strong>
+          <span>Finish your remaining hands in the current round to unlock purchases.</span>
+        </div>
+      </div>
+
+      <!-- Run Capacity Upgrades -->
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-bold gold-gradient-text">🛒 Run &amp; Deck Upgrades</h2>
+          <p class="text-xs text-slate-400">Expand your hands, discards, hand size, and add new cards between rounds.</p>
+        </div>
+        <div id="runShopGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- Gemstone Shiny, Mutation & Forge Upgrades -->
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-bold text-amber-300">✨ Gemstone Shiny, Mutation &amp; Forge Upgrades</h2>
+          <p class="text-xs text-slate-400">Boost newly created gemstone effect/mutation rates and reduce sacrifice requirements in the Mutation Forge.</p>
+        </div>
+        <div id="gemShopGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 4: CARD LAB ==================== -->
+    <div id="tab-lab" class="tab-panel hidden space-y-6">
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold gold-gradient-text">✧ Arcane Card Enhancement Lab</h2>
+          <p class="text-xs text-slate-400">Select any card below to infuse Wild Suit, Foil (+50 pts), Holographic (+10 mult), Polychrome (x1.5), Steel (x1.5 held), Glass (x2 scored, 1/4 break), Gold (+250 pts held), Lucky (1/5 +200, 1/15 x3), Crystal (3,000 pts • 1/10 gemstone held), or Clone it.</p>
+        </div>
+
+        <div id="labSelectedPanel" class="rounded-2xl bg-slate-950/85 border border-fuchsia-500/35 p-5"></div>
+        <div id="labCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-13 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 5: DECK ROSTER ==================== -->
+    <div id="tab-roster" class="tab-panel hidden space-y-6">
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">🂠 Full Deck Roster (<span id="rosterTotalCount">52</span> Cards)</h2>
+            <p class="text-xs text-slate-400">Click any card to upgrade its rank (100 pts), change suit (200 pts), or destroy it (200 pts).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnToggleCardBulkSelect" onclick="toggleCardBulkSelectMode()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">
+              ☑ Bulk Select
+            </button>
+            <div class="flex flex-wrap gap-1.5" id="rosterSuitFilters">
+              <button onclick="setRosterSuitFilter('ALL')" class="roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">All</button>
+              <button onclick="setRosterSuitFilter('Spades')" class="roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♠ Spades</button>
+              <button onclick="setRosterSuitFilter('Hearts')" class="roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♥ Hearts</button>
+              <button onclick="setRosterSuitFilter('Clubs')" class="roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♣ Clubs</button>
+              <button onclick="setRosterSuitFilter('Diamonds')" class="roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♦ Diamonds</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bulk Select Action Bar -->
+        <div id="cardBulkSelectBar" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/40 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-amber-300">Selected: <span id="cardBulkSelectedCount">0</span></span>
+            <button onclick="cardBulkSelectAllFiltered()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+              Select All Filtered
+            </button>
+            <button onclick="cardBulkClearSelection()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">
+              Clear
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnBulkUpgradeRank" onclick="cardBulkModify('UPGRADE_RANK')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-40">
+              ⬆ +1 Rank (100 each)
+            </button>
+            <select id="bulkRosterSuitSelect" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white">
+              <option value="Spades">♠ Spades</option>
+              <option value="Hearts">♥ Hearts</option>
+              <option value="Clubs">♣ Clubs</option>
+              <option value="Diamonds">♦ Diamonds</option>
+            </select>
+            <button id="btnBulkChangeSuit" onclick="cardBulkModify('CHANGE_SUIT')" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold cursor-pointer disabled:opacity-40">
+              Change Suit (200 each)
+            </button>
+            <button id="btnBulkDestroyCards" onclick="cardBulkModify('DELETE')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer disabled:opacity-40">
+              🗑 Destroy Selected (200 each)
+            </button>
+          </div>
+        </div>
+
+        <div id="rosterInspectorBox" class="rounded-2xl bg-slate-950/85 border border-amber-500/35 p-4"></div>
+        <div id="rosterCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-13 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 6: HAND GUIDE ==================== -->
+    <div id="tab-hands" class="tab-panel hidden space-y-6">
+      <section class="steel-panel rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold gold-gradient-text">📖 Poker Hand Levels &amp; Upgrades</h2>
+            <p class="text-xs text-slate-400">Each upgrade adds +0.5x base points and +0.5x card multiplier permanently.</p>
+          </div>
+          <button id="btnBuyMaxHandLevels" onclick="buyMaxHandLevels()" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
+            ⚡ Buy Max Hand Levels
+          </button>
+        </div>
+        <div id="handGuideGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 7: SETTINGS ==================== -->
+    <div id="tab-settings" class="tab-panel hidden space-y-6">
+      <div class="steel-panel rounded-3xl p-5 sm:p-6 space-y-6 max-w-2xl">
+        <div>
+          <h2 class="font-display text-lg font-bold text-white">⚙️ Run Caps, Display &amp; Settings</h2>
+          <p class="text-xs text-slate-400">Adjust active hand/discard caps or customize number formatting.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-white">Scientific Notation &gt; 1,000</div>
+              <div class="text-xs text-slate-400">Display any number above 1,000 in scientific notation (e.g., <span class="text-amber-300 font-mono">1.50e3</span>). Default is &gt; 999,999,999.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsScientificThousandToggle" type="checkbox" onchange="toggleScientificAboveThousand(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+            </label>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-200">Active Hands Per Round</span>
+              <span id="settingsActiveHandsValue" class="text-sky-400">2 / 2</span>
+            </div>
+            <input id="settingsActiveHandsSlider" type="range" min="1" max="2" value="2" oninput="updateActiveHandsCap(this.value)" class="w-full accent-amber-500 cursor-pointer" />
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-200">Active Discards Per Hand</span>
+              <span id="settingsActiveDiscardsValue" class="text-amber-300">1 / 1</span>
+            </div>
+            <input id="settingsActiveDiscardsSlider" type="range" min="0" max="1" value="1" oninput="updateActiveDiscardsCap(this.value)" class="w-full accent-amber-500 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: REFINE / FUSE GEMSTONE ==================== -->
+  <div id="refineModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="steel-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-display text-lg sm:text-xl font-bold gold-gradient-text">⚡ Refine &amp; Fuse Gemstone</h3>
+        <button onclick="closeRefineModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">✕ Close</button>
+      </div>
+      <div id="refineModalBody" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: GOLDEN / RAINBOW MUTATION FORGE ==================== -->
+  <div id="mutationCraftModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="steel-panel rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold gold-gradient-text">🔥 Golden &amp; Rainbow Mutation Forge</h3>
+          <p class="text-xs text-slate-400">Sacrifice Normal gemstones to craft Golden (x2.5 stats), or Golden gemstones to craft Rainbow (x6.25 stats).</p>
+        </div>
+        <button onclick="closeMutationCraftModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">✕ Close</button>
+      </div>
+
+      <!-- Mode Tabs & Success Meter -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-2">
+          <button id="forgeTabGoldBtn" onclick="setMutationCraftMode('GOLD')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">
+            🪙 Craft Golden (Normal → Gold)
+          </button>
+          <button id="forgeTabRainbowBtn" onclick="setMutationCraftMode('RAINBOW')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">
+            🌈 Craft Rainbow (Gold → Rainbow)
+          </button>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-bold text-slate-300">Success Chance: <span id="forgeSuccessPercent" class="text-emerald-400 text-sm">0%</span> (<span id="forgeSelectedCount">0</span> / <span id="forgeReqCount">10</span>)</div>
+          <div id="forgeOutputOddsText" class="text-[11px] text-amber-300">Select gemstones to preview output type odds</div>
+        </div>
+      </div>
+
+      <!-- Forge Filters & Sort -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-950/75 p-3 rounded-2xl border border-slate-800">
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Class</label>
+          <select id="forgeFilterClass" onchange="updateForgeFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100">
+            <option value="ALL">All Classes</option>
+            <option value="COMMON">Common</option>
+            <option value="UNCOMMON">Uncommon</option>
+            <option value="RARE">Rare</option>
+            <option value="EPIC">Epic</option>
+            <option value="LEGENDARY">Legendary</option>
+            <option value="MYTHIC">Mythic</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Type (Owned)</label>
+          <select id="forgeFilterType" onchange="updateForgeFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100">
+            <option value="ALL">All Owned Types</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Tier</label>
+          <select id="forgeFilterTier" onchange="updateForgeFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100">
+            <option value="ALL">All Tiers</option>
+            <option value="F">Tier F</option>
+            <option value="E">Tier E</option>
+            <option value="D">Tier D</option>
+            <option value="C">Tier C</option>
+            <option value="B">Tier B</option>
+            <option value="A">Tier A</option>
+            <option value="S">Tier S</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Effect(s)</label>
+          <select id="forgeFilterEffect" onchange="updateForgeFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100">
+            <option value="ALL">All</option>
+            <option value="SHINY">✨ Shiny Only</option>
+            <option value="NEGATIVE">🌑 Negative Only</option>
+            <option value="NONE">No Special Effect</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Sort By</label>
+          <select id="forgeSortBy" onchange="updateForgeFilters()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100">
+            <option value="RARITY">👑 Rarity</option>
+            <option value="TIER">⇅ Tier</option>
+            <option value="TYPE">💎 Type</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button onclick="resetForgeFilters()" class="w-full py-1.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Candidate Gemstones Grid -->
+      <div id="forgeCandidatesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+      <!-- Action Footer -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+        <button onclick="autoFillMutationCraft()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300 cursor-pointer">
+          ✦ Auto-Select up to Max
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeMutationCraftModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">
+            Cancel
+          </button>
+          <button id="btnExecuteForge" onclick="executeMutationCraft()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-fuchsia-600 hover:opacity-95 text-white shadow-lg cursor-pointer disabled:opacity-40">
+            🔥 Forge Mutation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="gemFloatingTooltip" class="hidden fixed z-50 pointer-events-none max-w-xs rounded-2xl bg-slate-950/95 border border-amber-400/50 p-3 shadow-2xl text-xs space-y-1"></div>
+
+  <script>
+    // ==================== CONSTANTS & DEFINITIONS ====================
+    const SUIT_META = [
+      { name: 'Spades', symbol: '♠', accent: '#38bdf8' },
+      { name: 'Hearts', symbol: '♥', accent: '#f43f5e' },
+      { name: 'Clubs', symbol: '♣', accent: '#34d399' },
+      { name: 'Diamonds', symbol: '♦', accent: '#fb7185' }
+    ];
+
+    const RANK_META = [
+      { code: 'A', name: 'Ace', value: 14 },
+      { code: 'K', name: 'King', value: 13 },
+      { code: 'Q', name: 'Queen', value: 12 },
+      { code: 'J', name: 'Jack', value: 11 },
+      { code: '10', name: 'Ten', value: 10 },
+      { code: '9', name: 'Nine', value: 9 },
+      { code: '8', name: 'Eight', value: 8 },
+      { code: '7', name: 'Seven', value: 7 },
+      { code: '6', name: 'Six', value: 6 },
+      { code: '5', name: 'Five', value: 5 },
+      { code: '4', name: 'Four', value: 4 },
+      { code: '3', name: 'Three', value: 3 },
+      { code: '2', name: 'Two', value: 2 }
+    ];
+
+    const HAND_DEFINITIONS = [
+      { id: 'FLUSH_FIVE', name: 'Flush Five', basePoints: 3200, cardMult: 12 },
+      { id: 'FLUSH_HOUSE', name: 'Flush House', basePoints: 2400, cardMult: 10 },
+      { id: 'FIVE_OF_A_KIND', name: 'Five of a Kind', basePoints: 1800, cardMult: 8 },
+      { id: 'ROYAL_FLUSH', name: 'Royal Flush', basePoints: 1400, cardMult: 7 },
+      { id: 'STRAIGHT_FLUSH', name: 'Straight Flush', basePoints: 1000, cardMult: 6 },
+      { id: 'FOUR_OF_A_KIND', name: 'Four of a Kind', basePoints: 700, cardMult: 5 },
+      { id: 'FULL_HOUSE', name: 'Full House', basePoints: 450, cardMult: 4 },
+      { id: 'FLUSH', name: 'Flush', basePoints: 320, cardMult: 3.5 },
+      { id: 'STRAIGHT', name: 'Straight', basePoints: 240, cardMult: 3 },
+      { id: 'THREE_OF_A_KIND', name: 'Three of a Kind', basePoints: 150, cardMult: 2.5 },
+      { id: 'TWO_PAIR', name: 'Two Pair', basePoints: 90, cardMult: 2 },
+      { id: 'ONE_PAIR', name: 'One Pair', basePoints: 50, cardMult: 1.5 },
+      { id: 'HIGH_CARD', name: 'High Card', basePoints: 25, cardMult: 1 }
+    ];
+    const HAND_DEF_MAP = Object.fromEntries(HAND_DEFINITIONS.map(h => [h.id, h]));
+
+    const GEM_TIERS = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'α', 'β'];
+    const TIER_CONFIG = {
+      'F': { statMult: 0.65, extraScoreMult: 1, mergeCost: 400 },
+      'E': { statMult: 0.80, extraScoreMult: 1, mergeCost: 900 },
+      'D': { statMult: 0.95, extraScoreMult: 1, mergeCost: 2200 },
+      'C': { statMult: 1.15, extraScoreMult: 1, mergeCost: 5500 },
+      'B': { statMult: 1.35, extraScoreMult: 1, mergeCost: 14000 },
+      'A': { statMult: 1.60, extraScoreMult: 1, mergeCost: 35000 },
+      'S': { statMult: 1.90, extraScoreMult: 1.15, mergeCost: 85000 },
+      'α': { statMult: 2.30, extraScoreMult: 1.50, mergeCost: 220000 },
+      'β': { statMult: 2.75, extraScoreMult: 2.25, mergeCost: null }
+    };
+
+    const GEM_CLASS_META = {
+      COMMON:    { label: 'Common',    weight: 42, rank: 1, badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/40' },
+      UNCOMMON:  { label: 'Uncommon',  weight: 26, rank: 2, badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
+      RARE:      { label: 'Rare',      weight: 16, rank: 3, badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/40' },
+      EPIC:      { label: 'Epic',      weight: 9,  rank: 4, badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40' },
+      LEGENDARY: { label: 'Legendary', weight: 5,  rank: 5, badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
+      MYTHIC:    { label: 'Mythic',    weight: 2,  rank: 6, badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/50' }
+    };
+
+    const GEMSTONE_DEFINITIONS = [
+      // COMMON
+      { id: 'SAPPHIRE', name: 'Sapphire', icon: '♠', gemClass: 'COMMON', color: '#38bdf8' },
+      { id: 'TOPAZ', name: 'Topaz', icon: '✦', gemClass: 'COMMON', color: '#facc15' },
+      { id: 'APATITE', name: 'Apatite', icon: '💠', gemClass: 'COMMON', color: '#22d3ee' },
+      { id: 'ROSE_QUARTZ', name: 'Rose Quartz', icon: '🌸', gemClass: 'COMMON', color: '#f472b6' },
+      // UNCOMMON
+      { id: 'EMERALD', name: 'Emerald', icon: '♣', gemClass: 'UNCOMMON', color: '#34d399' },
+      { id: 'RUBY', name: 'Ruby', icon: '♦', gemClass: 'UNCOMMON', color: '#fb7185' },
+      { id: 'QUARTZ', name: 'Quartz', icon: '⏳', gemClass: 'UNCOMMON', color: '#cbd5e1' },
+      { id: 'ALEXANDRITE', name: 'Alexandrite', icon: '🔮', gemClass: 'UNCOMMON', color: '#c084fc' },
+      { id: 'AQUAMARINE', name: 'Aquamarine', icon: '💧', gemClass: 'UNCOMMON', color: '#67e8f9' },
+      // RARE
+      { id: 'GARNET', name: 'Garnet', icon: '🩸', gemClass: 'RARE', color: '#f43f5e' },
+      { id: 'OPAL', name: 'Opal', icon: '🌈', gemClass: 'RARE', color: '#e879f9' },
+      { id: 'PERIDOT', name: 'Peridot', icon: '🌿', gemClass: 'RARE', color: '#a3e635' },
+      { id: 'CITRINE', name: 'Citrine', icon: '🍋', gemClass: 'RARE', color: '#fde047' },
+      { id: 'AMETHYST', name: 'Amethyst', icon: '🍇', gemClass: 'RARE', color: '#a855f7' },
+      { id: 'SPINEL', name: 'Spinel', icon: '🎲', gemClass: 'RARE', color: '#fb923c' },
+      { id: 'JADEITE', name: 'Jadeite', icon: '🐉', gemClass: 'RARE', color: '#10b981' },
+      { id: 'NEPHRITE_JADE', name: 'Nephrite Jade', icon: '🎍', gemClass: 'RARE', color: '#34d399' },
+      // EPIC
+      { id: 'PEARL', name: 'Pearl', icon: '🦪', gemClass: 'EPIC', color: '#f8fafc' },
+      { id: 'TOURMALINE', name: 'Tourmaline', icon: '🍉', gemClass: 'EPIC', color: '#f472b6' },
+      { id: 'AMETRINE', name: 'Ametrine', icon: '🌗', gemClass: 'EPIC', color: '#d8b4fe' },
+      { id: 'AMBER', name: 'Amber', icon: '🍯', gemClass: 'EPIC', color: '#f59e0b' },
+      { id: 'MORGANITE', name: 'Morganite', icon: '🍑', gemClass: 'EPIC', color: '#fda4af' },
+      // LEGENDARY
+      { id: 'SUNSTONE', name: 'Sunstone', icon: '☀️', gemClass: 'LEGENDARY', color: '#fb923c' },
+      { id: 'MOONSTONE', name: 'Moonstone', icon: '🌙', gemClass: 'LEGENDARY', color: '#93c5fd' },
+      { id: 'ZIRCON', name: 'Zircon', icon: '✨', gemClass: 'LEGENDARY', color: '#38bdf8' },
+      { id: 'AZURITE', name: 'Azurite', icon: '🌀', gemClass: 'LEGENDARY', color: '#3b82f6' },
+      { id: 'DIAMOND', name: 'Diamond', icon: '💎', gemClass: 'LEGENDARY', color: '#e0f2fe' },
+      { id: 'AVENTURINE', name: 'Aventurine', icon: '🍀', gemClass: 'LEGENDARY', color: '#22c55e' },
+      // MYTHIC
+      { id: 'TANZANITE', name: 'Tanzanite', icon: '🌌', gemClass: 'MYTHIC', color: '#818cf8' },
+      { id: 'KYAWTHUITE', name: 'Kyawthuite', icon: '🌋', gemClass: 'MYTHIC', color: '#f97316' },
+      { id: 'CELESTITE', name: 'Celestite', icon: '🌠', gemClass: 'MYTHIC', color: '#7dd3fc' }
+    ];
+    const GEM_DEF_MAP = Object.fromEntries(GEMSTONE_DEFINITIONS.map(g => [g.id, g]));
+
+    // ==================== GAME STATE ====================
+    let uidCounter = 1;
+    const state = {
+      roundNumber: 1,
+      roundScore: 0,
+      points: 0,
+      highestHandScore: 0,
+      isRoundActive: false,
+      maxHandsPerRound: 3,
+      activeHandsPerRound: 3,
+      handsRemaining: 3,
+      maxDiscardsPerHand: 2,
+      activeDiscardsPerHand: 2,
+      discardsRemaining: 2,
+      handSize: 5,
+      scientificAboveThousand: false,
+      unlockedSecretTiers: false,
+      shopRandomCardOffer: null,
+      fullDeck: [],
+      drawShoe: [],
+      hand: [],
+      discardPile: [],
+      selectedIndices: new Set(),
+      handLevels: {},
+      handPlayCounts: {},
+      recentHands: [],
+      pedestalSlots: 1,
+      equippedGems: [null],
+      gemInventory: [],
+      purchases: {
+        hands: 0,
+        discards: 0,
+        handSize: 0,
+        shinyChance: 0,
+        negativeChance: 0,
+        goldChance: 0,
+        rainbowChance: 0,
+        goldCraftReq: 0,
+        rainbowCraftReq: 0
+      },
+      ui: {
+        activeTab: 'table',
+        rosterSuitFilter: 'ALL',
+        selectedRosterCardId: null,
+        selectedLabCardId: null,
+        refineTargetGemId: null,
+        cardBulkSelectMode: false,
+        cardBulkSelectedIds: new Set(),
+        invFilters: { gemClass: 'ALL', type: 'ALL', tier: 'ALL', effect: 'ALL', mutation: 'ALL' },
+        forge: {
+          mode: 'GOLD',
+          selectedIds: new Set(),
+          classFilter: 'ALL',
+          typeFilter: 'ALL',
+          tierFilter: 'ALL',
+          effectFilter: 'ALL',
+          sortBy: 'RARITY'
+        }
+      }
+    };
+
+    // ==================== NUMBER FORMATTING ====================
+    function formatDisplayNumber(num, maxDecimals = 0) {
+      if (num === Infinity) return '∞';
+      if (num === -Infinity) return '-∞';
+      if (!Number.isFinite(num)) return '0';
+      const absVal = Math.abs(num);
+      const sciThreshold = state.scientificAboveThousand ? 1000 : 999999999;
+      if (absVal > sciThreshold) {
+        return num.toExponential(2).replace('e+', 'e');
+      }
+      if (maxDecimals > 0) {
+        const factor = Math.pow(10, maxDecimals);
+        const rounded = Math.round(num * factor) / factor;
+        return rounded.toLocaleString(undefined, { maximumFractionDigits: maxDecimals });
+      }
+      return Math.round(num).toLocaleString();
+    }
+
+    function formatGemNumber(num) {
+      return formatDisplayNumber(num, 3);
+    }
+
+    function toggleScientificAboveThousand(enabled) {
+      state.scientificAboveThousand = Boolean(enabled);
+      renderAll();
+    }
+
+    // ==================== CARD ARTWORK & DECK HELPERS ====================
+    function getCrystalCount(card) {
+      if (!card) return 0;
+      return card.isCrystal ? 1 : 0;
+    }
+
+    function getEnhancementCount(card, enh) {
+      if (!card) return 0;
+      if (Array.isArray(card.enhancements)) {
+        return card.enhancements.includes(enh) ? 1 : 0;
+      }
+      return card.enhancement === enh ? 1 : 0;
+    }
+
+    function hasEnhancement(card, enh) {
+      return getEnhancementCount(card, enh) > 0;
+    }
+
+    function getEditionCount(card, ed) {
+      if (!card) return 0;
+      if (Array.isArray(card.editions)) {
+        return card.editions.includes(ed) ? 1 : 0;
+      }
+      return card.edition === ed ? 1 : 0;
+    }
+
+    function hasEdition(card, ed) {
+      return getEditionCount(card, ed) > 0;
+    }
+
+    function formatStackedBadges(items, labelMap = null) {
+      const unique = Array.from(new Set(items));
+      return unique.map(key => (labelMap ? (labelMap[key] || key) : key));
+    }
+
+    function getEnhancementCount(card, enh) {
+      if (!card) return 0;
+      if (Array.isArray(card.enhancements)) {
+        return card.enhancements.filter(e => e === enh).length;
+      }
+      return card.enhancement === enh ? 1 : 0;
+    }
+
+    function hasEnhancement(card, enh) {
+      return getEnhancementCount(card, enh) > 0;
+    }
+
+    function getEditionCount(card, ed) {
+      if (!card) return 0;
+      if (Array.isArray(card.editions)) {
+        return card.editions.filter(e => e === ed).length;
+      }
+      return card.edition === ed ? 1 : 0;
+    }
+
+    function hasEdition(card, ed) {
+      return getEditionCount(card, ed) > 0;
+    }
+
+    function formatStackedBadges(items, labelMap = null) {
+      const counts = new Map();
+      items.forEach(item => counts.set(item, (counts.get(item) || 0) + 1));
+      return Array.from(counts.entries()).map(([key, count]) => {
+        const label = labelMap ? (labelMap[key] || key) : key;
+        return count > 1 ? `${label} x${count}` : label;
+      });
+    }
+
+    function createCardSvg(card) {
+      const suitObj = SUIT_META.find(s => s.name === card.suit) || SUIT_META[0];
+      const sym = card.isWild ? '✦' : suitObj.symbol;
+      const crystalCnt = getCrystalCount(card);
+      const enhAccent = hasEnhancement(card, 'GOLD') ? '#facc15'
+        : hasEnhancement(card, 'GLASS') ? '#bae6fd'
+        : hasEnhancement(card, 'LUCKY') ? '#4ade80'
+        : hasEnhancement(card, 'STEEL') ? '#94a3b8'
+        : null;
+      const accent = crystalCnt > 0 ? '#67e8f9' : enhAccent ? enhAccent : card.isWild ? '#fbbf24' : suitObj.accent;
+      const border = hasEdition(card, 'POLYCHROME') ? '#e879f9'
+        : hasEdition(card, 'HOLOGRAPHIC') ? '#818cf8'
+        : hasEdition(card, 'FOIL') ? '#38bdf8'
+        : crystalCnt > 0 ? '#22d3ee'
+        : enhAccent ? enhAccent
+        : '#fde68a';
+      const tags = [];
+      if (crystalCnt > 0) tags.push(crystalCnt > 1 ? `CRYSTAL x${crystalCnt}` : 'CRYSTAL');
+      const rawEnh = Array.isArray(card.enhancements) ? card.enhancements : (card.enhancement ? [card.enhancement] : []);
+      tags.push(...formatStackedBadges(rawEnh));
+      const rawEd = Array.isArray(card.editions) ? card.editions : (card.edition ? [card.edition] : []);
+      tags.push(...formatStackedBadges(rawEd, { POLYCHROME: 'POLY', HOLOGRAPHIC: 'HOLO', FOIL: 'FOIL' }));
+      if (card.isWild && tags.length === 0) tags.push('WILD SUIT');
+      const tag = tags.join('•');
+      const bgFill = hasEdition(card, 'HOLOGRAPHIC') ? '#17153b' : '#0f172a';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
+        <rect width="250" height="350" rx="18" fill="${bgFill}"/>
+        <rect x="8" y="8" width="234" height="334" rx="13" fill="none" stroke="${border}" stroke-width="2.5"/>
+        <text x="34" y="54" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="30" fill="#f8fafc">${card.rankCode}</text>
+        <text x="34" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="${accent}">${sym}</text>
+        <text x="125" y="192" text-anchor="middle" font-family="Georgia, serif" font-size="82" fill="${accent}">${sym}</text>
+        ${tag ? `<rect x="20" y="294" width="210" height="22" rx="6" fill="#1e293b" stroke="${border}" stroke-width="1"/><text x="125" y="309" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="${tag.length > 18 ? '8.5' : '10'}" fill="#f8fafc">${tag}</text>` : ''}
+      </svg>`;
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+
+    function buildInitialDeck() {
+      const deck = [];
+      SUIT_META.forEach(suit => {
+        RANK_META.forEach(rank => {
+          const card = {
+            id: `card_${uidCounter++}`,
+            rankCode: rank.code,
+            rankName: rank.name,
+            value: rank.value,
+            suit: suit.name,
+            symbol: suit.symbol,
+            isWild: false,
+            isCrystal: false,
+            enhancements: [],
+            editions: []
+          };
+          card.image = createCardSvg(card);
+          deck.push(card);
+        });
+      });
+      return deck;
+    }
+
+    function getCardTitle(card) {
+      const tags = [];
+      const crystalCnt = getCrystalCount(card);
+      if (card.isWild) tags.push('Wild');
+      if (crystalCnt > 0) tags.push(crystalCnt > 1 ? `Crystal x${crystalCnt}` : 'Crystal');
+      const rawEnh = Array.isArray(card.enhancements) ? card.enhancements : (card.enhancement ? [card.enhancement] : []);
+      tags.push(...formatStackedBadges(rawEnh, { STEEL: 'Steel', GLASS: 'Glass', GOLD: 'Gold', LUCKY: 'Lucky' }));
+      const rawEd = Array.isArray(card.editions) ? card.editions : (card.edition ? [card.edition] : []);
+      tags.push(...formatStackedBadges(rawEd, { FOIL: 'Foil', HOLOGRAPHIC: 'Holographic', POLYCHROME: 'Polychrome' }));
+      const base = `${card.rankName} of ${card.suit}`;
+      return tags.length ? `${base} [${tags.join(' • ')}]` : base;
+    }
+
+    function getCardShort(card) {
+      const icons = [];
+      const crystalCnt = getCrystalCount(card);
+      if (crystalCnt > 0) icons.push(crystalCnt > 1 ? `💎${crystalCnt}` : '💎');
+      const steelCnt = getEnhancementCount(card, 'STEEL');
+      const glassCnt = getEnhancementCount(card, 'GLASS');
+      const goldCnt = getEnhancementCount(card, 'GOLD');
+      const luckyCnt = getEnhancementCount(card, 'LUCKY');
+      const foilCnt = getEditionCount(card, 'FOIL');
+      const holoCnt = getEditionCount(card, 'HOLOGRAPHIC');
+      const polyCnt = getEditionCount(card, 'POLYCHROME');
+      if (steelCnt > 0) icons.push(steelCnt > 1 ? `🛡${steelCnt}` : '🛡');
+      if (glassCnt > 0) icons.push(glassCnt > 1 ? `🪟${glassCnt}` : '🪟');
+      if (goldCnt > 0) icons.push(goldCnt > 1 ? `🪙${goldCnt}` : '🪙');
+      if (luckyCnt > 0) icons.push(luckyCnt > 1 ? `🍀${luckyCnt}` : '🍀');
+      if (foilCnt > 0) icons.push(foilCnt > 1 ? `◈${foilCnt}` : '◈');
+      if (holoCnt > 0) icons.push(holoCnt > 1 ? `🪩${holoCnt}` : '🪩');
+      if (polyCnt > 0) icons.push(polyCnt > 1 ? `❖${polyCnt}` : '❖');
+      return `${card.rankCode}${card.isWild ? '✦' : card.symbol}${icons.join('')}`;
+    }
+
+    function rollShopRandomCardOffer(excludeRankCode = null, excludeSuitName = null) {
+      let suitObj = SUIT_META[Math.floor(Math.random() * SUIT_META.length)];
+      let rankObj = RANK_META[Math.floor(Math.random() * RANK_META.length)];
+      if (excludeRankCode && excludeSuitName && rankObj.code === excludeRankCode && suitObj.name === excludeSuitName) {
+        suitObj = SUIT_META[(SUIT_META.findIndex(s => s.name === suitObj.name) + 1) % SUIT_META.length];
+      }
+      const preview = {
+        rankCode: rankObj.code,
+        rankName: rankObj.name,
+        value: rankObj.value,
+        suit: suitObj.name,
+        symbol: suitObj.symbol,
+        isWild: false,
+        isCrystal: false,
+        enhancements: [],
+        editions: []
+      };
+      preview.image = createCardSvg(preview);
+      return preview;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==================== GEMSTONE STATS, MUTATIONS & DESCRIPTIONS ====================
+    function getShinyChance() {
+      return Math.min(0.10, 0.01 + state.purchases.shinyChance * 0.01);
+    }
+
+    function getNegativeChance() {
+      return state.purchases.negativeChance >= 1 ? (1 / 250) : (1 / 500);
+    }
+
+    function getGoldMutationChance() {
+      return Math.min(0.10, 0.01 + state.purchases.goldChance * 0.01);
+    }
+
+    function getRainbowMutationChance() {
+      return Math.min(0.05, 0.01 + state.purchases.rainbowChance * 0.01);
+    }
+
+    function getGoldCraftRequiredCount() {
+      return Math.max(4, 10 - state.purchases.goldCraftReq);
+    }
+
+    function getRainbowCraftRequiredCount() {
+      return Math.max(4, 10 - state.purchases.rainbowCraftReq);
+    }
+
+    function isGemShiny(gem) {
+      return Boolean(gem && Array.isArray(gem.effects) && gem.effects.includes('SHINY'));
+    }
+
+    function isGemNegative(gem) {
+      return Boolean(gem && Array.isArray(gem.effects) && gem.effects.includes('NEGATIVE'));
+    }
+
+    function getNegativeEquippedCount() {
+      return state.equippedGems.filter(g => isGemNegative(g)).length;
+    }
+
+    function getTotalEffectivePedestalSlots() {
+      return state.pedestalSlots + getNegativeEquippedCount();
+    }
+
+    function getGemEffectiveStatScale(gem) {
+      const tierCfg = TIER_CONFIG[gem.tier] || TIER_CONFIG['C'];
+      let scale = tierCfg.statMult;
+      if (isGemShiny(gem)) scale *= 1.6;
+      if (gem.mutation === 'GOLD') scale *= 2.5;
+      else if (gem.mutation === 'RAINBOW') scale *= 6.25;
+      return scale;
+    }
+
+    function getGlobalOddsMultiplier() {
+      const aventurines = state.equippedGems.filter(g => g && g.typeId === 'AVENTURINE');
+      if (aventurines.length === 0) return 1;
+      return aventurines.reduce((mult, gem) => mult * (1 + 0.5 * getGemEffectiveStatScale(gem)), 1);
+    }
+
+    function getGemDescription(gem) {
+      const scale = getGemEffectiveStatScale(gem);
+      const oddsMult = getGlobalOddsMultiplier();
+      const deckLen = Math.max(1, state.fullDeck.length);
+      const selCount = state.selectedIndices.size;
+      const heldCount = Math.max(0, state.hand.length - selCount);
+
+      switch (gem.typeId) {
+        case 'SAPPHIRE':
+          return `Each scored ♠ Spade adds +${formatGemNumber(65 * scale)} pts.`;
+        case 'TOPAZ':
+          return `Each scored ♦ Diamond grants +${formatGemNumber(60 * scale)} spendable pts.`;
+        case 'APATITE':
+          return `Grants +${formatGemNumber(500 * scale)} score on every hand.`;
+        case 'ROSE_QUARTZ':
+          return `Each scored ♥ Heart adds +${formatGemNumber(45 * scale)} pts & x${formatGemNumber(1 + 0.12 * scale)} mult.`;
+        case 'EMERALD':
+          return `Each scored ♣ Club adds +${formatGemNumber(40 * scale)} pts & x${formatGemNumber(1 + 0.22 * scale)} mult.`;
+        case 'RUBY':
+          return `Each scored ♥ Heart multiplies score by x${formatGemNumber(1 + 0.30 * scale)}.`;
+        case 'QUARTZ':
+          return `Each scored Even card adds +${formatGemNumber(42 * scale)} pts & x${formatGemNumber(1 + 0.16 * scale)}.`;
+        case 'ALEXANDRITE':
+          return `Each scored Odd card adds +${formatGemNumber(95 * scale)} pts.`;
+        case 'AQUAMARINE':
+          return `Each card held in hand adds +${formatGemNumber(35 * scale)} pts & x${formatGemNumber(1 + 0.10 * scale)}.`;
+        case 'GARNET':
+          return `Each scored Face card (J, Q, K) multiplies score by x${formatGemNumber(1 + 0.28 * scale)}.`;
+        case 'OPAL':
+          return `Each scored Wild card multiplies score by x${formatGemNumber(1 + 0.65 * scale)}.`;
+        case 'PERIDOT': {
+          const bonus = Math.pow(1 + Math.max(1, selCount), 5) * scale;
+          return `Adds +((1 + cards played)^5) scaled (+${formatGemNumber(bonus)} pts).`;
+        }
+        case 'CITRINE': {
+          const bonus = Math.pow(heldCount * 1.5, 5) * scale;
+          return `Adds +((cards held × 1.5)^5) scaled (+${formatGemNumber(bonus)} pts).`;
+        }
+        case 'AMETHYST': {
+          const ratio = (state.handsRemaining / Math.max(1, state.activeHandsPerRound)) / 1000;
+          return `Adds +((hands left / total) / 1000) scaled (+${formatGemNumber(ratio * scale)} pts).`;
+        }
+        case 'SPINEL':
+          return `Adds +1..${formatGemNumber(1000 * scale)} pts & x1..${formatGemNumber(1 + 1 * scale)} mult randomly.`;
+        case 'JADEITE':
+          return `Each scored card adds +${formatGemNumber(55 * scale)} pts & x${formatGemNumber(1 + 0.12 * scale)} mult.`;
+        case 'NEPHRITE_JADE': {
+          const glassShieldActive = GEM_TIERS.indexOf(gem.tier) >= GEM_TIERS.indexOf('C');
+          return `Each played Glass card multiplies by x${formatGemNumber(1 + 0.45 * scale)}. ${glassShieldActive ? '🛡️ Glass cards cannot shatter!' : '🔒 Unlocks Glass shatter immunity at Tier C.'}`;
+        }
+        case 'AVENTURINE': {
+          const mult = 1 + 0.5 * scale;
+          return `Multiplies the numerator of all non-gemstone creation odds by x${formatGemNumber(mult)}.`;
+        }
+        case 'PEARL': {
+          const pct = Math.min(100, (1 / 30) * scale * oddsMult * 100);
+          return `${formatGemNumber(pct)}% chance per discarded card to spawn a gemstone.`;
+        }
+        case 'TOURMALINE': {
+          const aces = state.hand.filter((_, i) => state.selectedIndices.has(i) && state.hand[i].rankCode === 'A').length;
+          const bonus = (1 + Math.pow((aces + 1) * 2, 5)) * scale;
+          return `Adds +(1 + ((aces played + 1) × 2)^5) scaled (+${formatGemNumber(bonus)} pts).`;
+        }
+        case 'AMETRINE':
+          return `Multiplies score by x(times hand played × ${formatGemNumber(scale)}) if hand is not your most played.`;
+        case 'AMBER': {
+          const pct = Math.min(95, 10 * scale);
+          return `Sets hand points to ${formatGemNumber(pct)}% of your best hand (${formatDisplayNumber(state.highestHandScore * (pct / 100))}) if lower.`;
+        }
+        case 'MORGANITE': {
+          const trigPct = Math.min(100, (1 / 10) * scale * oddsMult * 100);
+          return `On last hand: ${formatGemNumber(trigPct)}% chance to roll unmodifiable 1/3 Aquamarine or 2/3 Emerald.`;
+        }
+        case 'SUNSTONE': {
+          const perCard = Math.max(1.01, 1 + Math.log10(5 * deckLen) * 2 * scale);
+          return `Multiplies by x${formatGemNumber(perCard)} per card played.`;
+        }
+        case 'MOONSTONE': {
+          const perCard = 1 + (62.4 / deckLen) * scale;
+          return `Multiplies by x${formatGemNumber(perCard)} per card held in hand.`;
+        }
+        case 'ZIRCON':
+          return `Raises score to ^${formatGemNumber(1 + 0.025 * scale)}.`;
+        case 'AZURITE':
+          return `Raises score to ^${formatGemNumber(1 + 0.02 * scale)}.`;
+        case 'DIAMOND':
+          return `Raises score to ^${formatGemNumber(1 + 0.01 * scale)} per played Face card or Ace.`;
+        case 'TANZANITE': {
+          const expPerCard = 1 + Math.max(0.001, (0.10 - selCount / 100) * scale);
+          return `Raises score to ^${formatGemNumber(expPerCard)} per card played.`;
+        }
+        case 'KYAWTHUITE':
+          return `Raises score to ^${formatGemNumber(1 + 0.02 * scale)} per card held in hand.`;
+        case 'CELESTITE':
+          return `Raises score to ^1..${formatGemNumber(1 + 0.033 * scale)} randomly.`;
+        default:
+          return 'Enhances hand scoring.';
+      }
+    }
+
+    function createNewlyGeneratedGemstone(forcedTypeId = null, forcedTier = null) {
+      let chosenDef = forcedTypeId ? GEM_DEF_MAP[forcedTypeId] : null;
+      if (!chosenDef) {
+        const totalWeight = GEMSTONE_DEFINITIONS.reduce((acc, g) => acc + GEM_CLASS_META[g.gemClass].weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const g of GEMSTONE_DEFINITIONS) {
+          roll -= GEM_CLASS_META[g.gemClass].weight;
+          if (roll <= 0) {
+            chosenDef = g;
+            break;
+          }
+        }
+        if (!chosenDef) chosenDef = GEMSTONE_DEFINITIONS[0];
+      }
+
+      const tier = forcedTier || (Math.random() < 0.72 ? 'F' : 'E');
+      const effects = [];
+      if (Math.random() < getShinyChance()) {
+        effects.push('SHINY');
+      }
+      if (Math.random() < getNegativeChance()) {
+        effects.push('NEGATIVE');
+      }
+
+      let mutation = 'NORMAL';
+      if (Math.random() < getGoldMutationChance()) {
+        mutation = 'GOLD';
+        if (Math.random() < getRainbowMutationChance()) {
+          mutation = 'RAINBOW';
+        }
+      }
+
+      return {
+        id: `gem_${uidCounter++}`,
+        typeId: chosenDef.id,
+        tier,
+        effects,
+        mutation
+      };
+    }
+
+    // ==================== ROUND & SCORING LOGIC ====================
+    function getRoundScoreTarget(round) {
+      if (round <= 5) {
+        return Math.round(1200 * Math.pow(1.42, round - 1));
+      }
+      const r5 = 1200 * Math.pow(1.42, 4);
+      return Math.round(r5 * Math.pow(1.62, round - 5));
+    }
+
+    function startRound() {
+      state.isRoundActive = false;
+      state.roundScore = 0;
+      state.handsRemaining = state.activeHandsPerRound;
+      state.discardsRemaining = state.activeDiscardsPerHand;
+      state.discardPile = [];
+      state.selectedIndices.clear();
+      state.drawShoe = shuffle(state.fullDeck);
+      state.hand = state.drawShoe.splice(0, Math.min(state.handSize, state.drawShoe.length));
+      renderAll(true);
+    }
+
+    function completeRoundAndAdvance() {
+      const target = getRoundScoreTarget(state.roundNumber);
+      const metTarget = state.roundScore >= target;
+      const unusedHandBonus = state.handsRemaining * 150;
+      const clearBonus = metTarget ? 300 + state.roundNumber * 75 : 0;
+      const totalReward = clearBonus + unusedHandBonus;
+      state.points += totalReward;
+
+      if (metTarget) {
+        state.roundNumber += 1;
+        startRound();
+        showBanner(`Round Cleared! +${formatDisplayNumber(totalReward)} pts bonus. Advanced to Round ${state.roundNumber} — Shop Unlocked!`);
+      } else {
+        startRound();
+        showBanner(`Missed Target (${formatDisplayNumber(state.roundScore)} / ${formatDisplayNumber(target)}). Retrying Round ${state.roundNumber} — Shop Unlocked!`);
+      }
+    }
+
+    function isConsecutive(valsDesc) {
+      if (valsDesc.length !== 5) return false;
+      const std = valsDesc.every((v, i) => i === 0 || valsDesc[i - 1] - v === 1);
+      if (std) return true;
+      return valsDesc[0] === 14 && valsDesc[1] === 5 && valsDesc[2] === 4 && valsDesc[3] === 3 && valsDesc[4] === 2;
+    }
+
+    function evaluatePlayedAndHeld(playedCards, heldCards, isLivePlay = false) {
+      if (!playedCards || playedCards.length === 0) {
+        return { id: 'NONE', name: 'No Cards Selected', totalPoints: 0, scoringIndices: new Set(), notes: [] };
+      }
+
+      const indexed = playedCards.map((card, idx) => ({ card, idx }));
+      const rankGroups = new Map();
+      indexed.forEach(item => {
+        if (!rankGroups.has(item.card.value)) rankGroups.set(item.card.value, []);
+        rankGroups.get(item.card.value).push(item);
+      });
+      const groups = Array.from(rankGroups.entries())
+        .map(([val, items]) => ({ val, items, count: items.length }))
+        .sort((a, b) => (b.count !== a.count ? b.count - a.count : b.val - a.val));
+
+      const isFive = playedCards.length === 5;
+      const isFlush = isFive && SUIT_META.some(s => playedCards.every(c => c.isWild || c.suit === s.name));
+      const sortedVals = [...playedCards].map(c => c.value).sort((a, b) => b - a);
+      const isStraight = isFive && isConsecutive(sortedVals);
+
+      let matchedId = 'HIGH_CARD';
+      const scoringIndices = new Set();
+
+      if (groups[0].count >= 5) {
+        matchedId = isFlush ? 'FLUSH_FIVE' : 'FIVE_OF_A_KIND';
+        groups[0].items.slice(0, 5).forEach(it => scoringIndices.add(it.idx));
+      } else if (isFive && groups[0].count === 3 && groups[1]?.count === 2) {
+        matchedId = isFlush ? 'FLUSH_HOUSE' : 'FULL_HOUSE';
+        playedCards.forEach((_, idx) => scoringIndices.add(idx));
+      } else if (isFlush && isStraight) {
+        matchedId = (sortedVals[0] === 14 && sortedVals[4] === 10) ? 'ROYAL_FLUSH' : 'STRAIGHT_FLUSH';
+        playedCards.forEach((_, idx) => scoringIndices.add(idx));
+      } else if (groups[0].count === 4) {
+        matchedId = 'FOUR_OF_A_KIND';
+        groups[0].items.forEach(it => scoringIndices.add(it.idx));
+      } else if (isFlush) {
+        matchedId = 'FLUSH';
+        playedCards.forEach((_, idx) => scoringIndices.add(idx));
+      } else if (isStraight) {
+        matchedId = 'STRAIGHT';
+        playedCards.forEach((_, idx) => scoringIndices.add(idx));
+      } else if (groups[0].count === 3) {
+        matchedId = 'THREE_OF_A_KIND';
+        groups[0].items.forEach(it => scoringIndices.add(it.idx));
+      } else if (groups[0].count === 2 && groups[1]?.count === 2) {
+        matchedId = 'TWO_PAIR';
+        groups[0].items.forEach(it => scoringIndices.add(it.idx));
+        groups[1].items.forEach(it => scoringIndices.add(it.idx));
+      } else if (groups[0].count === 2) {
+        matchedId = 'ONE_PAIR';
+        groups[0].items.forEach(it => scoringIndices.add(it.idx));
+      } else {
+        matchedId = 'HIGH_CARD';
+        scoringIndices.add(groups[0].items[0].idx);
+      }
+
+      const def = HAND_DEF_MAP[matchedId];
+      const lvl = state.handLevels[matchedId] || 0;
+      let score = Math.round(def.basePoints * (1 + 0.5 * lvl));
+      const cardMult = def.cardMult + 0.5 * lvl;
+      let mult = 1;
+      let exponent = 1;
+      let bonusSpendablePts = 0;
+
+      const scoringCards = playedCards.filter((_, i) => scoringIndices.has(i));
+      const activeGems = state.equippedGems.filter(Boolean);
+      const oddsMult = getGlobalOddsMultiplier();
+      const hasGlassImmunity = activeGems.some(g => g.typeId === 'NEPHRITE_JADE' && GEM_TIERS.indexOf(g.tier) >= GEM_TIERS.indexOf('C'));
+      const brokenGlassIds = [];
+      scoringCards.forEach(c => {
+        const baseVal = c.rankCode === 'A' ? 15 : c.value;
+        score += Math.round(baseVal * cardMult);
+        const foilCnt = getEditionCount(c, 'FOIL');
+        const holoCnt = getEditionCount(c, 'HOLOGRAPHIC');
+        const polyCnt = getEditionCount(c, 'POLYCHROME');
+        const glassCnt = getEnhancementCount(c, 'GLASS');
+        const luckyCnt = getEnhancementCount(c, 'LUCKY');
+
+        if (foilCnt > 0) score += 50 * foilCnt;
+        if (holoCnt > 0) mult += 10 * holoCnt;
+        if (polyCnt > 0) mult *= Math.pow(1.5, polyCnt);
+        if (glassCnt > 0) {
+          mult *= Math.pow(2, glassCnt);
+          if (isLivePlay && !hasGlassImmunity) {
+            for (let g = 0; g < glassCnt; g++) {
+              if (Math.random() < Math.min(1, 0.25 * oddsMult)) {
+                brokenGlassIds.push(c.id);
+                break;
+              }
+            }
+          }
+        }
+        if (luckyCnt > 0) {
+          const ptsChance = Math.min(1, 0.20 * oddsMult);
+          const multChance = Math.min(1, (1 / 15) * oddsMult);
+          for (let l = 0; l < luckyCnt; l++) {
+            if (isLivePlay) {
+              if (Math.random() < ptsChance) score += 200;
+              if (Math.random() < multChance) mult *= 3;
+            } else {
+              score += Math.round(200 * ptsChance);
+            }
+          }
+        }
+      });
+
+      heldCards.forEach(c => {
+        const steelCnt = getEnhancementCount(c, 'STEEL');
+        const goldCnt = getEnhancementCount(c, 'GOLD');
+        if (steelCnt > 0) mult *= Math.pow(1.5, steelCnt);
+        if (goldCnt > 0) bonusSpendablePts += 250 * goldCnt;
+      });
+
+      const deckLen = Math.max(1, state.fullDeck.length);
+      const playedCount = playedCards.length;
+      const heldCount = heldCards.length;
+      const acesPlayed = playedCards.filter(c => c.rankCode === 'A').length;
+      const faceOrAcePlayed = playedCards.filter(c => ['J', 'Q', 'K', 'A'].includes(c.rankCode)).length;
+      const thisHandPlayedCount = state.handPlayCounts[matchedId] || 0;
+      const maxPlayedAnyHand = Math.max(0, ...Object.values(state.handPlayCounts));
+
+      activeGems.forEach(gem => {
+        const scale = getGemEffectiveStatScale(gem);
+        const tierCfg = TIER_CONFIG[gem.tier] || TIER_CONFIG['C'];
+        mult *= tierCfg.extraScoreMult;
+
+        switch (gem.typeId) {
+          case 'SAPPHIRE':
+            scoringCards.forEach(c => { if (c.isWild || c.suit === 'Spades') score += 65 * scale; });
+            break;
+          case 'TOPAZ':
+            scoringCards.forEach(c => { if (c.isWild || c.suit === 'Diamonds') bonusSpendablePts += 60 * scale; });
+            break;
+          case 'APATITE':
+            score += 500 * scale;
+            break;
+          case 'ROSE_QUARTZ':
+            scoringCards.forEach(c => {
+              if (c.isWild || c.suit === 'Hearts') {
+                score += 45 * scale;
+                mult *= (1 + 0.12 * scale);
+              }
+            });
+            break;
+          case 'EMERALD':
+            scoringCards.forEach(c => {
+              if (c.isWild || c.suit === 'Clubs') {
+                score += 40 * scale;
+                mult *= (1 + 0.22 * scale);
+              }
+            });
+            break;
+          case 'RUBY':
+            scoringCards.forEach(c => { if (c.isWild || c.suit === 'Hearts') mult *= (1 + 0.30 * scale); });
+            break;
+          case 'QUARTZ':
+            scoringCards.forEach(c => {
+              if (c.value % 2 === 0 && c.value <= 10) {
+                score += 42 * scale;
+                mult *= (1 + 0.16 * scale);
+              }
+            });
+            break;
+          case 'ALEXANDRITE':
+            scoringCards.forEach(c => { if (c.value % 2 === 1 || c.rankCode === 'A') score += 95 * scale; });
+            break;
+          case 'AQUAMARINE':
+            if (heldCount > 0) {
+              score += 35 * scale * heldCount;
+              mult *= Math.pow(1 + 0.10 * scale, heldCount);
+            }
+            break;
+          case 'GARNET':
+            scoringCards.forEach(c => { if (['J', 'Q', 'K'].includes(c.rankCode)) mult *= (1 + 0.28 * scale); });
+            break;
+          case 'OPAL':
+            scoringCards.forEach(c => { if (c.isWild) mult *= (1 + 0.65 * scale); });
+            break;
+          case 'PERIDOT':
+            score += Math.pow(1 + playedCount, 5) * scale;
+            break;
+          case 'CITRINE':
+            score += Math.pow(heldCount * 1.5, 5) * scale;
+            break;
+          case 'AMETHYST':
+            score += ((state.handsRemaining / Math.max(1, state.activeHandsPerRound)) / 1000) * scale;
+            break;
+          case 'SPINEL': {
+            const rAdd = isLivePlay ? (1 + Math.random() * (1000 * scale - 1)) : (1 + 1000 * scale) / 2;
+            const rMult = isLivePlay ? (1 + Math.random() * (1 * scale)) : (1 + 0.5 * scale);
+            score += rAdd;
+            mult *= rMult;
+            break;
+          }
+          case 'JADEITE':
+            scoringCards.forEach(() => {
+              score += 55 * scale;
+              mult *= (1 + 0.12 * scale);
+            });
+            break;
+          case 'NEPHRITE_JADE': {
+            const glassStacksPlayed = playedCards.reduce((sum, c) => sum + getEnhancementCount(c, 'GLASS'), 0);
+            if (glassStacksPlayed > 0) {
+              mult *= Math.pow(1 + 0.45 * scale, glassStacksPlayed);
+            }
+            break;
+          }
+          case 'TOURMALINE':
+            score += (1 + Math.pow((acesPlayed + 1) * 2, 5)) * scale;
+            break;
+          case 'AMETRINE':
+            if (thisHandPlayedCount > 0 && thisHandPlayedCount < maxPlayedAnyHand) {
+              mult *= Math.max(1, thisHandPlayedCount * scale);
+            }
+            break;
+          case 'SUNSTONE': {
+            const perCard = Math.max(1.01, 1 + Math.log10(5 * deckLen) * 2 * scale);
+            mult *= Math.pow(perCard, playedCount);
+            break;
+          }
+          case 'MOONSTONE': {
+            const perCard = 1 + (62.4 / deckLen) * scale;
+            mult *= Math.pow(perCard, heldCount);
+            break;
+          }
+          case 'ZIRCON':
+            exponent += 0.025 * scale;
+            break;
+          case 'AZURITE':
+            exponent += 0.02 * scale;
+            break;
+          case 'DIAMOND':
+            if (faceOrAcePlayed > 0) exponent += 0.01 * scale * faceOrAcePlayed;
+            break;
+          case 'TANZANITE': {
+            const bonusPerCard = Math.max(0.001, (0.10 - playedCount / 100) * scale);
+            exponent += bonusPerCard * playedCount;
+            break;
+          }
+          case 'KYAWTHUITE':
+            if (heldCount > 0) exponent += 0.02 * scale * heldCount;
+            break;
+          case 'CELESTITE': {
+            const rExp = isLivePlay ? (Math.random() * 0.033 * scale) : (0.0165 * scale);
+            exponent += rExp;
+            break;
+          }
+        }
+      });
+
+      let rawTotal = Math.max(0, score * mult);
+      if (exponent > 1) {
+        rawTotal = Math.pow(Math.max(1, rawTotal), exponent);
+      }
+      let totalPoints = Math.round(rawTotal);
+
+      // Amber threshold check
+      activeGems.forEach(gem => {
+        if (gem.typeId === 'AMBER') {
+          const scale = getGemEffectiveStatScale(gem);
+          const pct = Math.min(0.95, 0.10 * scale);
+          const floorVal = Math.round(state.highestHandScore * pct);
+          if (totalPoints < floorVal) {
+            totalPoints = floorVal;
+          }
+        }
+      });
+
+      return {
+        id: matchedId,
+        name: def.name,
+        totalPoints,
+        bonusSpendablePts: Math.round(bonusSpendablePts),
+        brokenGlassIds,
+        scoringIndices
+      };
+    }
+
+    // ==================== TABLE INTERACTIONS ====================
+    function toggleSelectCard(idx) {
+      if (state.selectedIndices.has(idx)) {
+        state.selectedIndices.delete(idx);
+      } else {
+        if (state.selectedIndices.size >= 5) {
+          showBanner('Maximum 5 cards can be selected per hand.');
+          return;
+        }
+        state.selectedIndices.add(idx);
+      }
+      renderAll(false);
+    }
+
+    function clearSelection() {
+      state.selectedIndices.clear();
+      renderAll(false);
+    }
+
+    function sortHandByRank() {
+      const selIds = new Set(Array.from(state.selectedIndices).map(i => state.hand[i]?.id));
+      state.hand.sort((a, b) => b.value - a.value || a.suit.localeCompare(b.suit));
+      state.selectedIndices = new Set(state.hand.map((c, i) => selIds.has(c.id) ? i : -1).filter(i => i !== -1));
+      renderAll(false);
+    }
+
+    function sortHandBySuit() {
+      const order = { Spades: 0, Hearts: 1, Clubs: 2, Diamonds: 3 };
+      const selIds = new Set(Array.from(state.selectedIndices).map(i => state.hand[i]?.id));
+      state.hand.sort((a, b) => (order[a.suit] - order[b.suit]) || (b.value - a.value));
+      state.selectedIndices = new Set(state.hand.map((c, i) => selIds.has(c.id) ? i : -1).filter(i => i !== -1));
+      renderAll(false);
+    }
+
+    function selectBestHand() {
+      const n = state.hand.length;
+      if (n === 0) return;
+      let bestIndices = [0];
+      let bestPts = -1;
+      let bestUnscoredCount = Infinity;
+      let bestLen = Infinity;
+      const maxK = Math.min(5, n);
+      function dfs(start, chosen) {
+        if (chosen.length >= 1) {
+          const played = chosen.map(i => state.hand[i]);
+          const held = state.hand.filter((_, i) => !chosen.includes(i));
+          const res = evaluatePlayedAndHeld(played, held, false);
+          const unscoredCount = chosen.length - res.scoringIndices.size;
+          if (
+            res.totalPoints > bestPts ||
+            (res.totalPoints === bestPts && unscoredCount < bestUnscoredCount) ||
+            (res.totalPoints === bestPts && unscoredCount === bestUnscoredCount && chosen.length < bestLen)
+          ) {
+            bestPts = res.totalPoints;
+            bestUnscoredCount = unscoredCount;
+            bestLen = chosen.length;
+            bestIndices = [...chosen];
+          }
+        }
+        if (chosen.length === maxK) return;
+        for (let i = start; i < n; i++) {
+          chosen.push(i);
+          dfs(i + 1, chosen);
+          chosen.pop();
+        }
+      }
+      dfs(0, []);
+      state.selectedIndices = new Set(bestIndices);
+      renderAll(false);
+    }
+
+    function discardSelected() {
+      if (state.discardsRemaining <= 0 || state.selectedIndices.size === 0) return;
+      state.isRoundActive = true;
+      state.discardsRemaining -= 1;
+
+      const sortedDesc = Array.from(state.selectedIndices).sort((a, b) => b - a);
+      const discarded = [];
+      sortedDesc.forEach(i => {
+        const [c] = state.hand.splice(i, 1);
+        if (c) discarded.push(c);
+      });
+      state.discardPile.push(...discarded);
+      state.selectedIndices.clear();
+
+      // Pearl gemstone check on discard
+      let pearlSpawned = 0;
+      const discardOddsMult = getGlobalOddsMultiplier();
+      const activePearls = state.equippedGems.filter(g => g && g.typeId === 'PEARL');
+      activePearls.forEach(pearl => {
+        const chance = Math.min(1, (1 / 30) * getGemEffectiveStatScale(pearl) * discardOddsMult);
+        discarded.forEach(() => {
+          if (Math.random() < chance) {
+            state.gemInventory.push(createNewlyGeneratedGemstone());
+            pearlSpawned += 1;
+          }
+        });
+      });
+
+      const drawCount = Math.min(state.handSize - state.hand.length, state.drawShoe.length);
+      if (drawCount > 0) state.hand.push(...state.drawShoe.splice(0, drawCount));
+
+      const pearlMsg = pearlSpawned > 0 ? ` 🦪 Pearl spawned ${pearlSpawned} gemstone(s)!` : '';
+      showBanner(`Discarded ${discarded.length} card(s).${pearlMsg}`);
+      renderAll(true);
+    }
+
+    function playSelectedHand() {
+      if (state.handsRemaining <= 0 || state.selectedIndices.size === 0) return;
+      state.isRoundActive = true;
+      const isLastHand = state.handsRemaining === 1;
+      state.handsRemaining -= 1;
+
+      const orderedIdx = Array.from(state.selectedIndices).sort((a, b) => a - b);
+      const playedCards = orderedIdx.map(i => state.hand[i]);
+      const heldCards = state.hand.filter((_, i) => !state.selectedIndices.has(i));
+      const res = evaluatePlayedAndHeld(playedCards, heldCards, true);
+
+      state.roundScore += res.totalPoints;
+      state.points += res.totalPoints + res.bonusSpendablePts;
+      if (res.totalPoints > state.highestHandScore) {
+        state.highestHandScore = res.totalPoints;
+      }
+      state.handPlayCounts[res.id] = (state.handPlayCounts[res.id] || 0) + 1;
+
+      state.recentHands.unshift({
+        round: state.roundNumber,
+        name: res.name,
+        points: res.totalPoints,
+        cards: playedCards.map(c => getCardShort(c))
+      });
+      if (state.recentHands.length > 9) state.recentHands.pop();
+
+      const extraLogs = [];
+      if (res.brokenGlassIds && res.brokenGlassIds.length > 0) {
+        const brokenSet = new Set(res.brokenGlassIds);
+        const shatteredNames = playedCards.filter(c => brokenSet.has(c.id)).map(c => getCardShort(c));
+        state.fullDeck = state.fullDeck.filter(c => !brokenSet.has(c.id));
+        state.drawShoe = state.drawShoe.filter(c => !brokenSet.has(c.id));
+        state.discardPile = state.discardPile.filter(c => !brokenSet.has(c.id));
+        if (shatteredNames.length > 0) {
+          extraLogs.push(`🪟 Glass shattered: ${shatteredNames.join(', ')}!`);
+        }
+      }
+
+      // Held Crystal cards check (1/10 base chance per Crystal stack to spawn gemstone)
+      const playOddsMult = getGlobalOddsMultiplier();
+      heldCards.forEach(c => {
+        const crystalCnt = getCrystalCount(c);
+        for (let cr = 0; cr < crystalCnt; cr++) {
+          if (Math.random() < Math.min(1, 0.10 * playOddsMult)) {
+            const newGem = createNewlyGeneratedGemstone();
+            state.gemInventory.push(newGem);
+            extraLogs.push(`💎 Crystal spawned ${GEM_DEF_MAP[newGem.typeId].name}!`);
+          }
+        }
+      });
+
+      // Morganite check on last hand
+      if (isLastHand) {
+        state.equippedGems.filter(g => g && g.typeId === 'MORGANITE').forEach(morg => {
+          const trigChance = Math.min(1, (1 / 10) * getGemEffectiveStatScale(morg) * playOddsMult);
+          if (Math.random() < trigChance) {
+            const spawnedType = Math.random() < Math.min(1, (1 / 3) * playOddsMult) ? 'AQUAMARINE' : 'EMERALD';
+            const newGem = createNewlyGeneratedGemstone(spawnedType);
+            state.gemInventory.push(newGem);
+            extraLogs.push(`🍑 Morganite spawned ${GEM_DEF_MAP[spawnedType].name}!`);
+          }
+        });
+      }
+
+      // Remove played cards & refill
+      [...orderedIdx].sort((a, b) => b - a).forEach(i => state.hand.splice(i, 1));
+      state.selectedIndices.clear();
+
+      if (state.handsRemaining <= 0 || (state.hand.length === 0 && state.drawShoe.length === 0)) {
+        completeRoundAndAdvance();
+        return;
+      }
+
+      state.discardsRemaining = state.activeDiscardsPerHand;
+      const drawCount = Math.min(state.handSize - state.hand.length, state.drawShoe.length);
+      if (drawCount > 0) state.hand.push(...state.drawShoe.splice(0, drawCount));
+
+      showBanner(`Played ${res.name} for +${formatDisplayNumber(res.totalPoints)} pts! ${extraLogs.join(' ')}`);
+      renderAll(true);
+    }
+
+    // ==================== GEMSTONE ACTIONS, FUSION & MUTATION FORGE ====================
+    const MAX_PEDESTALS = 10;
+
+    function getSummonCost() {
+      return 1750;
+    }
+
+    function getPedestalUnlockCost() {
+      return Math.round(5000 * Math.pow(10, state.pedestalSlots - 1));
+    }
+
+    function summonGemstonesBatch(count = 1) {
+      const unitCost = getSummonCost();
+      const totalCost = unitCost * count;
+      if (state.points < totalCost) return;
+      state.points -= totalCost;
+
+      if (count === 1) {
+        const gem = createNewlyGeneratedGemstone();
+        state.gemInventory.push(gem);
+        const def = GEM_DEF_MAP[gem.typeId];
+        const effTags = [];
+        if (isGemShiny(gem)) effTags.push('Shiny');
+        if (isGemNegative(gem)) effTags.push('Negative');
+        if (gem.mutation !== 'NORMAL') effTags.push(gem.mutation);
+        showBanner(`Summoned [${GEM_CLASS_META[gem.gemClass].label}] ${def.name} (Tier ${gem.tier}${effTags.length ? ' • ' + effTags.join(' • ') : ''})!`);
+      } else {
+        let shinyCount = 0;
+        let negativeCount = 0;
+        let goldCount = 0;
+        let rainbowCount = 0;
+        let highestClassRank = 0;
+        let bestGemName = '';
+        for (let i = 0; i < count; i++) {
+          const gem = createNewlyGeneratedGemstone();
+          state.gemInventory.push(gem);
+          if (isGemShiny(gem)) shinyCount += 1;
+          if (isGemNegative(gem)) negativeCount += 1;
+          if (gem.mutation === 'GOLD') goldCount += 1;
+          if (gem.mutation === 'RAINBOW') rainbowCount += 1;
+          const def = GEM_DEF_MAP[gem.typeId];
+          const clsRank = GEM_CLASS_META[def.gemClass].rank;
+          if (clsRank > highestClassRank) {
+            highestClassRank = clsRank;
+            bestGemName = `${GEM_CLASS_META[def.gemClass].label} ${def.name}`;
+          }
+        }
+        const highlights = [];
+        if (bestGemName) highlights.push(`Best: ${bestGemName}`);
+        if (shinyCount > 0) highlights.push(`${shinyCount} Shiny`);
+        if (negativeCount > 0) highlights.push(`${negativeCount} Negative`);
+        if (goldCount > 0) highlights.push(`${goldCount} Golden`);
+        if (rainbowCount > 0) highlights.push(`${rainbowCount} Rainbow`);
+        showBanner(`Summoned ${count} gemstones! (${highlights.join(' • ')})`);
+      }
+      renderAll(false);
+    }
+
+    function summonNewGemstone() {
+      summonGemstonesBatch(1);
+    }
+
+    function unlockPedestalSlot() {
+      const cost = getPedestalUnlockCost();
+      if (state.pedestalSlots >= MAX_PEDESTALS || state.points < cost) return;
+      state.points -= cost;
+      state.pedestalSlots += 1;
+      state.equippedGems.push(null);
+      showBanner(`Unlocked Pedestal Slot ${state.pedestalSlots} / ${MAX_PEDESTALS}!`);
+      renderAll(false);
+    }
+
+    function equipGemFromInventory(gemId) {
+      const idx = state.gemInventory.findIndex(g => g.id === gemId);
+      if (idx === -1) return;
+      const gem = state.gemInventory[idx];
+      const emptySlot = state.equippedGems.findIndex(s => s === null);
+      if (emptySlot !== -1) {
+        state.gemInventory.splice(idx, 1);
+        state.equippedGems[emptySlot] = gem;
+        if (isGemNegative(gem)) {
+          state.equippedGems.push(null);
+        }
+        renderAll(false);
+        return;
+      }
+      if (isGemNegative(gem)) {
+        state.gemInventory.splice(idx, 1);
+        state.equippedGems.push(gem);
+        renderAll(false);
+        return;
+      }
+      showBanner('All unlocked pedestals are full! Unequip a gemstone first.');
+    }
+
+    function unequipPedestal(slotIdx) {
+      const gem = state.equippedGems[slotIdx];
+      if (!gem) return;
+      const wasNegative = isGemNegative(gem);
+      state.equippedGems[slotIdx] = null;
+      state.gemInventory.push(gem);
+      if (wasNegative) {
+        const targetTotal = getTotalEffectivePedestalSlots();
+        while (state.equippedGems.length > targetTotal) {
+          const trailingNullIdx = state.equippedGems.lastIndexOf(null);
+          if (trailingNullIdx !== -1) {
+            state.equippedGems.splice(trailingNullIdx, 1);
+          } else {
+            break;
+          }
+        }
+      }
+      renderAll(false);
+    }
+
+    function getFilteredInventoryGems() {
+      const f = state.ui.invFilters;
+      return state.gemInventory.filter(g => {
+        if (f.gemClass !== 'ALL' && GEM_DEF_MAP[g.typeId].gemClass !== f.gemClass) return false;
+        if (f.type !== 'ALL' && g.typeId !== f.type) return false;
+        if (f.tier !== 'ALL' && g.tier !== f.tier) return false;
+        if (f.effect === 'SHINY' && !isGemShiny(g)) return false;
+        if (f.effect === 'NEGATIVE' && !isGemNegative(g)) return false;
+        if (f.effect === 'NONE' && (isGemShiny(g) || isGemNegative(g))) return false;
+        if (f.mutation !== 'ALL' && g.mutation !== f.mutation) return false;
+        return true;
+      });
+    }
+
+    function updateInventoryFilters() {
+      state.ui.invFilters.gemClass = document.getElementById('filterGemClass').value;
+      state.ui.invFilters.type = document.getElementById('filterGemType').value;
+      state.ui.invFilters.tier = document.getElementById('filterGemTier').value;
+      state.ui.invFilters.effect = document.getElementById('filterGemEffect').value;
+      state.ui.invFilters.mutation = document.getElementById('filterGemMutation').value;
+      renderGemstonesTab();
+    }
+
+    function resetInventoryFilters() {
+      state.ui.invFilters = { gemClass: 'ALL', type: 'ALL', tier: 'ALL', effect: 'ALL', mutation: 'ALL' };
+      renderGemstonesTab();
+    }
+
+    function toggleCardBulkSelectMode() {
+      state.ui.cardBulkSelectMode = !state.ui.cardBulkSelectMode;
+      if (!state.ui.cardBulkSelectMode) {
+        state.ui.cardBulkSelectedIds.clear();
+      }
+      renderRosterTab();
+    }
+
+    function toggleCardBulkSelect(cardId) {
+      if (state.ui.cardBulkSelectedIds.has(cardId)) {
+        state.ui.cardBulkSelectedIds.delete(cardId);
+      } else {
+        state.ui.cardBulkSelectedIds.add(cardId);
+      }
+      renderRosterTab();
+    }
+
+    function cardBulkSelectAllFiltered() {
+      const filter = state.ui.rosterSuitFilter;
+      const cards = filter === 'ALL' ? state.fullDeck : state.fullDeck.filter(c => c.suit === filter || c.isWild);
+      cards.forEach(c => state.ui.cardBulkSelectedIds.add(c.id));
+      renderRosterTab();
+    }
+
+    function cardBulkClearSelection() {
+      state.ui.cardBulkSelectedIds.clear();
+      renderRosterTab();
+    }
+
+    function cardBulkModify(action) {
+      if (state.isRoundActive) return;
+      const selectedCards = state.fullDeck.filter(c => state.ui.cardBulkSelectedIds.has(c.id));
+      if (selectedCards.length === 0) return;
+
+      if (action === 'UPGRADE_RANK') {
+        const asc = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        let count = 0;
+        for (const card of selectedCards) {
+          if (state.points < 100) break;
+          state.points -= 100;
+          const nextCode = asc[(asc.indexOf(card.rankCode) + 1) % asc.length];
+          const rMeta = RANK_META.find(r => r.code === nextCode);
+          card.rankCode = rMeta.code;
+          card.rankName = rMeta.name;
+          card.value = rMeta.value;
+          card.image = createCardSvg(card);
+          count += 1;
+        }
+        if (count > 0) showBanner(`Upgraded rank on ${count} card(s)!`);
+      } else if (action === 'CHANGE_SUIT') {
+        const nextSuitName = document.getElementById('bulkRosterSuitSelect').value;
+        const sMeta = SUIT_META.find(s => s.name === nextSuitName);
+        if (!sMeta) return;
+        let count = 0;
+        for (const card of selectedCards) {
+          if (card.suit === nextSuitName) continue;
+          if (state.points < 200) break;
+          state.points -= 200;
+          card.suit = sMeta.name;
+          card.symbol = sMeta.symbol;
+          card.image = createCardSvg(card);
+          count += 1;
+        }
+        if (count > 0) showBanner(`Changed suit to ${sMeta.name} on ${count} card(s)!`);
+      } else if (action === 'DELETE') {
+        let count = 0;
+        let handModified = false;
+        for (const card of selectedCards) {
+          if (state.fullDeck.length <= 1 || state.points < 200) break;
+          state.points -= 200;
+          state.fullDeck = state.fullDeck.filter(c => c.id !== card.id);
+          state.drawShoe = state.drawShoe.filter(c => c.id !== card.id);
+          state.discardPile = state.discardPile.filter(c => c.id !== card.id);
+          state.ui.cardBulkSelectedIds.delete(card.id);
+          if (state.ui.selectedRosterCardId === card.id) state.ui.selectedRosterCardId = null;
+          if (state.ui.selectedLabCardId === card.id) state.ui.selectedLabCardId = null;
+          const handIdx = state.hand.findIndex(c => c.id === card.id);
+          if (handIdx !== -1) {
+            state.hand.splice(handIdx, 1);
+            handModified = true;
+          }
+          count += 1;
+        }
+        if (handModified) {
+          state.selectedIndices.clear();
+          const needed = Math.min(state.handSize - state.hand.length, state.drawShoe.length);
+          if (needed > 0) {
+            state.hand.push(...state.drawShoe.splice(0, needed));
+          }
+        }
+        if (count > 0) showBanner(`Destroyed ${count} card(s) from your deck!`);
+      }
+      renderAll(false);
+    }
+
+    function getHandUpgradeCost(handId) {
+      const def = HAND_DEF_MAP[handId];
+      const lvl = state.handLevels[handId] || 0;
+      return Math.round(def.basePoints * 1.15 * (1 + 0.75 * lvl));
+    }
+
+    function upgradeSingleHand(handId) {
+      if (state.isRoundActive) return;
+      const cost = getHandUpgradeCost(handId);
+      if (state.points < cost) return;
+      state.points -= cost;
+      state.handLevels[handId] = (state.handLevels[handId] || 0) + 1;
+      renderAll(false);
+    }
+
+    function buyMaxSingleHand(handId) {
+      if (state.isRoundActive) return;
+      let bought = 0;
+      while (true) {
+        const cost = getHandUpgradeCost(handId);
+        if (state.points < cost) break;
+        state.points -= cost;
+        state.handLevels[handId] = (state.handLevels[handId] || 0) + 1;
+        bought += 1;
+      }
+      if (bought > 0) {
+        showBanner(`Upgraded ${HAND_DEF_MAP[handId].name} by +${bought} level(s)!`);
+        renderAll(false);
+      }
+    }
+
+    function buyMaxHandLevels() {
+      if (state.isRoundActive) return;
+      let bought = 0;
+      while (true) {
+        let cheapestId = null;
+        let cheapestCost = Infinity;
+        HAND_DEFINITIONS.forEach(def => {
+          const c = getHandUpgradeCost(def.id);
+          if (c < cheapestCost) {
+            cheapestCost = c;
+            cheapestId = def.id;
+          }
+        });
+        if (!cheapestId || state.points < cheapestCost) break;
+        state.points -= cheapestCost;
+        state.handLevels[cheapestId] = (state.handLevels[cheapestId] || 0) + 1;
+        bought += 1;
+      }
+      showBanner(bought > 0 ? `Upgraded ${bought} poker hand level(s)!` : 'Not enough points to buy a hand level.');
+      renderAll(false);
+    }
+
+    // ==================== CARD LAB & ROSTER ====================
+    const LAB_INFUSION_BASE_COSTS = {
+      WILD: 400,
+      FOIL: 500,
+      HOLO: 600,
+      POLY: 750,
+      STEEL: 600,
+      GLASS: 650,
+      GOLD: 550,
+      LUCKY: 500,
+      CRYSTAL: 3000
+    };
+
+    function getLabInfusionStackCount(card, type) {
+      if (!card) return 0;
+      switch (type) {
+        case 'WILD': return card.isWild ? 1 : 0;
+        case 'FOIL': return getEditionCount(card, 'FOIL');
+        case 'HOLO': return getEditionCount(card, 'HOLOGRAPHIC');
+        case 'POLY': return getEditionCount(card, 'POLYCHROME');
+        case 'STEEL': return getEnhancementCount(card, 'STEEL');
+        case 'GLASS': return getEnhancementCount(card, 'GLASS');
+        case 'GOLD': return getEnhancementCount(card, 'GOLD');
+        case 'LUCKY': return getEnhancementCount(card, 'LUCKY');
+        case 'CRYSTAL': return getCrystalCount(card);
+        default: return 0;
+      }
+    }
+
+    function getLabInfusionCost(card, type) {
+      return LAB_INFUSION_BASE_COSTS[type] || 500;
+    }
+
+    function getCardDuplicateCost(card) {
+      if (!card) return 1000;
+      let enhancementSum = 0;
+      Object.entries(LAB_INFUSION_BASE_COSTS).forEach(([type, baseCost]) => {
+        if (getLabInfusionStackCount(card, type) > 0) {
+          enhancementSum += baseCost;
+        }
+      });
+      return enhancementSum > 0 ? Math.round(enhancementSum * 1.25) : 1000;
+    }
+
+    function infuseLabCard(type) {
+      if (state.isRoundActive || !state.ui.selectedLabCardId) return;
+      const card = state.fullDeck.find(c => c.id === state.ui.selectedLabCardId);
+      if (!card) return;
+      if (!Array.isArray(card.enhancements)) card.enhancements = card.enhancement ? [card.enhancement] : [];
+      if (!Array.isArray(card.editions)) card.editions = card.edition ? [card.edition] : [];
+
+      if (type === 'CLONE') {
+        const cloneCost = getCardDuplicateCost(card);
+        if (state.points < cloneCost) return;
+        state.points -= cloneCost;
+        const clone = {
+          ...card,
+          id: `card_${uidCounter++}`,
+          enhancements: [...new Set(card.enhancements)],
+          editions: [...new Set(card.editions)]
+        };
+        clone.image = createCardSvg(clone);
+        state.fullDeck.push(clone);
+        state.drawShoe = shuffle([...state.drawShoe, clone]);
+        renderAll(false);
+        return;
+      }
+
+      if (getLabInfusionStackCount(card, type) > 0) return;
+      const cost = getLabInfusionCost(card, type);
+      if (state.points < cost) return;
+
+      if (type === 'WILD') {
+        state.points -= cost;
+        card.isWild = true;
+      } else if (type === 'FOIL') {
+        state.points -= cost;
+        card.editions.push('FOIL');
+      } else if (type === 'HOLO') {
+        state.points -= cost;
+        card.editions.push('HOLOGRAPHIC');
+      } else if (type === 'POLY') {
+        state.points -= cost;
+        card.editions.push('POLYCHROME');
+      } else if (type === 'CRYSTAL') {
+        state.points -= cost;
+        card.isCrystal = true;
+        card.crystalStacks = 1;
+      } else if (type === 'STEEL') {
+        state.points -= cost;
+        card.enhancements.push('STEEL');
+      } else if (type === 'GLASS') {
+        state.points -= cost;
+        card.enhancements.push('GLASS');
+      } else if (type === 'GOLD') {
+        state.points -= cost;
+        card.enhancements.push('GOLD');
+      } else if (type === 'LUCKY') {
+        state.points -= cost;
+        card.enhancements.push('LUCKY');
+      }
+      card.image = createCardSvg(card);
+      renderAll(false);
+    }
+
+    function getVisibleTiers() {
+      const allGems = [...state.equippedGems.filter(Boolean), ...state.gemInventory];
+      if (!state.unlockedSecretTiers && allGems.some(g => ['S', 'α', 'β'].includes(g.tier))) {
+        state.unlockedSecretTiers = true;
+      }
+      return state.unlockedSecretTiers ? GEM_TIERS : GEM_TIERS.slice(0, GEM_TIERS.indexOf('S') + 1);
+    }
+
+    function setRosterSuitFilter(suit) {
+      state.ui.rosterSuitFilter = suit;
+      renderRosterTab();
+    }
+
+    function modifyRosterCard(action) {
+      if (state.isRoundActive || !state.ui.selectedRosterCardId) return;
+      const idx = state.fullDeck.findIndex(c => c.id === state.ui.selectedRosterCardId);
+      if (idx === -1) return;
+      const card = state.fullDeck[idx];
+
+      if (action === 'UPGRADE_RANK' && state.points >= 100) {
+        state.points -= 100;
+        const asc = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        const nextCode = asc[(asc.indexOf(card.rankCode) + 1) % asc.length];
+        const rMeta = RANK_META.find(r => r.code === nextCode);
+        card.rankCode = rMeta.code;
+        card.rankName = rMeta.name;
+        card.value = rMeta.value;
+        card.image = createCardSvg(card);
+      } else if (action === 'CHANGE_SUIT' && state.points >= 200) {
+        const nextSuitName = document.getElementById('rosterSuitSelect').value;
+        if (nextSuitName === card.suit) return;
+        state.points -= 200;
+        const sMeta = SUIT_META.find(s => s.name === nextSuitName);
+        card.suit = sMeta.name;
+        card.symbol = sMeta.symbol;
+        card.image = createCardSvg(card);
+      } else if (action === 'DELETE' && state.fullDeck.length > 1 && state.points >= 200) {
+        state.points -= 200;
+        state.fullDeck.splice(idx, 1);
+        state.drawShoe = state.drawShoe.filter(c => c.id !== card.id);
+        state.discardPile = state.discardPile.filter(c => c.id !== card.id);
+        const handIdx = state.hand.findIndex(c => c.id === card.id);
+        if (handIdx !== -1) {
+          state.hand.splice(handIdx, 1);
+          state.selectedIndices.clear();
+          const needed = Math.min(state.handSize - state.hand.length, state.drawShoe.length);
+          if (needed > 0) {
+            state.hand.push(...state.drawShoe.splice(0, needed));
+          }
+        }
+        state.ui.selectedRosterCardId = null;
+        showBanner(`Destroyed ${getCardTitle(card)} from your deck!`);
+      }
+      renderAll(false);
+    }
+
+    // ==================== TOOLTIP & NAVIGATION ====================
+    function showGemTooltip(e, gemId) {
+      const all = [...state.equippedGems.filter(Boolean), ...state.gemInventory];
+      const gem = all.find(g => g.id === gemId);
+      if (!gem) return;
+      const def = GEM_DEF_MAP[gem.typeId];
+      const cls = GEM_CLASS_META[def.gemClass];
+      const tip = document.getElementById('gemFloatingTooltip');
+      const effParts = [];
+      if (isGemShiny(gem)) effParts.push('✨ Shiny');
+      if (isGemNegative(gem)) effParts.push('🌑 Negative (+1 Slot)');
+      tip.innerHTML = `
+        <div class="font-bold text-amber-300">${def.icon} ${def.name} (Tier ${gem.tier})</div>
+        <div class="text-[11px] text-slate-300">${cls.label} • ${effParts.length ? effParts.join(' • ') + ' • ' : ''}${gem.mutation}</div>
+        <div class="text-slate-200 pt-1">${getGemDescription(gem)}</div>
+      `;
+      tip.classList.remove('hidden');
+      moveGemTooltip(e);
+    }
+
+    function moveGemTooltip(e) {
+      const tip = document.getElementById('gemFloatingTooltip');
+      if (tip.classList.contains('hidden')) return;
+      tip.style.left = `${Math.min(window.innerWidth - 280, e.clientX + 14)}px`;
+      tip.style.top = `${Math.min(window.innerHeight - 120, e.clientY + 14)}px`;
+    }
+
+    function hideGemTooltip() {
+      document.getElementById('gemFloatingTooltip').classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      state.ui.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow cursor-pointer'
+          : 'nav-tab-btn px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-300 hover:bg-slate-800 cursor-pointer';
+      });
+    }
+
+    function showBanner(msg) {
+      document.getElementById('statusBannerText').textContent = msg;
+      document.getElementById('statusBanner').classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
+
+    function updateActiveHandsCap(val) {
+      state.activeHandsPerRound = Math.max(1, Math.min(state.maxHandsPerRound, Number(val)));
+      if (!state.isRoundActive) state.handsRemaining = state.activeHandsPerRound;
+      renderAll(false);
+    }
+
+    function updateActiveDiscardsCap(val) {
+      state.activeDiscardsPerHand = Math.max(0, Math.min(state.maxDiscardsPerHand, Number(val)));
+      if (!state.isRoundActive) state.discardsRemaining = state.activeDiscardsPerHand;
+      renderAll(false);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderGemCardHtml(gem, context = 'INVENTORY', slotIndex = 0) {
+      const def = GEM_DEF_MAP[gem.typeId];
+      const cls = GEM_CLASS_META[def.gemClass];
+      const shiny = isGemShiny(gem);
+      const negative = isGemNegative(gem);
+      const mutBorder = gem.mutation === 'RAINBOW' ? 'gem-rainbow-border' : gem.mutation === 'GOLD' ? 'gem-gold-border' : 'border-slate-700/90 bg-slate-900/90';
+      const shinyGlow = shiny ? 'gem-shiny-glow' : '';
+      const negativeGlow = negative ? 'gem-negative-glow' : '';
+
+      return `
+        <div onmouseenter="showGemTooltip(event, '${gem.id}')" onmousemove="moveGemTooltip(event)" onmouseleave="hideGemTooltip()"
+          class="rounded-2xl border p-3.5 flex flex-col justify-between gap-2.5 transition ${mutBorder} ${shinyGlow} ${negativeGlow}">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-display text-sm font-bold text-white flex items-center gap-1.5">
+                <span>${def.icon} ${def.name}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950/80 border border-amber-400/40 text-amber-300 text-xs font-extrabold">Tier ${gem.tier}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls.badgeClass}">${cls.label}</span>
+              ${shiny ? `<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/50 text-cyan-200 text-[10px] font-bold">✨ Shiny (x1.6)</span>` : ''}
+              ${negative ? `<span class="px-2 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/70 text-purple-200 text-[10px] font-bold">🌑 Negative (+1 Slot)</span>` : ''}
+              ${gem.mutation === 'GOLD' ? `<span class="px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-400/60 text-yellow-200 text-[10px] font-bold">🪙 Golden (x2.5)</span>` : ''}
+              ${gem.mutation === 'RAINBOW' ? `<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-[10px] font-bold">🌈 Rainbow (x6.25)</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed pt-0.5">${getGemDescription(gem)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-800/80">
+            ${context === 'PEDESTAL' ? `
+              <button onclick="unequipPedestal(${slotIndex})" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">Unequip</button>
+              <button onclick="openRefineModal('${gem.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 cursor-pointer">⚡ Fuse</button>
+            ` : `
+              <button onclick="equipGemFromInventory('${gem.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[11px] font-bold text-slate-950 cursor-pointer">Equip</button>
+              <button onclick="openRefineModal('${gem.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 cursor-pointer">⚡ Fuse</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPedestals(containerId) {
+      const container = document.getElementById(containerId);
+      const totalSlots = getTotalEffectivePedestalSlots();
+      let html = '';
+      for (let i = 0; i < totalSlots; i++) {
+        if (state.equippedGems[i]) {
+          html += renderGemCardHtml(state.equippedGems[i], 'PEDESTAL', i);
+        } else {
+          html += `
+            <div onclick="switchTab('gems')" class="rounded-2xl border border-dashed border-amber-500/30 bg-slate-950/60 hover:border-amber-400/60 p-4 flex flex-col items-center justify-center text-center min-h-[120px] cursor-pointer">
+              <span class="text-amber-400/60 text-lg">💎</span>
+              <span class="text-xs font-semibold text-slate-400 mt-1">Empty Pedestal</span>
+              <span class="text-[10px] text-amber-300/80">Click to equip</span>
+            </div>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function renderTableTab(animateCards) {
+      renderPedestals('tablePedestalsGrid');
+      const negBonus = getNegativeEquippedCount();
+      document.getElementById('pedestalCountLabel').textContent = negBonus > 0
+        ? `(${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked + ${negBonus} Negative)`
+        : `(${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked)`;
+
+      const unlockPedBtn = document.getElementById('btnUnlockPedestal');
+      if (unlockPedBtn) {
+        if (state.pedestalSlots >= MAX_PEDESTALS) {
+          unlockPedBtn.textContent = `✓ Max Pedestals (${MAX_PEDESTALS}/${MAX_PEDESTALS})`;
+          unlockPedBtn.disabled = true;
+        } else {
+          const pCost = getPedestalUnlockCost();
+          unlockPedBtn.textContent = `+ Unlock Pedestal • ${formatDisplayNumber(pCost)} pts`;
+          unlockPedBtn.disabled = state.points < pCost;
+        }
+      }
+
+      const summonCosts = [
+        { id: 'btnSummonGem', count: 1 },
+        { id: 'btnSummonGem5', count: 5 },
+        { id: 'btnSummonGem10', count: 10 },
+        { id: 'btnSummonGem25', count: 25 }
+      ];
+      summonCosts.forEach(({ id, count }) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          const totalCost = getSummonCost() * count;
+          btn.textContent = `✦ Summon ${count} • ${formatDisplayNumber(totalCost)}`;
+          btn.disabled = state.points < totalCost;
+        }
+      });
+
+      const orderedIdx = Array.from(state.selectedIndices).sort((a, b) => a - b);
+      const playedCards = orderedIdx.map(i => state.hand[i]).filter(Boolean);
+      const heldCards = state.hand.filter((_, i) => !state.selectedIndices.has(i));
+      const preview = evaluatePlayedAndHeld(playedCards, heldCards, false);
+
+      const scoringHandIndices = new Set();
+      preview.scoringIndices.forEach(relIdx => {
+        if (orderedIdx[relIdx] !== undefined) scoringHandIndices.add(orderedIdx[relIdx]);
+      });
+
+      document.getElementById('tableSelectionBadge').textContent = `${state.selectedIndices.size} / 5 Selected`;
+      document.getElementById('tableHighScorePill').textContent = `Best Hand: ${formatDisplayNumber(state.highestHandScore)} pts`;
+      document.getElementById('tableHandName').textContent = preview.name;
+      document.getElementById('tableHandPreview').textContent = `${formatDisplayNumber(preview.totalPoints)} pts`;
+      document.getElementById('tableSynergyBreakdown').textContent = playedCards.length > 0
+        ? `Scoring ${preview.scoringIndices.size} card(s) • ${heldCards.length} held in hand`
+        : 'Select 1–5 cards to preview poker hand & gemstone triggers.';
+
+      document.getElementById('btnClearSel').disabled = state.selectedIndices.size === 0;
+      const discBtn = document.getElementById('btnDiscard');
+      discBtn.textContent = `Discard (${state.selectedIndices.size}) • ${state.discardsRemaining} Left`;
+      discBtn.disabled = state.discardsRemaining <= 0 || state.selectedIndices.size === 0;
+
+      const playBtn = document.getElementById('btnPlayHand');
+      playBtn.textContent = `Play Hand (+${formatDisplayNumber(preview.totalPoints)})`;
+      playBtn.disabled = state.handsRemaining <= 0 || state.selectedIndices.size === 0;
+
+      const grid = document.getElementById('tableHandGrid');
+      grid.innerHTML = state.hand.map((card, idx) => {
+        const isSel = state.selectedIndices.has(idx);
+        const isScoring = isSel && scoringHandIndices.has(idx);
+        return `
+          <button type="button" onclick="toggleSelectCard(${idx})" style="${animateCards ? `animation-delay:${idx * 35}ms` : ''}"
+            class="card-slot flex flex-col items-center text-left cursor-pointer ${isSel ? 'selected' : ''} ${isScoring ? 'scoring-card' : ''} ${animateCards ? 'deal-animate' : ''}">
+            <div class="card-frame w-full overflow-hidden relative">
+              ${isSel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isScoring ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-200'}">${isScoring ? 'Scoring' : 'Extra'}</span>` : ''}
+              <img src="${card.image}" alt="${getCardTitle(card)}" class="w-full h-full object-cover pointer-events-none" />
+            </div>
+            <div class="mt-1.5 w-full px-1 flex items-center justify-between text-xs">
+              <span class="font-semibold ${isSel ? 'text-amber-300' : 'text-slate-300'} truncate">${getCardTitle(card)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const logEl = document.getElementById('recentHandsLog');
+      logEl.innerHTML = state.recentHands.length === 0
+        ? `<div class="col-span-full text-slate-500">No hands played yet.</div>`
+        : state.recentHands.map(h => `
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="truncate"><span class="text-slate-500 font-bold mr-1">R${h.round}</span><span class="font-semibold text-white">${h.name}</span> <span class="text-amber-300">${h.cards.join(' ')}</span></div>
+              <span class="font-display font-bold text-emerald-400 shrink-0">+${formatDisplayNumber(h.points)}</span>
+            </div>
+          `).join('');
+    }
+
+    function renderGemstonesTab() {
+      renderPedestals('sanctumPedestalsGrid');
+      const negBonus = getNegativeEquippedCount();
+      const sanctumPedLabel = document.getElementById('sanctumPedestalCountLabel');
+      if (sanctumPedLabel) {
+        sanctumPedLabel.textContent = negBonus > 0
+          ? `${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked + ${negBonus} Negative`
+          : `${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked`;
+      }
+
+      // Populate Type filter with owned types only
+      const ownedTypeIds = Array.from(new Set(state.gemInventory.map(g => g.typeId)));
+      document.getElementById('filterGemClass').value = state.ui.invFilters.gemClass;
+      const typeSelect = document.getElementById('filterGemType');
+      typeSelect.innerHTML = `<option value="ALL">All Owned Types</option>` + ownedTypeIds.map(tid =>
+        `<option value="${tid}" ${state.ui.invFilters.type === tid ? 'selected' : ''}>${GEM_DEF_MAP[tid].name}</option>`
+      ).join('');
+      const invTierSel = document.getElementById('filterGemTier');
+      invTierSel.innerHTML = `<option value="ALL">All Tiers</option>` + getVisibleTiers().map(t => `<option value="${t}">Tier ${t}</option>`).join('');
+      invTierSel.value = state.ui.invFilters.tier;
+      document.getElementById('filterGemEffect').value = state.ui.invFilters.effect;
+      document.getElementById('filterGemMutation').value = state.ui.invFilters.mutation;
+
+      const filtered = getFilteredInventoryGems();
+      document.getElementById('invFilteredCount').textContent = filtered.length;
+      document.getElementById('invTotalCount').textContent = state.gemInventory.length;
+
+      const invGrid = document.getElementById('gemInventoryGrid');
+      invGrid.innerHTML = filtered.length === 0
+        ? `<div class="col-span-full text-center text-xs text-slate-400 py-8">No stored gemstones match your current filters. Summon gemstones above!</div>`
+        : filtered.map(g => renderGemCardHtml(g, 'INVENTORY')).join('');
+    }
+
+    function renderShopTab() {
+      document.getElementById('shopLockBanner').classList.toggle('hidden', !state.isRoundActive);
+      const p = getShopPrices();
+      const locked = state.isRoundActive;
+      if (!state.shopRandomCardOffer) {
+        state.shopRandomCardOffer = rollShopRandomCardOffer();
+      }
+      const offer = state.shopRandomCardOffer;
+
+      const runCards = [
+        { key: 'hands', title: '+1 Max Hands', desc: `Current: ${state.maxHandsPerRound} hands/round`, cost: p.hands, maxed: false },
+        { key: 'discards', title: '+1 Max Discards', desc: `Current: ${state.maxDiscardsPerHand} discards/hand`, cost: p.discards, maxed: false },
+        { key: 'handSize', title: '+1 Hand Size', desc: `Current: ${state.handSize} / 10 cards`, cost: p.handSize, maxed: state.handSize >= 10 },
+        {
+          key: 'randomCard',
+          title: `Add ${offer.rankName} of ${offer.suit}`,
+          desc: `Random card offer (${offer.rankCode}${offer.symbol}) — adds directly into your shuffled deck`,
+          cost: p.randomCard,
+          maxed: false,
+          previewImg: offer.image,
+          btnLabel: `Add ${offer.rankCode}${offer.symbol} • ${formatDisplayNumber(p.randomCard)} pts`
+        }
+      ];
+
+      document.getElementById('runShopGrid').innerHTML = runCards.map(item => `
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-display text-base font-bold text-white">${item.title}</div>
+              <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+            </div>
+            ${item.previewImg ? `<img src="${item.previewImg}" alt="${item.title}" class="w-12 rounded-lg border border-amber-400/50 shrink-0 shadow" />` : ''}
+          </div>
+          <button onclick="buyShopUpgrade('${item.key}')" ${locked || item.maxed || state.points < item.cost ? 'disabled' : ''}
+            class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40">
+            ${item.maxed ? 'Maxed' : locked ? '🔒 Locked' : (item.btnLabel || `Buy • ${formatDisplayNumber(item.cost)} pts`)}
+          </button>
+        </div>
+      `).join('');
+
+      const gemUpgrades = [
+        { key: 'shinyChance', title: `Shiny Effect (${Math.round(getShinyChance() * 100)}% / 10%)`, desc: '+1% Shiny chance on newly created gems (x1.6 stats).', cost: p.shinyChance, maxed: state.purchases.shinyChance >= 9 },
+        { key: 'negativeChance', title: `Negative Effect (${state.purchases.negativeChance >= 1 ? '1/250' : '1/500'} → 1/250)`, desc: 'One-time upgrade: doubles Negative effect chance on newly created gems (+1 pedestal slot when equipped).', cost: p.negativeChance, maxed: state.purchases.negativeChance >= 1 },
+        { key: 'goldChance', title: `Golden Mutation (${Math.round(getGoldMutationChance() * 100)}% / 10%)`, desc: '+1% Golden chance on newly created gems (x2.5 stats).', cost: p.goldChance, maxed: state.purchases.goldChance >= 9 },
+        { key: 'rainbowChance', title: `Rainbow Mutation (${Math.round(getRainbowMutationChance() * 100)}% / 5%)`, desc: '+1% Rainbow replacement chance on Golden (x6.25 stats).', cost: p.rainbowChance, maxed: state.purchases.rainbowChance >= 4 },
+        { key: 'goldCraftReq', title: `Golden Craft Req (${getGoldCraftRequiredCount()} Gems)`, desc: `Reduces Normal gems needed for 100% Golden craft (${state.purchases.goldCraftReq}/6).`, cost: p.goldCraftReq, maxed: state.purchases.goldCraftReq >= 6 },
+        { key: 'rainbowCraftReq', title: `Rainbow Craft Req (${getRainbowCraftRequiredCount()} Gems)`, desc: `Reduces Golden gems needed for 100% Rainbow craft (${state.purchases.rainbowCraftReq}/6).`, cost: p.rainbowCraftReq, maxed: state.purchases.rainbowCraftReq >= 6 }
+      ];
+
+      document.getElementById('gemShopGrid').innerHTML = gemUpgrades.map(item => `
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-display text-sm sm:text-base font-bold text-amber-300">${item.title}</div>
+            <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+          </div>
+          <button onclick="buyShopUpgrade('${item.key}')" ${locked || item.maxed || state.points < item.cost ? 'disabled' : ''}
+            class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-slate-950 cursor-pointer disabled:opacity-40">
+            ${item.maxed ? 'Maxed Out' : locked ? '🔒 Locked' : `Upgrade • ${formatDisplayNumber(item.cost)} pts`}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderLabTab() {
+      const panel = document.getElementById('labSelectedPanel');
+      const card = state.fullDeck.find(c => c.id === state.ui.selectedLabCardId);
+      const locked = state.isRoundActive;
+
+      if (!card) {
+        panel.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Select any card from your deck below to infuse enhancements or clone it.</div>`;
+      } else {
+        const cloneCost = getCardDuplicateCost(card);
+        const wildCost = getLabInfusionCost(card, 'WILD');
+        const foilCnt = getEditionCount(card, 'FOIL');
+        const foilCost = getLabInfusionCost(card, 'FOIL');
+        const holoCnt = getEditionCount(card, 'HOLOGRAPHIC');
+        const holoCost = getLabInfusionCost(card, 'HOLO');
+        const polyCnt = getEditionCount(card, 'POLYCHROME');
+        const polyCost = getLabInfusionCost(card, 'POLY');
+        const steelCnt = getEnhancementCount(card, 'STEEL');
+        const steelCost = getLabInfusionCost(card, 'STEEL');
+        const glassCnt = getEnhancementCount(card, 'GLASS');
+        const glassCost = getLabInfusionCost(card, 'GLASS');
+        const goldCnt = getEnhancementCount(card, 'GOLD');
+        const goldCost = getLabInfusionCost(card, 'GOLD');
+        const luckyCnt = getEnhancementCount(card, 'LUCKY');
+        const luckyCost = getLabInfusionCost(card, 'LUCKY');
+        const crystalCnt = getCrystalCount(card);
+        const crystalCost = getLabInfusionCost(card, 'CRYSTAL');
+
+        panel.innerHTML = `
+          <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="${card.image}" class="w-24 rounded-xl border border-fuchsia-400" />
+              <div>
+                <div class="font-display text-base font-bold text-white">${getCardTitle(card)}</div>
+                <div class="text-xs text-slate-400 mt-0.5">Base Value: ${card.rankCode === 'A' ? 15 : card.value} pts • Mix different enhancements freely (1 of each type per card)</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              <button onclick="infuseLabCard('WILD')" ${locked || card.isWild || state.points < wildCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${card.isWild ? '✓ Wild' : `✦ Wild • ${formatDisplayNumber(wildCost)}`}
+              </button>
+              <button onclick="infuseLabCard('FOIL')" ${locked || foilCnt > 0 || state.points < foilCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${foilCnt > 0 ? '✓ Foil (+50)' : `◈ Foil (+50) • ${formatDisplayNumber(foilCost)}`}
+              </button>
+              <button onclick="infuseLabCard('HOLO')" ${locked || holoCnt > 0 || state.points < holoCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-indigo-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${holoCnt > 0 ? '✓ Holo (+10x)' : `🪩 Holo (+10x) • ${formatDisplayNumber(holoCost)}`}
+              </button>
+              <button onclick="infuseLabCard('POLY')" ${locked || polyCnt > 0 || state.points < polyCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-fuchsia-500 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${polyCnt > 0 ? '✓ Poly (x1.5)' : `❖ Poly (x1.5) • ${formatDisplayNumber(polyCost)}`}
+              </button>
+              <button onclick="infuseLabCard('STEEL')" ${locked || steelCnt > 0 || state.points < steelCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-slate-300 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${steelCnt > 0 ? '✓ Steel (x1.5)' : `🛡 Steel (x1.5) • ${formatDisplayNumber(steelCost)}`}
+              </button>
+              <button onclick="infuseLabCard('GLASS')" ${locked || glassCnt > 0 || state.points < glassCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-sky-200 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${glassCnt > 0 ? '✓ Glass (x2)' : `🪟 Glass (x2) • ${formatDisplayNumber(glassCost)}`}
+              </button>
+              <button onclick="infuseLabCard('GOLD')" ${locked || goldCnt > 0 || state.points < goldCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-yellow-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${goldCnt > 0 ? '✓ Gold (+250)' : `🪙 Gold (+250) • ${formatDisplayNumber(goldCost)}`}
+              </button>
+              <button onclick="infuseLabCard('LUCKY')" ${locked || luckyCnt > 0 || state.points < luckyCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-lime-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${luckyCnt > 0 ? '✓ Lucky' : `🍀 Lucky • ${formatDisplayNumber(luckyCost)}`}
+              </button>
+              <button onclick="infuseLabCard('CRYSTAL')" ${locked || crystalCnt > 0 || state.points < crystalCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ${crystalCnt > 0 ? '✓ Crystal' : `💎 Crystal • ${formatDisplayNumber(crystalCost)}`}
+              </button>
+              <button onclick="infuseLabCard('CLONE')" ${locked || state.points < cloneCost ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40 col-span-2">
+                ⧉ Duplicate Card • ${formatDisplayNumber(cloneCost)}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('labCardsGrid').innerHTML = state.fullDeck.map(c => `
+        <button onclick="state.ui.selectedLabCardId='${c.id}'; renderLabTab();" class="rounded-xl p-1 border transition cursor-pointer ${c.id === state.ui.selectedLabCardId ? 'border-fuchsia-400 bg-fuchsia-500/15' : 'border-transparent hover:border-slate-600'}">
+          <img src="${c.image}" class="w-full rounded-lg" />
+          <div class="text-[10px] text-center text-slate-300 mt-1 truncate">${getCardShort(c)}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderRosterTab() {
+      document.getElementById('rosterTotalCount').textContent = state.fullDeck.length;
+      const filter = state.ui.rosterSuitFilter;
+      const cards = filter === 'ALL' ? state.fullDeck : state.fullDeck.filter(c => c.suit === filter || c.isWild);
+      const locked = state.isRoundActive;
+
+      // Prune stale bulk selected card IDs
+      const deckIdSet = new Set(state.fullDeck.map(c => c.id));
+      state.ui.cardBulkSelectedIds.forEach(id => {
+        if (!deckIdSet.has(id)) state.ui.cardBulkSelectedIds.delete(id);
+      });
+
+      const bulkBtn = document.getElementById('btnToggleCardBulkSelect');
+      if (bulkBtn) {
+        bulkBtn.className = state.ui.cardBulkSelectMode
+          ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-xs font-bold cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer';
+      }
+      const bulkBar = document.getElementById('cardBulkSelectBar');
+      if (bulkBar) {
+        bulkBar.classList.toggle('hidden', !state.ui.cardBulkSelectMode);
+        const selCount = state.ui.cardBulkSelectedIds.size;
+        document.getElementById('cardBulkSelectedCount').textContent = selCount;
+        document.getElementById('btnBulkUpgradeRank').disabled = locked || selCount === 0 || state.points < 100;
+        document.getElementById('btnBulkChangeSuit').disabled = locked || selCount === 0 || state.points < 200;
+        document.getElementById('btnBulkDestroyCards').disabled = locked || selCount === 0 || state.fullDeck.length <= 1 || state.points < 200;
+      }
+
+      const inspector = document.getElementById('rosterInspectorBox');
+      const sel = state.fullDeck.find(c => c.id === state.ui.selectedRosterCardId);
+      if (!sel) {
+        inspector.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Select a card below to inspect or modify it.</div>`;
+      } else {
+        inspector.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="${sel.image}" class="w-20 rounded-xl border border-amber-400" />
+              <div>
+                <div class="font-display text-base font-bold text-white">${getCardTitle(sel)}</div>
+                <div class="text-xs text-slate-400">Base Value: ${sel.rankCode === 'A' ? 15 : sel.value} pts</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="modifyRosterCard('UPGRADE_RANK')" ${locked || state.points < 100 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                ⬆ +1 Rank (100)
+              </button>
+              <select id="rosterSuitSelect" ${locked ? 'disabled' : ''} class="rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white">
+                ${SUIT_META.filter(s => s.name !== sel.suit).map(s => `<option value="${s.name}">${s.symbol} ${s.name}</option>`).join('')}
+              </select>
+              <button onclick="modifyRosterCard('CHANGE_SUIT')" ${locked || state.points < 200 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-purple-500 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
+                Change Suit (200)
+              </button>
+              <button onclick="modifyRosterCard('DELETE')" ${locked || state.fullDeck.length <= 1 || state.points < 200 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
+                🗑 Destroy (200)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('rosterCardsGrid').innerHTML = cards.map(c => {
+        const isBulk = state.ui.cardBulkSelectMode;
+        const isBulkSel = isBulk && state.ui.cardBulkSelectedIds.has(c.id);
+        const isSingleSel = !isBulk && c.id === state.ui.selectedRosterCardId;
+        const highlightClass = (isBulkSel || isSingleSel)
+          ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400'
+          : 'border-transparent hover:border-slate-600';
+        const clickAction = isBulk
+          ? `toggleCardBulkSelect('${c.id}')`
+          : `state.ui.selectedRosterCardId='${c.id}'; renderRosterTab();`;
+
+        return `
+          <button onclick="${clickAction}" class="rounded-xl p-1 border transition cursor-pointer relative ${highlightClass}">
+            ${isBulk ? `<span class="absolute top-2 right-2 z-10 w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold ${isBulkSel ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/90 border border-slate-500 text-transparent'}">✓</span>` : ''}
+            <img src="${c.image}" class="w-full rounded-lg" />
+            <div class="text-[10px] text-center text-slate-300 mt-1 truncate">${getCardShort(c)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      const handsSlider = document.getElementById('settingsActiveHandsSlider');
+      handsSlider.max = state.maxHandsPerRound;
+      handsSlider.value = state.activeHandsPerRound;
+      document.getElementById('settingsActiveHandsValue').textContent = `${state.activeHandsPerRound} / ${state.maxHandsPerRound}`;
+
+      const discSlider = document.getElementById('settingsActiveDiscardsSlider');
+      discSlider.max = state.maxDiscardsPerHand;
+      discSlider.value = state.activeDiscardsPerHand;
+      document.getElementById('settingsActiveDiscardsValue').textContent = `${state.activeDiscardsPerHand} / ${state.maxDiscardsPerHand}`;
+
+      const sciToggle = document.getElementById('settingsScientificThousandToggle');
+      if (sciToggle) sciToggle.checked = Boolean(state.scientificAboveThousand);
+    }
+
+    function renderAll(animateCards = false) {
+      const target = getRoundScoreTarget(state.roundNumber);
+      document.getElementById('headerRoundBadge').textContent = `Round ${state.roundNumber}`;
+      const lockEl = document.getElementById('headerShopLockText');
+      lockEl.textContent = state.isRoundActive ? '🔒 Shop Locked' : 'Shop Unlocked';
+      lockEl.className = state.isRoundActive ? 'text-rose-400' : 'text-emerald-300';
+
+      document.getElementById('headerPoints').textContent = formatDisplayNumber(state.points);
+      document.getElementById('headerRoundProgress').textContent = `${formatDisplayNumber(state.roundScore)} / ${formatDisplayNumber(target)}`;
+      document.getElementById('headerHands').textContent = `${state.handsRemaining} / ${state.activeHandsPerRound}`;
+      document.getElementById('headerDiscards').textContent = `${state.discardsRemaining} / ${state.activeDiscardsPerHand}`;
+      document.getElementById('headerDeckCount').textContent = `${state.drawShoe.length} / ${state.fullDeck.length}`;
+
+      document.getElementById('navGemCount').textContent = state.gemInventory.length + state.equippedGems.filter(Boolean).length;
+      document.getElementById('navDeckCount').textContent = state.fullDeck.length;
+
+      renderTableTab(animateCards);
+      renderGemstonesTab();
+      renderShopTab();
+      renderLabTab();
+      renderRosterTab();
+      renderHandsTab();
+      renderSettings();
+    }
+
+    // ==================== KEYBOARD & BOOTSTRAP ====================
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+      if (state.ui.activeTab !== 'table') return;
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < state.hand.length) toggleSelectCard(idx);
+      } else if (e.key === '0' && state.hand.length >= 10) {
+        toggleSelectCard(9);
+      } else if (e.key === 'Enter') {
+        playSelectedHand();
+      } else if (e.key.toLowerCase() === 'd') {
+        discardSelected();
+      } else if (e.key.toLowerCase() === 'b') {
+        selectBestHand();
+      }
+    });
+
+    function init() {
+      state.fullDeck = buildInitialDeck();
+      state.shopRandomCardOffer = rollShopRandomCardOffer();
+      HAND_DEFINITIONS.forEach(h => {
+        state.handLevels[h.id] = 0;
+        state.handPlayCounts[h.id] = 0;
+      });
+
+      // Grant a random Uncommon gemstone at the start of the run
+      const uncommonGems = GEMSTONE_DEFINITIONS.filter(g => g.gemClass === 'UNCOMMON');
+      if (uncommonGems.length > 0) {
+        const starterDef = uncommonGems[Math.floor(Math.random() * uncommonGems.length)];
+        const starterGem = createNewlyGeneratedGemstone(starterDef.id);
+        state.gemInventory.push(starterGem);
+      }
+
+      startRound();
+      switchTab('table');
+    }
+
+    init();
+  </script>
+</body>
+</html>
