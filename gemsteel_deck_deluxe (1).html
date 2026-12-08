@@ -231,6 +231,9 @@
             <button id="btnClearSel" onclick="clearSelection()" class="px-4 py-3 rounded-xl font-semibold text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer disabled:opacity-40">
               Clear
             </button>
+            <button id="btnForceEndRound" onclick="forceEndRound()" class="px-4 py-3 rounded-xl font-bold text-xs bg-slate-900 hover:bg-rose-950/70 text-rose-300 border border-rose-500/40 cursor-pointer" title="End the current round immediately and tally score">
+              ⏭ End Round
+            </button>
             <button id="btnDiscard" onclick="discardSelected()" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
               Discard (0)
             </button>
@@ -1551,6 +1554,10 @@
     function clearSelection() {
       state.selectedIndices.clear();
       renderAll(false);
+    }
+
+    function forceEndRound() {
+      completeRoundAndAdvance();
     }
 
     function sortHandByRank() {
