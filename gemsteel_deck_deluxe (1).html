@@ -860,35 +860,6 @@
     function getEnhancementCount(card, enh) {
       if (!card) return 0;
       if (Array.isArray(card.enhancements)) {
-        return card.enhancements.includes(enh) ? 1 : 0;
-      }
-      return card.enhancement === enh ? 1 : 0;
-    }
-
-    function hasEnhancement(card, enh) {
-      return getEnhancementCount(card, enh) > 0;
-    }
-
-    function getEditionCount(card, ed) {
-      if (!card) return 0;
-      if (Array.isArray(card.editions)) {
-        return card.editions.includes(ed) ? 1 : 0;
-      }
-      return card.edition === ed ? 1 : 0;
-    }
-
-    function hasEdition(card, ed) {
-      return getEditionCount(card, ed) > 0;
-    }
-
-    function formatStackedBadges(items, labelMap = null) {
-      const unique = Array.from(new Set(items));
-      return unique.map(key => (labelMap ? (labelMap[key] || key) : key));
-    }
-
-    function getEnhancementCount(card, enh) {
-      if (!card) return 0;
-      if (Array.isArray(card.enhancements)) {
         return card.enhancements.filter(e => e === enh).length;
       }
       return card.enhancement === enh ? 1 : 0;
@@ -1894,6 +1865,498 @@
       renderGemstonesTab();
     }
 
+    function sortInventoryByRarity() {
+      state.gemInventory.sort((a, b) => {
+        const rankDiff = GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
+        if (rankDiff !== 0) return rankDiff;
+        const tierDiff = GEM_TIERS.indexOf(b.tier) - GEM_TIERS.indexOf(a.tier);
+        if (tierDiff !== 0) return tierDiff;
+        return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
+      });
+      renderGemstonesTab();
+    }
+
+    function sortInventoryByTier() {
+      state.gemInventory.sort((a, b) => {
+        const tierDiff = GEM_TIERS.indexOf(b.tier) - GEM_TIERS.indexOf(a.tier);
+        if (tierDiff !== 0) return tierDiff;
+        return GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
+      });
+      renderGemstonesTab();
+    }
+
+    function areGemsCompatibleForFusion(baseGem, candGem) {
+      if (!baseGem || !candGem || baseGem.id === candGem.id) return false;
+      if (baseGem.tier !== candGem.tier) return false;
+      if (GEM_DEF_MAP[baseGem.typeId].gemClass !== GEM_DEF_MAP[candGem.typeId].gemClass) return false;
+      if (isGemShiny(baseGem) !== isGemShiny(candGem)) return false;
+      return true;
+    }
+
+    function openRefineModal(gemId) {
+      state.ui.refineTargetGemId = gemId;
+      renderRefineModal();
+      document.getElementById('refineModal').classList.remove('hidden');
+    }
+
+    function closeRefineModal() {
+      state.ui.refineTargetGemId = null;
+      document.getElementById('refineModal').classList.add('hidden');
+    }
+
+    function renderRefineModal() {
+      const body = document.getElementById('refineModalBody');
+      const allGems = [...state.equippedGems.filter(Boolean), ...state.gemInventory];
+      const target = allGems.find(g => g.id === state.ui.refineTargetGemId);
+      if (!target) {
+        body.innerHTML = `<div class="text-xs text-slate-400">Gemstone not found.</div>`;
+        return;
+      }
+
+      const def = GEM_DEF_MAP[target.typeId];
+      const cls = GEM_CLASS_META[def.gemClass];
+      const tierIdx = GEM_TIERS.indexOf(target.tier);
+      const nextTier = tierIdx >= 0 && tierIdx < GEM_TIERS.length - 1 ? GEM_TIERS[tierIdx + 1] : null;
+      const tierCfg = TIER_CONFIG[target.tier];
+      const candidates = state.gemInventory.filter(g => areGemsCompatibleForFusion(target, g));
+
+      if (!nextTier || !tierCfg?.mergeCost) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-400/40 p-4 space-y-2">
+            <div class="font-display text-base font-bold text-amber-300">${def.icon} ${def.name} (Tier ${target.tier})</div>
+            <p class="text-xs text-slate-300">This gemstone has reached the maximum tier (${target.tier})!</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-base font-bold text-white">${def.icon} ${def.name} • Tier ${target.tier} → <span class="text-emerald-400">Tier ${nextTier}</span></span>
+            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls.badgeClass}">${cls.label}</span>
+          </div>
+          <p class="text-xs text-slate-300">${getGemDescription(target)}</p>
+          <div class="text-xs text-amber-300 font-semibold pt-1">
+            Requires 1 stored gemstone of the same Tier (${target.tier}), Class (${cls.label}), &amp; Shiny status + <strong>${formatDisplayNumber(tierCfg.mergeCost)} pts</strong>.
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Compatible Stored Gemstones (${candidates.length})</div>
+          ${candidates.length === 0 ? `<div class="text-xs text-slate-400 py-4 text-center bg-slate-950/60 rounded-xl border border-slate-800">No compatible stored gemstones available for fusion.</div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto">
+              ${candidates.map(c => {
+                const cDef = GEM_DEF_MAP[c.typeId];
+                const canAfford = state.points >= tierCfg.mergeCost;
+                return `
+                  <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-white">${cDef.icon} ${cDef.name} (Tier ${c.tier})</div>
+                      <div class="text-[10px] text-slate-400">${isGemShiny(c) ? '✨ Shiny • ' : ''}${isGemNegative(c) ? '🌑 Negative • ' : ''}${c.mutation}</div>
+                    </div>
+                    <button onclick="executeSingleGemFusion('${target.id}', '${c.id}')" ${canAfford ? '' : 'disabled'}
+                      class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-40">
+                      Fuse (${formatDisplayNumber(tierCfg.mergeCost)})
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function executeSingleGemFusion(targetId, fodderId) {
+      const equippedIdx = state.equippedGems.findIndex(g => g && g.id === targetId);
+      const invIdx = state.gemInventory.findIndex(g => g.id === targetId);
+      const target = equippedIdx !== -1 ? state.equippedGems[equippedIdx] : (invIdx !== -1 ? state.gemInventory[invIdx] : null);
+      const fodderIdx = state.gemInventory.findIndex(g => g.id === fodderId);
+      const fodder = fodderIdx !== -1 ? state.gemInventory[fodderIdx] : null;
+      if (!target || !fodder || !areGemsCompatibleForFusion(target, fodder)) return;
+
+      const tierIdx = GEM_TIERS.indexOf(target.tier);
+      const nextTier = GEM_TIERS[tierIdx + 1];
+      const cost = TIER_CONFIG[target.tier]?.mergeCost;
+      if (!nextTier || !cost || state.points < cost) return;
+
+      state.points -= cost;
+      state.gemInventory.splice(fodderIdx, 1);
+      target.tier = nextTier;
+      if (isGemNegative(fodder) && !isGemNegative(target)) {
+        target.effects.push('NEGATIVE');
+        if (equippedIdx !== -1) state.equippedGems.push(null);
+      }
+      if (fodder.mutation === 'RAINBOW' || (fodder.mutation === 'GOLD' && target.mutation === 'NORMAL')) {
+        target.mutation = fodder.mutation;
+      }
+
+      showBanner(`Fused ${GEM_DEF_MAP[target.typeId].name} to Tier ${nextTier}!`);
+      closeRefineModal();
+      renderAll(false);
+    }
+
+    function mergeAllFreeInventoryGems() {
+      let mergedCount = 0;
+      let keepGoing = true;
+      while (keepGoing) {
+        keepGoing = false;
+        for (let i = 0; i < state.gemInventory.length; i++) {
+          const base = state.gemInventory[i];
+          const tierIdx = GEM_TIERS.indexOf(base.tier);
+          const nextTier = GEM_TIERS[tierIdx + 1];
+          const cost = TIER_CONFIG[base.tier]?.mergeCost;
+          if (!nextTier || !cost || state.points < cost) continue;
+
+          const matchIdx = state.gemInventory.findIndex((cand, j) => j > i && areGemsCompatibleForFusion(base, cand));
+          if (matchIdx !== -1) {
+            const fodder = state.gemInventory[matchIdx];
+            state.points -= cost;
+            state.gemInventory.splice(matchIdx, 1);
+            base.tier = nextTier;
+            if (isGemNegative(fodder) && !isGemNegative(base)) base.effects.push('NEGATIVE');
+            if (fodder.mutation === 'RAINBOW' || (fodder.mutation === 'GOLD' && base.mutation === 'NORMAL')) {
+              base.mutation = fodder.mutation;
+            }
+            mergedCount += 1;
+            keepGoing = true;
+            break;
+          }
+        }
+      }
+      showBanner(mergedCount > 0 ? `Auto-fused ${mergedCount} compatible gemstone pair(s)!` : 'No affordable compatible stored gemstone pairs to fuse.');
+      renderAll(false);
+    }
+
+    function openMutationCraftModal(mode = 'GOLD') {
+      state.ui.forge.mode = mode;
+      state.ui.forge.selectedIds.clear();
+      renderMutationCraftModal();
+      document.getElementById('mutationCraftModal').classList.remove('hidden');
+    }
+
+    function closeMutationCraftModal() {
+      state.ui.forge.selectedIds.clear();
+      document.getElementById('mutationCraftModal').classList.add('hidden');
+    }
+
+    function setMutationCraftMode(mode) {
+      state.ui.forge.mode = mode;
+      state.ui.forge.selectedIds.clear();
+      renderMutationCraftModal();
+    }
+
+    function updateForgeFilters() {
+      state.ui.forge.classFilter = document.getElementById('forgeFilterClass').value;
+      state.ui.forge.typeFilter = document.getElementById('forgeFilterType').value;
+      state.ui.forge.tierFilter = document.getElementById('forgeFilterTier').value;
+      state.ui.forge.effectFilter = document.getElementById('forgeFilterEffect').value;
+      state.ui.forge.sortBy = document.getElementById('forgeSortBy').value;
+      renderMutationCraftModal();
+    }
+
+    function resetForgeFilters() {
+      state.ui.forge.classFilter = 'ALL';
+      state.ui.forge.typeFilter = 'ALL';
+      state.ui.forge.tierFilter = 'ALL';
+      state.ui.forge.effectFilter = 'ALL';
+      state.ui.forge.sortBy = 'RARITY';
+      renderMutationCraftModal();
+    }
+
+    function getForgeCandidates() {
+      const f = state.ui.forge;
+      const requiredMutation = f.mode === 'GOLD' ? 'NORMAL' : 'GOLD';
+      const list = state.gemInventory.filter(g => {
+        if (g.mutation !== requiredMutation) return false;
+        if (f.classFilter !== 'ALL' && GEM_DEF_MAP[g.typeId].gemClass !== f.classFilter) return false;
+        if (f.typeFilter !== 'ALL' && g.typeId !== f.typeFilter) return false;
+        if (f.tierFilter !== 'ALL' && g.tier !== f.tierFilter) return false;
+        if (f.effectFilter === 'SHINY' && !isGemShiny(g)) return false;
+        if (f.effectFilter === 'NEGATIVE' && !isGemNegative(g)) return false;
+        if (f.effectFilter === 'NONE' && (isGemShiny(g) || isGemNegative(g))) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (f.sortBy === 'TIER') {
+          return GEM_TIERS.indexOf(b.tier) - GEM_TIERS.indexOf(a.tier);
+        }
+        if (f.sortBy === 'TYPE') {
+          return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
+        }
+        return GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
+      });
+      return list;
+    }
+
+    function toggleForgeCandidate(gemId) {
+      const maxReq = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      if (state.ui.forge.selectedIds.has(gemId)) {
+        state.ui.forge.selectedIds.delete(gemId);
+      } else {
+        if (state.ui.forge.selectedIds.size >= maxReq) {
+          showBanner(`Maximum ${maxReq} gemstones can be sacrificed at once.`);
+          return;
+        }
+        state.ui.forge.selectedIds.add(gemId);
+      }
+      renderMutationCraftModal();
+    }
+
+    function autoFillMutationCraft() {
+      const maxReq = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      const candidates = getForgeCandidates();
+      state.ui.forge.selectedIds.clear();
+      candidates.slice(0, maxReq).forEach(g => state.ui.forge.selectedIds.add(g.id));
+      renderMutationCraftModal();
+    }
+
+    function craftMutatedGemFromList(sacrificedGems, targetMutation) {
+      const total = sacrificedGems.length;
+      const picked = sacrificedGems[Math.floor(Math.random() * total)];
+      const highestTierIdx = Math.max(...sacrificedGems.map(g => GEM_TIERS.indexOf(g.tier)));
+      const shinyCount = sacrificedGems.filter(g => isGemShiny(g)).length;
+      const negCount = sacrificedGems.filter(g => isGemNegative(g)).length;
+      const effects = [];
+      if (Math.random() < shinyCount / total) effects.push('SHINY');
+      if (Math.random() < negCount / total) effects.push('NEGATIVE');
+
+      return {
+        id: `gem_${uidCounter++}`,
+        typeId: picked.typeId,
+        tier: GEM_TIERS[Math.max(0, highestTierIdx)],
+        effects,
+        mutation: targetMutation
+      };
+    }
+
+    function renderMutationCraftModal() {
+      const f = state.ui.forge;
+      const isGoldMode = f.mode === 'GOLD';
+      const maxReq = isGoldMode ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+
+      document.getElementById('forgeTabGoldBtn').className = isGoldMode
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+      document.getElementById('forgeTabRainbowBtn').className = !isGoldMode
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-fuchsia-500 text-white cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+
+      const invIds = new Set(state.gemInventory.map(g => g.id));
+      f.selectedIds.forEach(id => { if (!invIds.has(id)) f.selectedIds.delete(id); });
+
+      const selCount = f.selectedIds.size;
+      const pct = Math.min(100, Math.round((selCount / maxReq) * 100));
+      document.getElementById('forgeSuccessPercent').textContent = `${pct}%`;
+      document.getElementById('forgeSelectedCount').textContent = selCount;
+      document.getElementById('forgeReqCount').textContent = maxReq;
+
+      const selectedGems = state.gemInventory.filter(g => f.selectedIds.has(g.id));
+      if (selectedGems.length === 0) {
+        document.getElementById('forgeOutputOddsText').textContent = 'Select gemstones to preview output type odds';
+      } else {
+        const counts = new Map();
+        selectedGems.forEach(g => counts.set(g.typeId, (counts.get(g.typeId) || 0) + 1));
+        const breakdown = Array.from(counts.entries())
+          .map(([tid, c]) => `${GEM_DEF_MAP[tid].name}: ${Math.round((c / selectedGems.length) * 100)}%`)
+          .join(' • ');
+        document.getElementById('forgeOutputOddsText').textContent = breakdown;
+      }
+
+      const requiredMutation = isGoldMode ? 'NORMAL' : 'GOLD';
+      const ownedTypes = Array.from(new Set(state.gemInventory.filter(g => g.mutation === requiredMutation).map(g => g.typeId)));
+      document.getElementById('forgeFilterClass').value = f.classFilter;
+      document.getElementById('forgeFilterType').innerHTML = `<option value="ALL">All Owned Types</option>` + ownedTypes.map(tid =>
+        `<option value="${tid}" ${f.typeFilter === tid ? 'selected' : ''}>${GEM_DEF_MAP[tid].name}</option>`
+      ).join('');
+      const fTierSel = document.getElementById('forgeFilterTier');
+      fTierSel.innerHTML = `<option value="ALL">All Tiers</option>` + getVisibleTiers().map(t => `<option value="${t}">Tier ${t}</option>`).join('');
+      fTierSel.value = f.tierFilter;
+      document.getElementById('forgeFilterEffect').value = f.effectFilter;
+      document.getElementById('forgeSortBy').value = f.sortBy;
+
+      const candidates = getForgeCandidates();
+      const grid = document.getElementById('forgeCandidatesGrid');
+      grid.innerHTML = candidates.length === 0
+        ? `<div class="col-span-full text-center text-xs text-slate-400 py-6">No matching ${isGoldMode ? 'Normal' : 'Golden'} gemstones in storage.</div>`
+        : candidates.map(g => {
+            const def = GEM_DEF_MAP[g.typeId];
+            const cls = GEM_CLASS_META[def.gemClass];
+            const isSel = f.selectedIds.has(g.id);
+            return `
+              <button onclick="toggleForgeCandidate('${g.id}')" class="rounded-xl border p-2.5 text-left transition cursor-pointer ${isSel ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400' : 'border-slate-800 bg-slate-900/90 hover:border-slate-600'}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold text-white truncate">${def.icon} ${def.name}</span>
+                  <span class="text-[10px] font-extrabold text-amber-300">T-${g.tier}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1 mt-1">
+                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${cls.badgeClass}">${cls.label}</span>
+                  ${isGemShiny(g) ? `<span class="text-[10px] text-cyan-300 font-bold">✨ Shiny</span>` : ''}
+                  ${isGemNegative(g) ? `<span class="text-[10px] text-purple-300 font-bold">🌑 Neg</span>` : ''}
+                </div>
+              </button>
+            `;
+          }).join('');
+
+      const execBtn = document.getElementById('btnExecuteForge');
+      execBtn.disabled = selCount === 0;
+      execBtn.textContent = isGoldMode ? `🪙 Forge Golden (${pct}%)` : `🌈 Forge Rainbow (${pct}%)`;
+    }
+
+    function executeMutationCraft() {
+      const f = state.ui.forge;
+      const isGoldMode = f.mode === 'GOLD';
+      const maxReq = isGoldMode ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      const sacrificed = state.gemInventory.filter(g => f.selectedIds.has(g.id));
+      if (sacrificed.length === 0) return;
+
+      const successChance = Math.min(1, sacrificed.length / maxReq);
+      const sacIds = new Set(sacrificed.map(g => g.id));
+      state.gemInventory = state.gemInventory.filter(g => !sacIds.has(g.id));
+      f.selectedIds.clear();
+
+      if (Math.random() < successChance) {
+        const crafted = craftMutatedGemFromList(sacrificed, isGoldMode ? 'GOLD' : 'RAINBOW');
+        state.gemInventory.push(crafted);
+        showBanner(`🔥 Forged ${isGoldMode ? '🪙 Golden' : '🌈 Rainbow'} ${GEM_DEF_MAP[crafted.typeId].name} (Tier ${crafted.tier})!`);
+      } else {
+        showBanner(`💨 Mutation Forge failed (${Math.round(successChance * 100)}% chance) — sacrificed gemstones were consumed.`);
+      }
+      renderMutationCraftModal();
+      renderAll(false);
+    }
+
+    function mergeAllGoldInventoryGems() {
+      const req = getGoldCraftRequiredCount();
+      const normals = state.gemInventory.filter(g => g.mutation === 'NORMAL');
+      const batches = Math.floor(normals.length / req);
+      if (batches <= 0) {
+        showBanner(`Need at least ${req} Normal stored gemstones to bulk-craft Golden.`);
+        return;
+      }
+      const toConsume = normals.slice(0, batches * req);
+      const consumeSet = new Set(toConsume.map(g => g.id));
+      state.gemInventory = state.gemInventory.filter(g => !consumeSet.has(g.id));
+      for (let i = 0; i < batches; i++) {
+        const batch = toConsume.slice(i * req, (i + 1) * req);
+        state.gemInventory.push(craftMutatedGemFromList(batch, 'GOLD'));
+      }
+      showBanner(`🪙 Bulk-forged ${batches} Golden gemstone(s)!`);
+      renderAll(false);
+    }
+
+    function mergeAllRainbowInventoryGems() {
+      const req = getRainbowCraftRequiredCount();
+      const golds = state.gemInventory.filter(g => g.mutation === 'GOLD');
+      const batches = Math.floor(golds.length / req);
+      if (batches <= 0) {
+        showBanner(`Need at least ${req} Golden stored gemstones to bulk-craft Rainbow.`);
+        return;
+      }
+      const toConsume = golds.slice(0, batches * req);
+      const consumeSet = new Set(toConsume.map(g => g.id));
+      state.gemInventory = state.gemInventory.filter(g => !consumeSet.has(g.id));
+      for (let i = 0; i < batches; i++) {
+        const batch = toConsume.slice(i * req, (i + 1) * req);
+        state.gemInventory.push(craftMutatedGemFromList(batch, 'RAINBOW'));
+      }
+      showBanner(`🌈 Bulk-forged ${batches} Rainbow gemstone(s)!`);
+      renderAll(false);
+    }
+
+    // ==================== UPGRADE SHOP & HAND LEVELS ====================
+    function getShopPrices() {
+      return {
+        hands: Math.round(2500 * Math.pow(2.2, state.purchases.hands)),
+        discards: Math.round(1200 * Math.pow(2.0, state.purchases.discards)),
+        handSize: Math.round(1800 * Math.pow(2.2, state.purchases.handSize)),
+        randomCard: 500,
+        shinyChance: Math.round(4000 * Math.pow(2.2, state.purchases.shinyChance)),
+        negativeChance: 1000000000,
+        goldChance: Math.round(12000 * Math.pow(2.4, state.purchases.goldChance)),
+        rainbowChance: Math.round(45000 * Math.pow(2.6, state.purchases.rainbowChance)),
+        goldCraftReq: Math.round(8000 * Math.pow(2.3, state.purchases.goldCraftReq)),
+        rainbowCraftReq: Math.round(25000 * Math.pow(2.5, state.purchases.rainbowCraftReq))
+      };
+    }
+
+    function buyShopUpgrade(key) {
+      if (state.isRoundActive) return;
+      const p = getShopPrices();
+      const cost = p[key];
+      if (!cost || state.points < cost) return;
+
+      if (key === 'hands') {
+        state.points -= cost;
+        state.purchases.hands += 1;
+        state.maxHandsPerRound += 1;
+        state.activeHandsPerRound += 1;
+        state.handsRemaining += 1;
+        showBanner(`Upgraded Max Hands to ${state.maxHandsPerRound}!`);
+      } else if (key === 'discards') {
+        state.points -= cost;
+        state.purchases.discards += 1;
+        state.maxDiscardsPerHand += 1;
+        state.activeDiscardsPerHand += 1;
+        state.discardsRemaining += 1;
+        showBanner(`Upgraded Max Discards to ${state.maxDiscardsPerHand}!`);
+      } else if (key === 'handSize' && state.handSize < 10) {
+        state.points -= cost;
+        state.purchases.handSize += 1;
+        state.handSize += 1;
+        if (state.drawShoe.length > 0 && state.hand.length < state.handSize) {
+          state.hand.push(state.drawShoe.shift());
+        }
+        showBanner(`Upgraded Hand Size to ${state.handSize} cards!`);
+      } else if (key === 'randomCard') {
+        state.points -= cost;
+        const offer = state.shopRandomCardOffer || rollShopRandomCardOffer();
+        const newCard = {
+          id: `card_${uidCounter++}`,
+          rankCode: offer.rankCode,
+          rankName: offer.rankName,
+          value: offer.value,
+          suit: offer.suit,
+          symbol: offer.symbol,
+          isWild: false,
+          isCrystal: false,
+          enhancements: [],
+          editions: []
+        };
+        newCard.image = createCardSvg(newCard);
+        state.fullDeck.push(newCard);
+        state.drawShoe = shuffle([...state.drawShoe, newCard]);
+        state.shopRandomCardOffer = rollShopRandomCardOffer(offer.rankCode, offer.suit);
+        showBanner(`Added ${newCard.rankName} of ${newCard.suit} to your deck!`);
+      } else if (key === 'shinyChance' && state.purchases.shinyChance < 9) {
+        state.points -= cost;
+        state.purchases.shinyChance += 1;
+        showBanner(`Upgraded Shiny Effect rate to ${Math.round(getShinyChance() * 100)}%!`);
+      } else if (key === 'negativeChance' && state.purchases.negativeChance < 1) {
+        state.points -= cost;
+        state.purchases.negativeChance = 1;
+        showBanner('Upgraded Negative Effect creation rate to 1/250!');
+      } else if (key === 'goldChance' && state.purchases.goldChance < 9) {
+        state.points -= cost;
+        state.purchases.goldChance += 1;
+        showBanner(`Upgraded Golden Mutation rate to ${Math.round(getGoldMutationChance() * 100)}%!`);
+      } else if (key === 'rainbowChance' && state.purchases.rainbowChance < 4) {
+        state.points -= cost;
+        state.purchases.rainbowChance += 1;
+        showBanner(`Upgraded Rainbow Mutation rate to ${Math.round(getRainbowMutationChance() * 100)}%!`);
+      } else if (key === 'goldCraftReq' && state.purchases.goldCraftReq < 6) {
+        state.points -= cost;
+        state.purchases.goldCraftReq += 1;
+        showBanner(`Reduced Golden Craft requirement to ${getGoldCraftRequiredCount()} gemstones!`);
+      } else if (key === 'rainbowCraftReq' && state.purchases.rainbowCraftReq < 6) {
+        state.points -= cost;
+        state.purchases.rainbowCraftReq += 1;
+        showBanner(`Reduced Rainbow Craft requirement to ${getRainbowCraftRequiredCount()} gemstones!`);
+      }
+      renderAll(false);
+    }
+
     function toggleCardBulkSelectMode() {
       state.ui.cardBulkSelectMode = !state.ui.cardBulkSelectMode;
       if (!state.ui.cardBulkSelectMode) {
@@ -2624,32 +3087,39 @@
         document.getElementById('btnBulkDestroyCards').disabled = locked || selCount === 0 || state.fullDeck.length <= 1 || state.points < 200;
       }
 
+      document.querySelectorAll('.roster-suit-btn').forEach(btn => {
+        const isMatch = (filter === 'ALL' && btn.textContent.trim() === 'All') || btn.textContent.includes(filter);
+        btn.className = isMatch
+          ? 'roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+          : 'roster-suit-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
+      });
+
       const inspector = document.getElementById('rosterInspectorBox');
-      const sel = state.fullDeck.find(c => c.id === state.ui.selectedRosterCardId);
-      if (!sel) {
-        inspector.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Select a card below to inspect or modify it.</div>`;
+      const selCard = state.fullDeck.find(c => c.id === state.ui.selectedRosterCardId);
+      if (!selCard) {
+        inspector.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Click any card below to upgrade rank (100 pts), change suit (200 pts), or destroy it (200 pts).</div>`;
       } else {
         inspector.innerHTML = `
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <img src="${sel.image}" class="w-20 rounded-xl border border-amber-400" />
+            <div class="flex items-center gap-3">
+              <img src="${selCard.image}" class="w-16 rounded-lg border border-amber-400" />
               <div>
-                <div class="font-display text-base font-bold text-white">${getCardTitle(sel)}</div>
-                <div class="text-xs text-slate-400">Base Value: ${sel.rankCode === 'A' ? 15 : sel.value} pts</div>
+                <div class="font-display text-sm font-bold text-white">${getCardTitle(selCard)}</div>
+                <div class="text-xs text-slate-400">Base Value: ${selCard.rankCode === 'A' ? 15 : selCard.value} pts</div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="modifyRosterCard('UPGRADE_RANK')" ${locked || state.points < 100 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
-                ⬆ +1 Rank (100)
+                ⬆ +1 Rank • 100
               </button>
-              <select id="rosterSuitSelect" ${locked ? 'disabled' : ''} class="rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white">
-                ${SUIT_META.filter(s => s.name !== sel.suit).map(s => `<option value="${s.name}">${s.symbol} ${s.name}</option>`).join('')}
+              <select id="rosterSuitSelect" class="rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white">
+                ${SUIT_META.filter(s => s.name !== selCard.suit).map(s => `<option value="${s.name}">${s.symbol} ${s.name}</option>`).join('')}
               </select>
               <button onclick="modifyRosterCard('CHANGE_SUIT')" ${locked || state.points < 200 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-purple-500 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
-                Change Suit (200)
+                Change Suit • 200
               </button>
               <button onclick="modifyRosterCard('DELETE')" ${locked || state.fullDeck.length <= 1 || state.points < 200 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
-                🗑 Destroy (200)
+                🗑 Destroy • 200
               </button>
             </div>
           </div>
@@ -2657,22 +3127,70 @@
       }
 
       document.getElementById('rosterCardsGrid').innerHTML = cards.map(c => {
-        const isBulk = state.ui.cardBulkSelectMode;
-        const isBulkSel = isBulk && state.ui.cardBulkSelectedIds.has(c.id);
-        const isSingleSel = !isBulk && c.id === state.ui.selectedRosterCardId;
-        const highlightClass = (isBulkSel || isSingleSel)
-          ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400'
-          : 'border-transparent hover:border-slate-600';
-        const clickAction = isBulk
+        const isBulkSelected = state.ui.cardBulkSelectMode && state.ui.cardBulkSelectedIds.has(c.id);
+        const isSingleSelected = !state.ui.cardBulkSelectMode && c.id === state.ui.selectedRosterCardId;
+        const clickHandler = state.ui.cardBulkSelectMode
           ? `toggleCardBulkSelect('${c.id}')`
           : `state.ui.selectedRosterCardId='${c.id}'; renderRosterTab();`;
-
         return `
-          <button onclick="${clickAction}" class="rounded-xl p-1 border transition cursor-pointer relative ${highlightClass}">
-            ${isBulk ? `<span class="absolute top-2 right-2 z-10 w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold ${isBulkSel ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/90 border border-slate-500 text-transparent'}">✓</span>` : ''}
+          <button onclick="${clickHandler}" class="rounded-xl p-1 border transition cursor-pointer relative ${isBulkSelected || isSingleSelected ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400' : 'border-transparent hover:border-slate-600'}">
+            ${state.ui.cardBulkSelectMode ? `<span class="absolute top-2 right-2 z-10 w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold ${isBulkSelected ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/90 border border-slate-600 text-transparent'}">✓</span>` : ''}
             <img src="${c.image}" class="w-full rounded-lg" />
             <div class="text-[10px] text-center text-slate-300 mt-1 truncate">${getCardShort(c)}</div>
           </button>
+        `;
+      }).join('');
+    }
+
+    function renderHandsTab() {
+      const locked = state.isRoundActive;
+      let cheapestCost = Infinity;
+      HAND_DEFINITIONS.forEach(def => {
+        const c = getHandUpgradeCost(def.id);
+        if (c < cheapestCost) cheapestCost = c;
+      });
+      const buyAllBtn = document.getElementById('btnBuyMaxHandLevels');
+      if (buyAllBtn) {
+        buyAllBtn.disabled = locked || state.points < cheapestCost;
+      }
+
+      document.getElementById('handGuideGrid').innerHTML = HAND_DEFINITIONS.map(def => {
+        const lvl = state.handLevels[def.id] || 0;
+        const effBase = Math.round(def.basePoints * (1 + 0.5 * lvl));
+        const effMult = Number((def.cardMult + 0.5 * lvl).toFixed(2));
+        const nextBase = Math.round(def.basePoints * (1 + 0.5 * (lvl + 1)));
+        const nextMult = Number((def.cardMult + 0.5 * (lvl + 1)).toFixed(2));
+        const cost = getHandUpgradeCost(def.id);
+        const played = state.handPlayCounts[def.id] || 0;
+        const canAfford = !locked && state.points >= cost;
+
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-base font-bold text-white">${def.name}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold">Lv.${lvl + 1}</span>
+                  <span class="text-[11px] text-slate-400">Played ${played}x</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Next Lv: <strong class="text-slate-200">${formatDisplayNumber(nextBase)} base</strong> • <strong class="text-sky-300">${nextMult}x mult</strong></div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-display text-base font-bold text-emerald-400">${formatDisplayNumber(effBase)} pts</div>
+                <div class="text-[11px] font-semibold text-sky-300">Card Mult: ${effMult}x</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+              <button onclick="upgradeSingleHand('${def.id}')" ${canAfford ? '' : 'disabled'}
+                class="flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40">
+                ${locked ? `🔒 Locked • ${formatDisplayNumber(cost)}` : `⬆ +1 Lv • ${formatDisplayNumber(cost)}`}
+              </button>
+              <button onclick="buyMaxSingleHand('${def.id}')" ${canAfford ? '' : 'disabled'}
+                class="py-2 px-3 rounded-xl font-bold text-xs bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 cursor-pointer disabled:opacity-40">
+                ⚡ Buy Max
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
