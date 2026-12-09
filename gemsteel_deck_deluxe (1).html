@@ -2060,12 +2060,13 @@
       if (state.handsRemaining <= 0 || state.selectedIndices.size === 0) return;
       state.isRoundActive = true;
       const isLastHand = state.handsRemaining === 1;
-      state.handsRemaining -= 1;
 
       const orderedIdx = Array.from(state.selectedIndices).sort((a, b) => a - b);
       const playedCards = orderedIdx.map(i => state.hand[i]);
       const heldCards = state.hand.filter((_, i) => !state.selectedIndices.has(i));
+      // Evaluate before decrementing handsRemaining so Amethyst uses pre-decrement handsRemaining (matching live preview)
       const res = evaluatePlayedAndHeld(playedCards, heldCards, true);
+      state.handsRemaining -= 1;
 
       state.roundScore += res.totalPoints;
       state.points += res.totalPoints + res.bonusSpendablePts;
@@ -2208,9 +2209,24 @@
       if (state.pedestalSlots >= MAX_PEDESTALS || state.points < cost) return;
       state.points -= cost;
       state.pedestalSlots += 1;
-      state.equippedGems.push(null);
+      reconcilePedestalSlots();
       showBanner(`Unlocked Pedestal Slot ${state.pedestalSlots} / ${MAX_PEDESTALS}!`);
       renderAll(false);
+    }
+
+    function reconcilePedestalSlots() {
+      const targetTotal = getTotalEffectivePedestalSlots();
+      while (state.equippedGems.length < targetTotal) {
+        state.equippedGems.push(null);
+      }
+      while (state.equippedGems.length > targetTotal) {
+        const trailingNullIdx = state.equippedGems.lastIndexOf(null);
+        if (trailingNullIdx !== -1) {
+          state.equippedGems.splice(trailingNullIdx, 1);
+        } else {
+          break;
+        }
+      }
     }
 
     function equipGemFromInventory(gemId) {
@@ -2221,15 +2237,14 @@
       if (emptySlot !== -1) {
         state.gemInventory.splice(idx, 1);
         state.equippedGems[emptySlot] = gem;
-        if (isGemNegative(gem)) {
-          state.equippedGems.push(null);
-        }
+        reconcilePedestalSlots();
         renderAll(false);
         return;
       }
       if (isGemNegative(gem)) {
         state.gemInventory.splice(idx, 1);
         state.equippedGems.push(gem);
+        reconcilePedestalSlots();
         renderAll(false);
         return;
       }
@@ -2239,19 +2254,11 @@
     function unequipPedestal(slotIdx) {
       const gem = state.equippedGems[slotIdx];
       if (!gem) return;
-      const wasNegative = isGemNegative(gem);
       state.equippedGems[slotIdx] = null;
       addGemToInventory(gem);
-      if (wasNegative) {
-        const targetTotal = getTotalEffectivePedestalSlots();
-        while (state.equippedGems.length > targetTotal) {
-          const trailingNullIdx = state.equippedGems.lastIndexOf(null);
-          if (trailingNullIdx !== -1) {
-            state.equippedGems.splice(trailingNullIdx, 1);
-          } else {
-            break;
-          }
-        }
+      reconcilePedestalSlots();
+      if (state.ui.refineTargetGemId === gem.id) {
+        closeRefineModal();
       }
       renderAll(false);
     }
@@ -2548,7 +2555,7 @@
       target.tier = nextTier;
       if (isGemNegative(fodder) && !isGemNegative(target)) {
         target.effects.push('NEGATIVE');
-        if (equippedIdx !== -1) state.equippedGems.push(null);
+        if (equippedIdx !== -1) reconcilePedestalSlots();
       }
       if (fodder.mutation === 'RAINBOW' || (fodder.mutation === 'GOLD' && target.mutation === 'NORMAL')) {
         target.mutation = fodder.mutation;
@@ -4713,8 +4720,17 @@
 
     // ==================== KEYBOARD SHORTCUTS & INIT ====================
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const refineModal = document.getElementById('refineModal');
+        if (refineModal && !refineModal.classList.contains('hidden')) {
+          closeRefineModal();
+          return;
+        }
+      }
       if (state.ui.activeTab !== 'table') return;
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const refineModal = document.getElementById('refineModal');
+      if (refineModal && !refineModal.classList.contains('hidden')) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key >= '1' && e.key <= '9') {
         const idx = Number(e.key) - 1;
         if (idx < state.hand.length) toggleSelectCard(idx);
@@ -4740,9 +4756,7 @@
       state.fullDeck = buildInitialDeck();
       const starterGem = createNewlyGeneratedGemstone();
       state.equippedGems = [starterGem];
-      if (isGemNegative(starterGem)) {
-        state.equippedGems.push(null);
-      }
+      reconcilePedestalSlots();
       state.gemInventory = [];
       startRound();
       msInitGame();
