@@ -1241,6 +1241,9 @@
       renderAll();
     }
 
+    const MAX_HANDS_CAP = 10;
+    const MAX_DISCARDS_CAP = 10;
+
     // ==================== CARD ARTWORK & DECK HELPERS ====================
     function getCrystalCount(card) {
       if (!card) return 0;
@@ -2918,20 +2921,20 @@
       const cost = p[key];
       if (!cost || state.points < cost) return;
 
-      if (key === 'hands') {
+      if (key === 'hands' && state.maxHandsPerRound < MAX_HANDS_CAP) {
         state.points -= cost;
         state.purchases.hands += 1;
-        state.maxHandsPerRound += 1;
-        state.activeHandsPerRound += 1;
-        state.handsRemaining += 1;
-        showBanner(`Upgraded Max Hands to ${state.maxHandsPerRound}!`);
-      } else if (key === 'discards') {
+        state.maxHandsPerRound = Math.min(MAX_HANDS_CAP, state.maxHandsPerRound + 1);
+        state.activeHandsPerRound = Math.min(MAX_HANDS_CAP, state.activeHandsPerRound + 1);
+        state.handsRemaining = Math.min(MAX_HANDS_CAP, state.handsRemaining + 1);
+        showBanner(`Upgraded Max Hands to ${state.maxHandsPerRound} / ${MAX_HANDS_CAP}!`);
+      } else if (key === 'discards' && state.maxDiscardsPerHand < MAX_DISCARDS_CAP) {
         state.points -= cost;
         state.purchases.discards += 1;
-        state.maxDiscardsPerHand += 1;
-        state.activeDiscardsPerHand += 1;
-        state.discardsRemaining += 1;
-        showBanner(`Upgraded Max Discards to ${state.maxDiscardsPerHand}!`);
+        state.maxDiscardsPerHand = Math.min(MAX_DISCARDS_CAP, state.maxDiscardsPerHand + 1);
+        state.activeDiscardsPerHand = Math.min(MAX_DISCARDS_CAP, state.activeDiscardsPerHand + 1);
+        state.discardsRemaining = Math.min(MAX_DISCARDS_CAP, state.discardsRemaining + 1);
+        showBanner(`Upgraded Max Discards to ${state.maxDiscardsPerHand} / ${MAX_DISCARDS_CAP}!`);
       } else if (key === 'handSize' && state.handSize < 10) {
         state.points -= cost;
         state.purchases.handSize += 1;
@@ -3426,14 +3429,16 @@
 
     function updateActiveHandsCap(val) {
       if (state.isRoundActive) return;
-      state.activeHandsPerRound = Math.max(1, Math.min(state.maxHandsPerRound, Number(val)));
+      const effectiveMax = Math.min(MAX_HANDS_CAP, state.maxHandsPerRound);
+      state.activeHandsPerRound = Math.max(1, Math.min(effectiveMax, Number(val)));
       state.handsRemaining = state.activeHandsPerRound;
       renderAll(false);
     }
 
     function updateActiveDiscardsCap(val) {
       if (state.isRoundActive) return;
-      state.activeDiscardsPerHand = Math.max(0, Math.min(state.maxDiscardsPerHand, Number(val)));
+      const effectiveMax = Math.min(MAX_DISCARDS_CAP, state.maxDiscardsPerHand);
+      state.activeDiscardsPerHand = Math.max(0, Math.min(effectiveMax, Number(val)));
       state.discardsRemaining = state.activeDiscardsPerHand;
       renderAll(false);
     }
@@ -3676,8 +3681,22 @@
       const offer = state.shopRandomCardOffer;
 
       const runCards = [
-        { key: 'hands', title: '+1 Max Hands', desc: `Current: ${state.maxHandsPerRound} hands/round`, cost: p.hands, maxed: false },
-        { key: 'discards', title: '+1 Max Discards', desc: `Current: ${state.maxDiscardsPerHand} discards/hand`, cost: p.discards, maxed: false },
+        {
+          key: 'hands',
+          title: '+1 Max Hands',
+          desc: `Current: ${state.maxHandsPerRound} / ${MAX_HANDS_CAP} hands/round`,
+          cost: p.hands,
+          maxed: state.maxHandsPerRound >= MAX_HANDS_CAP,
+          maxLabel: `Maxed (${MAX_HANDS_CAP}/${MAX_HANDS_CAP})`
+        },
+        {
+          key: 'discards',
+          title: '+1 Max Discards',
+          desc: `Current: ${state.maxDiscardsPerHand} / ${MAX_DISCARDS_CAP} discards/hand`,
+          cost: p.discards,
+          maxed: state.maxDiscardsPerHand >= MAX_DISCARDS_CAP,
+          maxLabel: `Maxed (${MAX_DISCARDS_CAP}/${MAX_DISCARDS_CAP})`
+        },
         { key: 'handSize', title: '+1 Hand Size', desc: `Current: ${state.handSize} / 10 cards`, cost: p.handSize, maxed: state.handSize >= 10 },
         {
           key: 'randomCard',
@@ -3701,7 +3720,7 @@
           </div>
           <button onclick="buyShopUpgrade('${item.key}')" ${locked || item.maxed || state.points < item.cost ? 'disabled' : ''}
             class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40">
-            ${item.maxed ? 'Maxed' : locked ? '🔒 Locked' : (item.btnLabel || `Buy • ${formatDisplayNumber(item.cost)} pts`)}
+            ${item.maxed ? (item.maxLabel || 'Maxed') : locked ? '🔒 Locked' : (item.btnLabel || `Buy • ${formatDisplayNumber(item.cost)} pts`)}
           </button>
         </div>
       `).join('');
@@ -3947,18 +3966,20 @@
     function renderSettings() {
       const locked = state.isRoundActive;
 
+      const effectiveMaxHands = Math.min(MAX_HANDS_CAP, state.maxHandsPerRound);
       const handsSlider = document.getElementById('settingsActiveHandsSlider');
-      handsSlider.max = state.maxHandsPerRound;
-      handsSlider.value = state.activeHandsPerRound;
+      handsSlider.max = effectiveMaxHands;
+      handsSlider.value = Math.min(effectiveMaxHands, state.activeHandsPerRound);
       handsSlider.disabled = locked;
-      document.getElementById('settingsActiveHandsValue').textContent = `${state.activeHandsPerRound} / ${state.maxHandsPerRound}`;
+      document.getElementById('settingsActiveHandsValue').textContent = `${state.activeHandsPerRound} / ${effectiveMaxHands}`;
       document.getElementById('settingsHandsLockBadge').classList.toggle('hidden', !locked);
 
+      const effectiveMaxDiscards = Math.min(MAX_DISCARDS_CAP, state.maxDiscardsPerHand);
       const discSlider = document.getElementById('settingsActiveDiscardsSlider');
-      discSlider.max = state.maxDiscardsPerHand;
-      discSlider.value = state.activeDiscardsPerHand;
+      discSlider.max = effectiveMaxDiscards;
+      discSlider.value = Math.min(effectiveMaxDiscards, state.activeDiscardsPerHand);
       discSlider.disabled = locked;
-      document.getElementById('settingsActiveDiscardsValue').textContent = `${state.activeDiscardsPerHand} / ${state.maxDiscardsPerHand}`;
+      document.getElementById('settingsActiveDiscardsValue').textContent = `${state.activeDiscardsPerHand} / ${effectiveMaxDiscards}`;
       document.getElementById('settingsDiscardsLockBadge').classList.toggle('hidden', !locked);
 
       const sciToggle = document.getElementById('settingsScientificThousandToggle');
@@ -4090,34 +4111,33 @@
         osc.stop(now + 0.11);
       } else if (type === 'unflag') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.setValueAtTime(640, now);
         osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
-        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.start(now);
-        osc.stop(now + 0.095);
+        osc.stop(now + 0.1);
       } else if (type === 'boom') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.38);
         gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
         osc.start(now);
-        osc.stop(now + 0.46);
+        osc.stop(now + 0.42);
       } else if (type === 'win') {
-        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, idx) => {
           const o = ctx.createOscillator();
           const g = ctx.createGain();
           o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.09);
+          g.gain.setValueAtTime(0.15, now + idx * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
           o.connect(g);
           g.connect(ctx.destination);
-          const t = now + idx * 0.085;
-          o.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.14, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-          o.start(t);
-          o.stop(t + 0.26);
+          o.start(now + idx * 0.09);
+          o.stop(now + idx * 0.09 + 0.3);
         });
       }
     }
@@ -4135,85 +4155,50 @@
       const text = document.getElementById('ms-flag-mode-text');
       if (msFlagMode) {
         btn.classList.remove('bg-[#3c6123]');
-        btn.classList.add('bg-amber-500', 'text-slate-900');
+        btn.classList.add('bg-red-600', 'ring-2', 'ring-white');
         icon.textContent = '🚩';
         text.textContent = 'Flag';
       } else {
         btn.classList.add('bg-[#3c6123]');
-        btn.classList.remove('bg-amber-500', 'text-slate-900');
+        btn.classList.remove('bg-red-600', 'ring-2', 'ring-white');
         icon.textContent = '⛏️';
         text.textContent = 'Dig';
       }
     }
 
-    function msStartTimer() {
-      if (msTimerInterval) return;
-      msTimerInterval = setInterval(() => {
-        if (msTimerSeconds < 999) {
-          msTimerSeconds++;
-          document.getElementById('ms-timer-display').textContent = String(msTimerSeconds).padStart(3, '0');
-        }
-      }, 1000);
-    }
-
-    function msStopTimer() {
-      if (msTimerInterval) {
-        clearInterval(msTimerInterval);
-        msTimerInterval = null;
-      }
-    }
-
     function msCalculateCustomMines(rows, cols, percent) {
       const totalCells = rows * cols;
-      const maxAllowed = Math.max(1, totalCells - 9);
       const raw = Math.round((totalCells * percent) / 100);
-      return Math.min(maxAllowed, Math.max(1, raw));
-    }
-
-    function msUpdateCustomSummary() {
-      const cols = Math.min(40, Math.max(5, parseInt(document.getElementById('ms-custom-cols').value, 10) || 12));
-      const rows = Math.min(30, Math.max(5, parseInt(document.getElementById('ms-custom-rows').value, 10) || 12));
-      const percent = Math.min(99, Math.max(1, parseInt(document.getElementById('ms-custom-percent').value, 10) || 18));
-      const mines = msCalculateCustomMines(rows, cols, percent);
-      document.getElementById('ms-custom-summary').innerHTML =
-        `${cols} &times; ${rows} board &bull; <span class="font-nunito font-extrabold text-amber-300">${mines} mines</span> (${percent}%) &bull; Practice only`;
+      return Math.max(1, Math.min(totalCells - 1, raw));
     }
 
     function msSyncCustomInputs(field, rawValue) {
-      const limits = { cols: [5, 40, 12], rows: [5, 30, 12], percent: [1, 99, 18] };
-      const [min, max, fallback] = limits[field];
-      const numEl = document.getElementById(`ms-custom-${field}`);
-      const sliderEl = document.getElementById(`ms-custom-${field}-slider`);
-      const parsed = parseInt(rawValue, 10);
-      const clamped = Number.isNaN(parsed) ? fallback : Math.min(max, Math.max(min, parsed));
+      const limits = {
+        cols: { min: 5, max: 40, fallback: 12 },
+        rows: { min: 5, max: 30, fallback: 12 },
+        percent: { min: 1, max: 99, fallback: 18 }
+      };
+      const cfg = limits[field];
+      let val = parseInt(rawValue, 10);
+      if (Number.isNaN(val)) val = cfg.fallback;
+      val = Math.max(cfg.min, Math.min(cfg.max, val));
 
-      if (document.activeElement !== numEl) numEl.value = clamped;
-      sliderEl.value = clamped;
-      msUpdateCustomSummary();
+      msCustomConfig[field] = val;
+      document.getElementById(`ms-custom-${field}`).value = val;
+      document.getElementById(`ms-custom-${field}-slider`).value = val;
+
+      const minesCount = msCalculateCustomMines(msCustomConfig.rows, msCustomConfig.cols, msCustomConfig.percent);
+      document.getElementById('ms-custom-summary').innerHTML =
+        `${msCustomConfig.cols} &times; ${msCustomConfig.rows} board &bull; <span class="font-nunito font-extrabold text-amber-300">${minesCount} mines</span> (${msCustomConfig.percent}%) &bull; Practice only`;
     }
 
     function msToggleCustomPanel(forceState) {
       const panel = document.getElementById('ms-custom-panel');
-      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
-      panel.classList.toggle('hidden', !shouldShow);
-      if (shouldShow) msUpdateCustomSummary();
-    }
-
-    function msApplyCustomSettings() {
-      const cols = Math.min(40, Math.max(5, parseInt(document.getElementById('ms-custom-cols').value, 10) || 12));
-      const rows = Math.min(30, Math.max(5, parseInt(document.getElementById('ms-custom-rows').value, 10) || 12));
-      const percent = Math.min(99, Math.max(1, parseInt(document.getElementById('ms-custom-percent').value, 10) || 18));
-
-      document.getElementById('ms-custom-cols').value = cols;
-      document.getElementById('ms-custom-cols-slider').value = cols;
-      document.getElementById('ms-custom-rows').value = rows;
-      document.getElementById('ms-custom-rows-slider').value = rows;
-      document.getElementById('ms-custom-percent').value = percent;
-      document.getElementById('ms-custom-percent-slider').value = percent;
-
-      msCustomConfig = { rows, cols, percent };
-      msToggleCustomPanel(false);
-      msInitGame();
+      if (typeof forceState === 'boolean') {
+        panel.classList.toggle('hidden', !forceState);
+      } else {
+        panel.classList.toggle('hidden');
+      }
     }
 
     function msOpenCustomFromModal() {
@@ -4221,30 +4206,53 @@
       msToggleCustomPanel(true);
     }
 
-    function msSetDifficulty(diffKey) {
-      msCurrentDiff = diffKey;
-      const isCustom = diffKey === 'custom';
-      document.getElementById('ms-custom-toggle-btn').classList.toggle('hidden', !isCustom);
-      msToggleCustomPanel(isCustom);
+    function msApplyCustomSettings() {
+      msSyncCustomInputs('cols', document.getElementById('ms-custom-cols').value);
+      msSyncCustomInputs('rows', document.getElementById('ms-custom-rows').value);
+      msSyncCustomInputs('percent', document.getElementById('ms-custom-percent').value);
+      msToggleCustomPanel(false);
+      msInitGame();
+    }
 
-      const pill = document.getElementById('msRewardPill');
-      if (isCustom) {
-        pill.textContent = '🧪 Custom Mode: Practice Only (No Gemstone Reward)';
+    function msSetDifficulty(diff) {
+      msCurrentDiff = diff;
+      const customToggleBtn = document.getElementById('ms-custom-toggle-btn');
+      const rewardPill = document.getElementById('msRewardPill');
+
+      if (diff === 'custom') {
+        customToggleBtn.classList.remove('hidden');
+        msToggleCustomPanel(true);
+        msSyncCustomInputs('cols', msCustomConfig.cols);
+        msSyncCustomInputs('rows', msCustomConfig.rows);
+        msSyncCustomInputs('percent', msCustomConfig.percent);
+        rewardPill.textContent = '🛠️ Custom Mode (No Gemstone Reward)';
       } else {
-        pill.textContent = `🎁 Reward: ${MS_DIFFICULTIES[diffKey].rewardText}`;
+        customToggleBtn.classList.add('hidden');
+        msToggleCustomPanel(false);
+        rewardPill.textContent = `🎁 Reward: ${MS_DIFFICULTIES[diff].rewardText}`;
       }
       msInitGame();
     }
 
     function msUpdateResponsiveCellSize() {
-      const maxAvailWidth = Math.min(window.innerWidth - 64, 1140);
-      const idealWidth = Math.floor(maxAvailWidth / msCols);
-      const cellSize = Math.max(24, Math.min(44, idealWidth));
-      document.documentElement.style.setProperty('--cell-size', `${cellSize}px`);
+      const maxWidth = Math.min(window.innerWidth * 0.88, 960);
+      const maxHeight = window.innerHeight * 0.62;
+      const sizeByWidth = Math.floor(maxWidth / msCols);
+      const sizeByHeight = Math.floor(maxHeight / msRows);
+      const basePreferred = msCurrentDiff === 'easy' ? 40 : (msCurrentDiff === 'medium' ? 30 : 26);
+      const computed = Math.max(20, Math.min(basePreferred, sizeByWidth, sizeByHeight));
+      document.documentElement.style.setProperty('--cell-size', `${computed}px`);
     }
 
     function msInitGame() {
-      msStopTimer();
+      clearInterval(msTimerInterval);
+      msTimerInterval = null;
+      msTimerSeconds = 0;
+      msGameOver = false;
+      msFirstClick = true;
+      msFlagsPlaced = 0;
+      msRevealedCount = 0;
+
       if (msCurrentDiff === 'custom') {
         msRows = msCustomConfig.rows;
         msCols = msCustomConfig.cols;
@@ -4256,18 +4264,12 @@
         msTotalMines = cfg.mines;
       }
 
-      msGameOver = false;
-      msFirstClick = true;
-      msFlagsPlaced = 0;
-      msRevealedCount = 0;
-      msTimerSeconds = 0;
+      msUpdateResponsiveCellSize();
 
       document.getElementById('ms-mine-counter').textContent = msTotalMines;
       document.getElementById('ms-timer-display').textContent = '000';
       document.getElementById('ms-end-modal').classList.add('hidden');
       document.getElementById('ms-game-card').classList.remove('board-shake');
-
-      msUpdateResponsiveCellSize();
 
       msBoard = Array.from({ length: msRows }, (_, r) =>
         Array.from({ length: msCols }, (_, c) => ({
@@ -4276,98 +4278,26 @@
           isMine: false,
           isRevealed: false,
           isFlagged: false,
-          neighborMines: 0,
-          paletteIndex: (r + c) % MS_BOMB_PALETTES.length,
-          el: null
+          adjacentMines: 0,
+          palette: MS_BOMB_PALETTES[(r * 7 + c * 13) % MS_BOMB_PALETTES.length]
         }))
       );
 
       msRenderBoard();
     }
 
-    function msRenderBoard() {
-      const gridEl = document.getElementById('ms-minefield');
-      gridEl.innerHTML = '';
-      gridEl.style.gridTemplateColumns = `repeat(${msCols}, var(--cell-size))`;
-
-      const frag = document.createDocumentFragment();
-      for (let r = 0; r < msRows; r++) {
-        for (let c = 0; c < msCols; c++) {
-          const cell = msBoard[r][c];
-          const div = document.createElement('div');
-          const isLight = (r + c) % 2 === 0;
-          div.className = `mine-cell tile-grass ${isLight ? 'tile-grass-light' : 'tile-grass-dark'}`;
-          div.setAttribute('role', 'gridcell');
-          div.dataset.r = r;
-          div.dataset.c = c;
-
-          if (r > 0 && !msBoard[r - 1][c].isRevealed) {
-            div.style.borderTop = '2px solid rgba(255,255,255,0.12)';
-          }
-
-          msAttachCellEvents(div, r, c);
-          cell.el = div;
-          frag.appendChild(div);
-        }
-      }
-      gridEl.appendChild(frag);
-    }
-
-    function msAttachCellEvents(div, r, c) {
-      let pressTimer = null;
-      let longPressTriggered = false;
-
-      div.addEventListener('pointerdown', (e) => {
-        if (msGameOver) return;
-        if (e.button === 2) return;
-        longPressTriggered = false;
-        const cell = msBoard[r][c];
-        if (!cell.isRevealed && !cell.isFlagged) {
-          div.classList.add('tile-pressed');
-        }
-        if (e.pointerType === 'touch' || e.pointerType === 'pen') {
-          pressTimer = setTimeout(() => {
-            longPressTriggered = true;
-            div.classList.remove('tile-pressed');
-            msHandleFlagToggle(r, c);
-          }, 360);
-        }
-      });
-
-      div.addEventListener('pointerup', (e) => {
-        clearTimeout(pressTimer);
-        div.classList.remove('tile-pressed');
-        if (msGameOver || longPressTriggered) return;
-        if (e.button === 2) return;
-
-        const cell = msBoard[r][c];
-        if (cell.isRevealed) {
-          msHandleChord(r, c);
-        } else if (msFlagMode) {
-          msHandleFlagToggle(r, c);
-        } else {
-          msHandleReveal(r, c);
-        }
-      });
-
-      div.addEventListener('pointerleave', () => {
-        clearTimeout(pressTimer);
-        div.classList.remove('tile-pressed');
-      });
-
-      div.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        if (msGameOver) return;
-        msHandleFlagToggle(r, c);
-      });
-    }
-
     function msPlaceMines(safeR, safeC) {
+      const totalCells = msRows * msCols;
+      const hasFullSafeZone = totalCells - msTotalMines >= 9;
       const candidates = [];
+
       for (let r = 0; r < msRows; r++) {
         for (let c = 0; c < msCols; c++) {
-          if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
-          candidates.push([r, c]);
+          const isExactStart = r === safeR && c === safeC;
+          const isNeighborStart = Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1;
+          if (isExactStart) continue;
+          if (hasFullSafeZone && isNeighborStart) continue;
+          candidates.push({ r, c });
         }
       }
 
@@ -4376,10 +4306,9 @@
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
       }
 
-      const placed = Math.min(msTotalMines, candidates.length);
-      for (let i = 0; i < placed; i++) {
-        const [mr, mc] = candidates[i];
-        msBoard[mr][mc].isMine = true;
+      for (let i = 0; i < Math.min(msTotalMines, candidates.length); i++) {
+        const { r, c } = candidates[i];
+        msBoard[r][c].isMine = true;
       }
 
       for (let r = 0; r < msRows; r++) {
@@ -4389,7 +4318,7 @@
           msForEachNeighbor(r, c, (nr, nc) => {
             if (msBoard[nr][nc].isMine) count++;
           });
-          msBoard[r][c].neighborMines = count;
+          msBoard[r][c].adjacentMines = count;
         }
       }
     }
@@ -4407,58 +4336,168 @@
       }
     }
 
-    function msSpawnGrassTufts(el) {
+    function msStartTimer() {
+      if (msTimerInterval) return;
+      msTimerInterval = setInterval(() => {
+        if (msTimerSeconds < 999) {
+          msTimerSeconds++;
+          document.getElementById('ms-timer-display').textContent = String(msTimerSeconds).padStart(3, '0');
+        }
+      }, 1000);
+    }
+
+    function msRenderBoard() {
+      const gridEl = document.getElementById('ms-minefield');
+      gridEl.style.gridTemplateColumns = `repeat(${msCols}, var(--cell-size))`;
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < msRows; r++) {
+        for (let c = 0; c < msCols; c++) {
+          const isLight = (r + c) % 2 === 0;
+          const cellEl = document.createElement('div');
+          cellEl.id = `ms-cell-${r}-${c}`;
+          cellEl.setAttribute('role', 'gridcell');
+          cellEl.className = `mine-cell tile-grass ${isLight ? 'tile-grass-light' : 'tile-grass-dark'}`;
+
+          let longPressTimer = null;
+          let longPressTriggered = false;
+
+          cellEl.addEventListener('pointerdown', (e) => {
+            if (msGameOver) return;
+            if (e.button === 2) return;
+            longPressTriggered = false;
+            cellEl.classList.add('tile-pressed');
+
+            if (e.pointerType === 'touch') {
+              longPressTimer = setTimeout(() => {
+                longPressTriggered = true;
+                cellEl.classList.remove('tile-pressed');
+                msHandleFlagToggle(r, c);
+              }, 380);
+            }
+          });
+
+          cellEl.addEventListener('pointerup', (e) => {
+            cellEl.classList.remove('tile-pressed');
+            if (longPressTimer) {
+              clearTimeout(longPressTimer);
+              longPressTimer = null;
+            }
+            if (msGameOver || longPressTriggered) return;
+
+            if (e.button === 2) {
+              msHandleFlagToggle(r, c);
+            } else if (e.button === 0) {
+              if (msFlagMode && !msBoard[r][c].isRevealed) {
+                msHandleFlagToggle(r, c);
+              } else {
+                msHandleDig(r, c);
+              }
+            }
+          });
+
+          cellEl.addEventListener('pointerleave', () => {
+            cellEl.classList.remove('tile-pressed');
+            if (longPressTimer) {
+              clearTimeout(longPressTimer);
+              longPressTimer = null;
+            }
+          });
+
+          cellEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+          gridEl.appendChild(cellEl);
+        }
+      }
+      msUpdateGrassLips();
+    }
+
+    function msUpdateGrassLips() {
+      for (let r = 0; r < msRows; r++) {
+        for (let c = 0; c < msCols; c++) {
+          const cell = msBoard[r][c];
+          const el = document.getElementById(`ms-cell-${r}-${c}`);
+          if (!el) continue;
+
+          if (!cell.isRevealed) {
+            const hasDirtBelow = (r + 1 < msRows) && msBoard[r + 1][c].isRevealed;
+            el.style.boxShadow = hasDirtBelow ? 'inset 0 -3px 0 #87af3a' : 'none';
+          } else {
+            const hasGrassAbove = (r - 1 >= 0) && !msBoard[r - 1][c].isRevealed;
+            const hasGrassLeft = (c - 1 >= 0) && !msBoard[r][c - 1].isRevealed;
+            const shadows = [];
+            if (hasGrassAbove) shadows.push('inset 0 3px 0 #94bd42');
+            if (hasGrassLeft) shadows.push('inset 3px 0 0 #94bd42');
+            el.style.boxShadow = shadows.length ? shadows.join(', ') : 'none';
+          }
+        }
+      }
+    }
+
+    function msSpawnGrassParticles(r, c) {
+      const el = document.getElementById(`ms-cell-${r}-${c}`);
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const colors = ['#aad751', '#87af3a', '#bfe17d', '#e5c29f'];
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const colors = ['#aad751', '#87af3a', '#bfe17d', '#c5a079'];
 
-      for (let i = 0; i < 5; i++) {
-        const tuft = document.createElement('div');
-        tuft.className = 'grass-particle';
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('div');
+        p.className = 'grass-particle';
         const size = 4 + Math.random() * 5;
-        tuft.style.width = `${size}px`;
-        tuft.style.height = `${size}px`;
-        tuft.style.left = `${cx}px`;
-        tuft.style.top = `${cy}px`;
-        tuft.style.backgroundColor = colors[i % colors.length];
-        const angle = (Math.PI * 2 * i) / 5 + (Math.random() - 0.5) * 0.5;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${centerX}px`;
+        p.style.top = `${centerY}px`;
+        p.style.backgroundColor = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
         const dist = 18 + Math.random() * 24;
-        tuft.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-        tuft.style.setProperty('--ty', `${Math.sin(angle) * dist - 10}px`);
-        tuft.style.setProperty('--rot', `${(Math.random() - 0.5) * 240}deg`);
-        document.body.appendChild(tuft);
-        setTimeout(() => tuft.remove(), 560);
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist - 10}px`);
+        p.style.setProperty('--rot', `${(Math.random() - 0.5) * 240}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 580);
       }
     }
 
     function msHandleFlagToggle(r, c) {
+      if (msGameOver) return;
       const cell = msBoard[r][c];
       if (cell.isRevealed) return;
 
+      const el = document.getElementById(`ms-cell-${r}-${c}`);
+      cell.isFlagged = !cell.isFlagged;
+
       if (cell.isFlagged) {
-        cell.isFlagged = false;
-        msFlagsPlaced--;
-        cell.el.innerHTML = '';
-        msPlaySound('unflag');
-      } else {
-        cell.isFlagged = true;
         msFlagsPlaced++;
-        cell.el.innerHTML = `
-          <svg class="w-[62%] h-[62%] flag-anim drop-shadow-sm pointer-events-none" viewBox="0 0 24 24">
+        msPlaySound('flag');
+        el.innerHTML = `
+          <svg class="w-[62%] h-[62%] flag-anim drop-shadow-sm" viewBox="0 0 24 24">
             <path d="M6 3v18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
             <path d="M7 4l12 4.5L7 13z" fill="#ef4444"/>
           </svg>
         `;
-        msPlaySound('flag');
+      } else {
+        msFlagsPlaced--;
+        msPlaySound('unflag');
+        el.innerHTML = '';
       }
+
       document.getElementById('ms-mine-counter').textContent = msTotalMines - msFlagsPlaced;
     }
 
-    function msHandleReveal(r, c) {
+    function msHandleDig(r, c) {
+      if (msGameOver) return;
       const cell = msBoard[r][c];
-      if (cell.isRevealed || cell.isFlagged) return;
+      if (cell.isFlagged) return;
+
+      if (cell.isRevealed && cell.adjacentMines > 0) {
+        msAttemptChord(r, c);
+        return;
+      }
+
+      if (cell.isRevealed) return;
 
       if (msFirstClick) {
         msFirstClick = false;
@@ -4471,145 +4510,95 @@
         return;
       }
 
-      const newlyRevealed = [];
-      const queue = [[r, c]];
-      cell.isRevealed = true;
+      const newlyRevealed = msRevealCellsBFS(r, c);
+      msSpawnGrassParticles(r, c);
+      msPlaySound(newlyRevealed > 3 ? 'cascade' : 'dig');
+      msUpdateGrassLips();
+      msCheckWinCondition();
+    }
+
+    function msAttemptChord(r, c) {
+      const cell = msBoard[r][c];
+      let flagCount = 0;
+      const hiddenNeighbors = [];
+
+      msForEachNeighbor(r, c, (nr, nc) => {
+        const nCell = msBoard[nr][nc];
+        if (nCell.isFlagged) flagCount++;
+        else if (!nCell.isRevealed) hiddenNeighbors.push(nCell);
+      });
+
+      if (flagCount === cell.adjacentMines && hiddenNeighbors.length > 0) {
+        let hitMine = null;
+        let totalRevealed = 0;
+
+        for (const nCell of hiddenNeighbors) {
+          if (nCell.isMine) {
+            hitMine = nCell;
+            break;
+          }
+          totalRevealed += msRevealCellsBFS(nCell.r, nCell.c);
+        }
+
+        if (hitMine) {
+          msTriggerLoss(hitMine.r, hitMine.c);
+        } else if (totalRevealed > 0) {
+          msSpawnGrassParticles(r, c);
+          msPlaySound('cascade');
+          msUpdateGrassLips();
+          msCheckWinCondition();
+        }
+      }
+    }
+
+    function msRevealCellsBFS(startR, startC) {
+      const queue = [[startR, startC]];
+      let count = 0;
 
       while (queue.length > 0) {
-        const [cr, cc] = queue.shift();
-        const curr = msBoard[cr][cc];
-        newlyRevealed.push(curr);
+        const [r, c] = queue.shift();
+        const cell = msBoard[r][c];
+        if (cell.isRevealed || cell.isFlagged || cell.isMine) continue;
 
-        if (curr.neighborMines === 0) {
-          msForEachNeighbor(cr, cc, (nr, nc) => {
-            const neighbor = msBoard[nr][nc];
-            if (!neighbor.isRevealed && !neighbor.isFlagged && !neighbor.isMine) {
-              neighbor.isRevealed = true;
+        cell.isRevealed = true;
+        msRevealedCount++;
+        count++;
+
+        const el = document.getElementById(`ms-cell-${r}-${c}`);
+        const isLight = (r + c) % 2 === 0;
+        el.className = `mine-cell tile-revealed ${isLight ? 'tile-dirt-light' : 'tile-dirt-dark'}`;
+        el.innerHTML = '';
+
+        if (cell.adjacentMines > 0) {
+          el.textContent = cell.adjacentMines;
+          el.classList.add(`num-${cell.adjacentMines}`);
+        } else {
+          msForEachNeighbor(r, c, (nr, nc) => {
+            if (!msBoard[nr][nc].isRevealed && !msBoard[nr][nc].isFlagged) {
               queue.push([nr, nc]);
             }
           });
         }
       }
-
-      if (newlyRevealed.length > 4) {
-        msPlaySound('cascade');
-      } else {
-        msPlaySound('dig');
-      }
-
-      msSpawnGrassTufts(cell.el);
-
-      newlyRevealed.forEach((item) => {
-        msRevealedCount++;
-        msPaintRevealedCell(item);
-      });
-
-      msUpdateGrassLips();
-      msCheckWin();
+      return count;
     }
 
-    function msHandleChord(r, c) {
-      const cell = msBoard[r][c];
-      if (!cell.isRevealed || cell.neighborMines === 0) return;
-
-      let adjacentFlags = 0;
-      const hiddenNeighbors = [];
-      msForEachNeighbor(r, c, (nr, nc) => {
-        const n = msBoard[nr][nc];
-        if (n.isFlagged) adjacentFlags++;
-        else if (!n.isRevealed) hiddenNeighbors.push([nr, nc]);
-      });
-
-      if (adjacentFlags === cell.neighborMines && hiddenNeighbors.length > 0) {
-        for (const [nr, nc] of hiddenNeighbors) {
-          if (!msGameOver) msHandleReveal(nr, nc);
-        }
-      }
-    }
-
-    function msPaintRevealedCell(cell) {
-      const isLight = (cell.r + cell.c) % 2 === 0;
-      cell.el.className = `mine-cell tile-revealed ${isLight ? 'tile-dirt-light' : 'tile-dirt-dark'}`;
-      cell.el.style.borderTop = '';
-      cell.el.style.borderBottom = '';
-      cell.el.style.borderLeft = '';
-      cell.el.style.borderRight = '';
-
-      if (cell.neighborMines > 0) {
-        cell.el.textContent = cell.neighborMines;
-        cell.el.classList.add(`num-${cell.neighborMines}`);
-      } else {
-        cell.el.textContent = '';
-      }
-    }
-
-    function msUpdateGrassLips() {
-      const lipStyle = '2.5px solid #87af3a';
-      for (let r = 0; r < msRows; r++) {
-        for (let c = 0; c < msCols; c++) {
-          const cell = msBoard[r][c];
-          if (!cell.isRevealed) continue;
-
-          cell.el.style.borderTop = (r > 0 && !msBoard[r - 1][c].isRevealed) ? lipStyle : '';
-          cell.el.style.borderBottom = (r < msRows - 1 && !msBoard[r + 1][c].isRevealed) ? lipStyle : '';
-          cell.el.style.borderLeft = (c > 0 && !msBoard[r][c - 1].isRevealed) ? lipStyle : '';
-          cell.el.style.borderRight = (c < msCols - 1 && !msBoard[r][c + 1].isRevealed) ? lipStyle : '';
-        }
-      }
-    }
-
-    function msTriggerLoss(hitR, hitC) {
-      msGameOver = true;
-      msStopTimer();
-      msPlaySound('boom');
-      document.getElementById('ms-game-card').classList.add('board-shake');
-
-      const mines = [];
-      for (let r = 0; r < msRows; r++) {
-        for (let c = 0; c < msCols; c++) {
-          const cell = msBoard[r][c];
-          cell.el.classList.add('game-over');
-          if (cell.isMine && !cell.isFlagged) {
-            mines.push(cell);
-          } else if (!cell.isMine && cell.isFlagged) {
-            cell.el.innerHTML = `<span class="text-rose-600 font-black text-base">✕</span>`;
-          }
-        }
-      }
-
-      mines.sort((a, b) => {
-        const da = Math.hypot(a.r - hitR, a.c - hitC);
-        const db = Math.hypot(b.r - hitR, b.c - hitC);
-        return da - db;
-      });
-
-      mines.forEach((m, idx) => {
-        setTimeout(() => {
-          const pal = MS_BOMB_PALETTES[m.paletteIndex];
-          m.el.style.backgroundColor = pal.bg;
-          m.el.innerHTML = `<span class="w-[42%] h-[42%] rounded-full inline-block shadow-inner" style="background-color:${pal.core}"></span>`;
-        }, Math.min(idx * 24, 650));
-      });
-
-      setTimeout(() => {
-        msShowEndModal(false, null);
-      }, Math.min(mines.length * 24 + 450, 1150));
-    }
-
-    function msCheckWin() {
-      const totalSafe = msRows * msCols - msTotalMines;
-      if (msRevealedCount === totalSafe) {
+    function msCheckWinCondition() {
+      const safeTilesTotal = msRows * msCols - msTotalMines;
+      if (msRevealedCount === safeTilesTotal) {
         msGameOver = true;
-        msStopTimer();
+        clearInterval(msTimerInterval);
         msPlaySound('win');
 
         for (let r = 0; r < msRows; r++) {
           for (let c = 0; c < msCols; c++) {
             const cell = msBoard[r][c];
-            cell.el.classList.add('game-over');
+            const el = document.getElementById(`ms-cell-${r}-${c}`);
+            el.classList.add('game-over');
             if (cell.isMine && !cell.isFlagged) {
-              cell.el.innerHTML = `
-                <svg class="w-[60%] h-[60%] flag-anim" viewBox="0 0 24 24">
+              cell.isFlagged = true;
+              el.innerHTML = `
+                <svg class="w-[62%] h-[62%] flag-anim" viewBox="0 0 24 24">
                   <path d="M6 3v18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
                   <path d="M7 4l12 4.5L7 13z" fill="#ef4444"/>
                 </svg>
@@ -4619,70 +4608,122 @@
         }
         document.getElementById('ms-mine-counter').textContent = '0';
 
-        let rewardedGem = null;
-        if (msCurrentDiff !== 'custom') {
-          const cfg = MS_DIFFICULTIES[msCurrentDiff];
-          rewardedGem = createNewlyGeneratedGemstone(null, null, cfg.rewardClasses);
-          addGemToInventory(rewardedGem);
+        // Award Gemstone Reward for Easy / Medium / Hard
+        const rewardBox = document.getElementById('ms-modal-reward-box');
+        if (msCurrentDiff !== 'custom' && MS_DIFFICULTIES[msCurrentDiff]) {
+          const allowedClasses = MS_DIFFICULTIES[msCurrentDiff].rewardClasses;
+          const wonGem = createNewlyGeneratedGemstone(null, null, allowedClasses);
+          addGemToInventory(wonGem);
+
+          const def = GEM_DEF_MAP[wonGem.typeId];
+          const cls = GEM_CLASS_META[def.gemClass];
+          const tags = [];
+          if (isGemShiny(wonGem)) tags.push('✨ Shiny');
+          if (isGemNegative(wonGem)) tags.push('🌑 Negative');
+          if (wonGem.mutation !== 'NORMAL') tags.push(wonGem.mutation === 'GOLD' ? '🪙 Golden' : '🌈 Rainbow');
+
+          rewardBox.classList.remove('hidden');
+          rewardBox.innerHTML = `
+            <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">🎁 Gemstone Earned!</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold text-sm text-white">${def.icon} ${def.name} (Tier ${wonGem.tier})</span>
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls.badgeClass}">${cls.label}</span>
+            </div>
+            ${tags.length ? `<div class="text-[11px] font-bold text-cyan-300">${tags.join(' • ')}</div>` : ''}
+            <div class="text-[11px] text-slate-300">${getGemDescription(wonGem)}</div>
+          `;
+          showBanner(`💣 Minesweeper Cleared! Earned [${cls.label}] ${def.name} (Tier ${wonGem.tier})!`);
           renderAll(false);
-          const def = GEM_DEF_MAP[rewardedGem.typeId];
-          showBanner(`💣 Minesweeper Victory (${cfg.label})! Earned [${GEM_CLASS_META[def.gemClass].label}] ${def.name} (Tier ${rewardedGem.tier})!`);
+        } else {
+          rewardBox.classList.add('hidden');
         }
 
-        setTimeout(() => msShowEndModal(true, rewardedGem), 350);
+        setTimeout(() => {
+          msShowEndModal(true);
+        }, 420);
       }
     }
 
-    function msShowEndModal(isWin, rewardedGem) {
-      const isCustom = msCurrentDiff === 'custom';
-      const label = isCustom ? `Custom (${msCols}×${msRows})` : MS_DIFFICULTIES[msCurrentDiff].label;
+    function msTriggerLoss(hitR, hitC) {
+      msGameOver = true;
+      clearInterval(msTimerInterval);
+      msPlaySound('boom');
+      document.getElementById('ms-game-card').classList.add('board-shake');
+      document.getElementById('ms-modal-reward-box').classList.add('hidden');
+
+      const mines = [];
+      for (let r = 0; r < msRows; r++) {
+        for (let c = 0; c < msCols; c++) {
+          const cell = msBoard[r][c];
+          const el = document.getElementById(`ms-cell-${r}-${c}`);
+          el.classList.add('game-over');
+
+          if (cell.isMine && !cell.isFlagged) {
+            mines.push(cell);
+          } else if (!cell.isMine && cell.isFlagged) {
+            el.innerHTML = `
+              <div class="relative w-full h-full flex items-center justify-center">
+                <svg class="w-[58%] h-[58%] opacity-50" viewBox="0 0 24 24">
+                  <path d="M6 3v18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M7 4l12 4.5L7 13z" fill="#ef4444"/>
+                </svg>
+                <span class="absolute text-red-600 font-black text-lg leading-none">✕</span>
+              </div>
+            `;
+          }
+        }
+      }
+
+      mines.sort((a, b) => {
+        const distA = Math.hypot(a.r - hitR, a.c - hitC);
+        const distB = Math.hypot(b.r - hitR, b.c - hitC);
+        return distA - distB;
+      });
+
+      mines.forEach((mCell, index) => {
+        setTimeout(() => {
+          const el = document.getElementById(`ms-cell-${mCell.r}-${mCell.c}`);
+          el.style.backgroundColor = mCell.palette.bg;
+          el.style.boxShadow = 'none';
+          el.innerHTML = `
+            <div class="w-[46%] h-[46%] rounded-full shadow-inner" style="background-color: ${mCell.palette.core};"></div>
+          `;
+        }, Math.min(index * 24, 650));
+      });
+
+      setTimeout(() => {
+        msShowEndModal(false);
+      }, Math.min(mines.length * 24 + 450, 1150));
+    }
+
+    function msShowEndModal(isWin) {
+      const modal = document.getElementById('ms-end-modal');
       document.getElementById('ms-modal-emoji').textContent = isWin ? '🏆' : '💥';
-      document.getElementById('ms-modal-title').textContent = isWin ? 'Victory!' : 'Boom!';
+      document.getElementById('ms-modal-title').textContent = isWin ? 'Meadow Cleared!' : 'Kaboom!';
       document.getElementById('ms-modal-subtitle').textContent = isWin
-        ? (isCustom ? 'Practice board cleared! Switch to Easy/Medium/Hard for gemstone drops.' : 'You cleared the meadow and uncovered a gemstone!')
-        : 'You triggered a hidden mine!';
+        ? 'Every hidden mine was safely avoided!'
+        : 'You stepped on a hidden mine.';
       document.getElementById('ms-modal-time').textContent = `${String(msTimerSeconds).padStart(3, '0')}s`;
-      document.getElementById('ms-modal-diff').textContent = label;
-      document.getElementById('ms-modal-customize-btn').classList.toggle('hidden', !isCustom);
-
-      const rewardBox = document.getElementById('ms-modal-reward-box');
-      if (isWin && rewardedGem) {
-        const def = GEM_DEF_MAP[rewardedGem.typeId];
-        const cls = GEM_CLASS_META[def.gemClass];
-        const tags = [];
-        if (isGemShiny(rewardedGem)) tags.push('✨ Shiny');
-        if (isGemNegative(rewardedGem)) tags.push('🌑 Negative');
-        if (rewardedGem.mutation !== 'NORMAL') tags.push(rewardedGem.mutation);
-        rewardBox.innerHTML = `
-          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-400">🎁 Gemstone Added to Storage</div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-display font-bold text-sm text-white">${def.icon} ${def.name} (Tier ${rewardedGem.tier})</span>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls.badgeClass}">${cls.label}</span>
-          </div>
-          ${tags.length ? `<div class="text-[11px] text-cyan-300 font-semibold">${tags.join(' • ')}</div>` : ''}
-          <div class="text-[11px] text-slate-300">${getGemDescription(rewardedGem)}</div>
-        `;
-        rewardBox.classList.remove('hidden');
-      } else {
-        rewardBox.classList.add('hidden');
-      }
-
-      document.getElementById('ms-end-modal').classList.remove('hidden');
+      document.getElementById('ms-modal-diff').textContent = msCurrentDiff === 'custom'
+        ? `${msCols}x${msRows} (${msCustomConfig.percent}%)`
+        : MS_DIFFICULTIES[msCurrentDiff].label;
+      document.getElementById('ms-modal-customize-btn').classList.toggle('hidden', msCurrentDiff !== 'custom');
+      modal.classList.remove('hidden');
     }
 
-    // ==================== KEYBOARD SHORTCUTS ====================
+    // ==================== KEYBOARD SHORTCUTS & INIT ====================
     document.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (state.ui.activeTab !== 'table') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key >= '1' && e.key <= '9') {
         const idx = Number(e.key) - 1;
         if (idx < state.hand.length) toggleSelectCard(idx);
       } else if (e.key === '0' && state.hand.length >= 10) {
         toggleSelectCard(9);
-      } else if (e.key === 'Enter' && state.selectedIndices.size > 0 && state.handsRemaining > 0) {
+      } else if (e.key === 'Enter') {
         e.preventDefault();
         playSelectedHand();
-      } else if (e.key.toLowerCase() === 'd' && state.selectedIndices.size > 0 && state.discardsRemaining > 0) {
+      } else if (e.key.toLowerCase() === 'd') {
         discardSelected();
       } else if (e.key.toLowerCase() === 'b') {
         selectBestHand();
@@ -4695,18 +4736,21 @@
       }
     });
 
-    // ==================== INITIALIZATION ====================
     function initGame() {
       state.fullDeck = buildInitialDeck();
-      state.shopRandomCardOffer = rollShopRandomCardOffer();
-      const starterGem = createNewlyGeneratedGemstone('SAPPHIRE', 'F');
-      state.equippedGems[0] = starterGem;
-      addGemToInventory(createNewlyGeneratedGemstone('TOPAZ', 'F'));
+      const starterGem = createNewlyGeneratedGemstone();
+      state.equippedGems = [starterGem];
+      if (isGemNegative(starterGem)) {
+        state.equippedGems.push(null);
+      }
+      state.gemInventory = [];
       startRound();
       msInitGame();
     }
 
-    initGame();
+    window.onload = () => {
+      initGame();
+    };
   </script>
 </body>
 </html>
