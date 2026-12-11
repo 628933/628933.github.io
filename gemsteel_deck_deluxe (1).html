@@ -1164,6 +1164,7 @@
     const LOCKABLE_CLASS_SEQUENCE = ['LEGENDARY', 'MYTHIC', 'DIVINE', 'PRISMATIC'];
     const CLASS_UNLOCK_COSTS = [250000, 15000000, 1200000000, 250000000000];
     const STARTING_GEM_CLASS_COSTS = [1, 2, 5, 10, 50, 150, 500];
+    const REBIRTH_PEDESTAL_COSTS = [1, 2, 5, 10, 20, 50, 100, 500, 1000, 5000];
 
     const GEM_CLASS_META = {
       COMMON:    { label: 'Common',    weight: 41.5, rank: 1, badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/40' },
@@ -1264,7 +1265,8 @@
           coinExponentLevel: 0,
           doubleNegative: false,
           doubleShiny: false,
-          startingGemLevel: 0
+          startingGemLevel: 0,
+          extraPedestals: 0
         }
       },
       discovery: {
@@ -1500,16 +1502,31 @@
       if (excludeRankCode && excludeSuitName && rankObj.code === excludeRankCode && suitObj.name === excludeSuitName) {
         suitObj = SUIT_META[(SUIT_META.findIndex(s => s.name === suitObj.name) + 1) % SUIT_META.length];
       }
+      const enhancements = [];
+      const editions = [];
+      const isWild = Math.random() < 0.25;
+      const isCrystal = Math.random() < 0.15;
+
+      const enhPool = ['STEEL', 'GLASS', 'GOLD', 'LUCKY'];
+      enhPool.forEach(enh => {
+        if (Math.random() < 0.28) enhancements.push(enh);
+      });
+
+      const edPool = ['FOIL', 'HOLOGRAPHIC', 'POLYCHROME'];
+      edPool.forEach(ed => {
+        if (Math.random() < 0.22) editions.push(ed);
+      });
+
       const preview = {
         rankCode: rankObj.code,
         rankName: rankObj.name,
         value: rankObj.value,
         suit: suitObj.name,
         symbol: suitObj.symbol,
-        isWild: false,
-        isCrystal: false,
-        enhancements: [],
-        editions: []
+        isWild,
+        isCrystal,
+        enhancements,
+        editions
       };
       preview.image = createCardSvg(preview);
       return preview;
@@ -1570,7 +1587,7 @@
     }
 
     function getShinyChance() {
-      const base = Math.min(0.10, 0.01 + state.purchases.shinyChance * 0.01);
+      const base = Math.min(0.01, 0.001 + state.purchases.shinyChance * 0.001);
       const mult = state.rebirth.upgrades.doubleShiny ? 2 : 1;
       return Math.min(1, base * mult);
     }
@@ -1582,11 +1599,11 @@
     }
 
     function getGoldMutationChance() {
-      return Math.min(0.10, 0.01 + state.purchases.goldChance * 0.01);
+      return Math.min(0.025, 0.0025 + state.purchases.goldChance * 0.0025);
     }
 
     function getRainbowMutationChance() {
-      return Math.min(0.05, 0.01 + state.purchases.rainbowChance * 0.01);
+      return Math.min(0.025, 0.005 + state.purchases.rainbowChance * 0.005);
     }
 
     function getGoldCraftRequiredCount() {
@@ -1625,6 +1642,10 @@
         if (isGemNegative(state.equippedGems[i])) count++;
       }
       return count;
+    }
+
+    function getMaxBasePedestalSlots() {
+      return 5 + (state.rebirth.upgrades.extraPedestals || 0);
     }
 
     function getTotalEffectivePedestalSlots() {
@@ -2464,14 +2485,15 @@
     }
 
     // ==================== GEMSTONE ACTIONS, FUSION, CLASS SACRIFICES & MUTATION FORGE ====================
-    const MAX_PEDESTALS = 10;
+    const MAX_SHOP_PEDESTALS = 5;
 
     function getSummonCost() {
       return 1750;
     }
 
     function getPedestalUnlockCost() {
-      return Math.round(5000 * Math.pow(10, state.pedestalSlots - 1));
+      const shopUnlocksBought = Math.max(0, state.pedestalSlots - 1 - (state.rebirth.upgrades.extraPedestals || 0));
+      return Math.round(5000 * Math.pow(10, shopUnlocksBought));
     }
 
     function switchGemSubTab(subTab) {
@@ -2602,12 +2624,13 @@
     }
 
     function unlockPedestalSlot() {
+      const maxAllowed = getMaxBasePedestalSlots();
       const cost = getPedestalUnlockCost();
-      if (state.pedestalSlots >= MAX_PEDESTALS || state.points < cost) return;
+      if (state.pedestalSlots >= maxAllowed || state.points < cost) return;
       state.points -= cost;
       state.pedestalSlots += 1;
       reconcilePedestalSlots();
-      showBanner(`Unlocked Pedestal Slot ${state.pedestalSlots} / ${MAX_PEDESTALS}!`);
+      showBanner(`Unlocked Pedestal Slot ${state.pedestalSlots} / ${maxAllowed}!`);
       renderAll(false);
     }
 
@@ -3506,12 +3529,12 @@
         handSize: Math.round(1800 * Math.pow(2.2, state.purchases.handSize)),
         randomCard: 500,
         classUnlock: clsLvl < CLASS_UNLOCK_COSTS.length ? CLASS_UNLOCK_COSTS[clsLvl] : null,
-        shinyChance: Math.round(4000 * Math.pow(2.2, state.purchases.shinyChance)),
+        shinyChance: Math.round(6000 * Math.pow(3.6, state.purchases.shinyChance)),
         negativeChance: 1000000000,
-        goldChance: Math.round(12000 * Math.pow(2.4, state.purchases.goldChance)),
-        rainbowChance: Math.round(45000 * Math.pow(2.6, state.purchases.rainbowChance)),
-        goldCraftReq: Math.round(8000 * Math.pow(2.3, state.purchases.goldCraftReq)),
-        rainbowCraftReq: Math.round(25000 * Math.pow(2.5, state.purchases.rainbowCraftReq))
+        goldChance: Math.round(20000 * Math.pow(4.2, state.purchases.goldChance)),
+        rainbowChance: Math.round(75000 * Math.pow(5.0, state.purchases.rainbowChance)),
+        goldCraftReq: Math.round(15000 * Math.pow(4.0, state.purchases.goldCraftReq)),
+        rainbowCraftReq: Math.round(50000 * Math.pow(4.8, state.purchases.rainbowCraftReq))
       };
     }
 
@@ -3558,16 +3581,20 @@
           value: offer.value,
           suit: offer.suit,
           symbol: offer.symbol,
-          isWild: false,
-          isCrystal: false,
-          enhancements: [],
-          editions: []
+          isWild: Boolean(offer.isWild),
+          isCrystal: Boolean(offer.isCrystal),
+          enhancements: Array.isArray(offer.enhancements) ? offer.enhancements.slice() : [],
+          editions: Array.isArray(offer.editions) ? offer.editions.slice() : []
         };
+        if (newCard.isWild) state.discovery.cardModifiers.add('WILD');
+        if (newCard.isCrystal) state.discovery.cardModifiers.add('CRYSTAL');
+        newCard.enhancements.forEach(e => state.discovery.cardModifiers.add(e));
+        newCard.editions.forEach(ed => state.discovery.cardModifiers.add(ed));
         newCard.image = createCardSvg(newCard);
         state.fullDeck.push(newCard);
         state.drawShoe = shuffle([...state.drawShoe, newCard]);
         state.shopRandomCardOffer = rollShopRandomCardOffer(offer.rankCode, offer.suit);
-        showBanner(`Added ${newCard.rankName} of ${newCard.suit} to your deck!`);
+        showBanner(`Added ${getCardTitle(newCard)} to your deck!`);
       } else if (key === 'shinyChance' && state.purchases.shinyChance < 9) {
         state.points -= cost;
         state.purchases.shinyChance += 1;
@@ -4083,6 +4110,15 @@
         state.rebirth.coins -= cost;
         u.startingGemLevel += 1;
         state.discovery.classes.add(GEM_CLASS_ORDER[u.startingGemLevel]);
+      } else if (key === 'extraPedestals') {
+        const lvl = u.extraPedestals || 0;
+        if (lvl >= REBIRTH_PEDESTAL_COSTS.length) return;
+        const cost = REBIRTH_PEDESTAL_COSTS[lvl];
+        if (state.rebirth.coins < cost) return;
+        state.rebirth.coins -= cost;
+        u.extraPedestals = lvl + 1;
+        state.pedestalSlots += 1;
+        reconcilePedestalSlots();
       }
       renderRebirthModal();
       renderAll(false);
@@ -4106,8 +4142,8 @@
       state.activeDiscardsPerHand = 2;
       state.discardsRemaining = 2;
       state.handSize = 5;
-      state.pedestalSlots = 1;
-      state.equippedGems = [null];
+      state.pedestalSlots = 1 + (state.rebirth.upgrades.extraPedestals || 0);
+      state.equippedGems = Array(state.pedestalSlots).fill(null);
       state.gemInventory = [];
       state.recentHands = [];
       state.purchases = {
@@ -4280,9 +4316,10 @@
     function renderTableTab(animateCards) {
       renderPedestals('tablePedestalsGrid');
       const negBonus = getNegativeEquippedCount();
+      const maxBasePed = getMaxBasePedestalSlots();
       document.getElementById('pedestalCountLabel').textContent = negBonus > 0
-        ? `(${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked + ${negBonus} Negative)`
-        : `(${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked)`;
+        ? `(${state.pedestalSlots} / ${maxBasePed} Unlocked + ${negBonus} Negative)`
+        : `(${state.pedestalSlots} / ${maxBasePed} Unlocked)`;
 
       const orderedIdx = Array.from(state.selectedIndices).sort((a, b) => a - b);
       const playedCards = orderedIdx.map(i => state.hand[i]);
@@ -4381,8 +4418,9 @@
 
       const unlockPedBtn = document.getElementById('btnUnlockPedestal');
       if (unlockPedBtn) {
-        if (state.pedestalSlots >= MAX_PEDESTALS) {
-          unlockPedBtn.textContent = `✓ Max Pedestals (${MAX_PEDESTALS}/${MAX_PEDESTALS})`;
+        const maxBasePed = getMaxBasePedestalSlots();
+        if (state.pedestalSlots >= maxBasePed) {
+          unlockPedBtn.textContent = `✓ Max Pedestals (${maxBasePed}/${maxBasePed})`;
           unlockPedBtn.disabled = true;
         } else {
           const pCost = getPedestalUnlockCost();
@@ -4427,9 +4465,10 @@
       }
 
       const negBonus = getNegativeEquippedCount();
+      const maxBasePed = getMaxBasePedestalSlots();
       document.getElementById('sanctumPedestalCountLabel').textContent = negBonus > 0
-        ? `${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked + ${negBonus} Negative`
-        : `${state.pedestalSlots} / ${MAX_PEDESTALS} Unlocked`;
+        ? `${state.pedestalSlots} / ${maxBasePed} Unlocked + ${negBonus} Negative`
+        : `${state.pedestalSlots} / ${maxBasePed} Unlocked`;
       renderPedestals('sanctumPedestalsGrid');
 
       const f = state.ui.invFilters;
@@ -4496,7 +4535,7 @@
         },
         {
           title: `Add Card: ${offer.rankCode}${offer.symbol}`,
-          desc: `${offer.rankName} of ${offer.suit}`,
+          desc: getCardTitle(offer),
           cost: p.randomCard,
           maxed: false,
           key: 'randomCard'
@@ -4525,8 +4564,8 @@
           key: 'classUnlock'
         },
         {
-          title: 'Shiny Effect Rate (+1%)',
-          desc: `Current Base: ${1 + state.purchases.shinyChance}% / 10%`,
+          title: 'Shiny Effect Rate (+0.1%)',
+          desc: `Current Base: ${formatGemNumber((0.001 + state.purchases.shinyChance * 0.001) * 100)}% / 1%`,
           cost: p.shinyChance,
           maxed: state.purchases.shinyChance >= 9,
           key: 'shinyChance'
@@ -4539,15 +4578,15 @@
           key: 'negativeChance'
         },
         {
-          title: 'Golden Mutation Rate (+1%)',
-          desc: `Current: ${Math.round(getGoldMutationChance() * 100)}% / 10%`,
+          title: 'Golden Mutation Rate (+0.25%)',
+          desc: `Current: ${formatGemNumber(getGoldMutationChance() * 100)}% / 2.5%`,
           cost: p.goldChance,
           maxed: state.purchases.goldChance >= 9,
           key: 'goldChance'
         },
         {
-          title: 'Rainbow Mutation Rate (+1%)',
-          desc: `Current: ${Math.round(getRainbowMutationChance() * 100)}% / 5%`,
+          title: 'Rainbow Mutation Rate (+0.5%)',
+          desc: `Current: ${formatGemNumber(getRainbowMutationChance() * 100)}% / 2.5%`,
           cost: p.rainbowChance,
           maxed: state.purchases.rainbowChance >= 4,
           key: 'rainbowChance'
@@ -4878,6 +4917,8 @@
       const expCost = Math.pow(2, u.coinExponentLevel);
       const startGemCost = u.startingGemLevel < STARTING_GEM_CLASS_COSTS.length ? STARTING_GEM_CLASS_COSTS[u.startingGemLevel] : null;
       const nextStartCls = u.startingGemLevel + 1 < GEM_CLASS_ORDER.length ? GEM_CLASS_META[GEM_CLASS_ORDER[u.startingGemLevel + 1]].label : null;
+      const extraPedLvl = u.extraPedestals || 0;
+      const extraPedCost = extraPedLvl < REBIRTH_PEDESTAL_COSTS.length ? REBIRTH_PEDESTAL_COSTS[extraPedLvl] : null;
 
       const upgrades = [
         {
@@ -4886,6 +4927,13 @@
           cost: expCost,
           maxed: u.coinExponentLevel >= 9,
           key: 'coinExponent'
+        },
+        {
+          title: 'Extra Pedestal Slots (+1)',
+          desc: `Current: +${extraPedLvl} / 10 Slots (Total Max: ${5 + extraPedLvl})`,
+          cost: extraPedCost,
+          maxed: extraPedLvl >= REBIRTH_PEDESTAL_COSTS.length,
+          key: 'extraPedestals'
         },
         {
           title: '2× Shiny Gemstone Rate',
