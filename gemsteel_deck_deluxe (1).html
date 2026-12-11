@@ -4704,18 +4704,101 @@
 
     function renderIndexTab() {
       const container = document.getElementById('indexContentContainer');
+
+      // 1. Gemstones
       const discoveredGems = state.discovery.gems.size;
       const totalGems = GEMSTONE_DEFINITIONS.length;
-      document.getElementById('indexCompletionBadge').textContent = `Gemstones Discovered: ${discoveredGems} / ${totalGems}`;
 
-      const byClassHtml = GEM_CLASS_ORDER.map(clsKey => {
+      // 2. Classes
+      const discoveredClasses = state.discovery.classes.size;
+      const totalClasses = GEM_CLASS_ORDER.length;
+
+      // 3. Tiers
+      const visibleTiers = getVisibleTiers();
+      const discoveredTiers = visibleTiers.filter(t => state.discovery.tiers.has(t)).length;
+      const totalTiers = visibleTiers.length;
+
+      // 4. Effects & Mutations
+      const EFFECT_MUTATION_CATALOG = [
+        {
+          id: 'EFF_SHINY',
+          known: state.discovery.effects.has('SHINY'),
+          icon: '✨',
+          title: 'Shiny Effect',
+          badge: 'Effect • x2.5 Stats',
+          badgeClass: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50',
+          desc: 'Multiplies the gemstone’s base scaling by x2.5. Found naturally or boosted in the Shop & Rebirth.'
+        },
+        {
+          id: 'EFF_NEGATIVE',
+          known: state.discovery.effects.has('NEGATIVE'),
+          icon: '🌑',
+          title: 'Negative Effect',
+          badge: 'Effect • +1 Pedestal',
+          badgeClass: 'bg-purple-500/20 text-purple-200 border-purple-400/50',
+          desc: 'Grants +1 bonus active Pedestal Slot while equipped, allowing you to equip extra gemstones beyond your base limit.'
+        },
+        {
+          id: 'MUT_NORMAL',
+          known: state.discovery.mutations.has('NORMAL'),
+          icon: '💠',
+          title: 'Normal Mutation',
+          badge: 'Mutation • x1.0 Stats',
+          badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/40',
+          desc: 'Standard unmutated gemstone state. Can be sacrificed in the Mutation Forge to craft Golden gemstones.'
+        },
+        {
+          id: 'MUT_GOLD',
+          known: state.discovery.mutations.has('GOLD'),
+          icon: '🪙',
+          title: 'Golden Mutation',
+          badge: 'Mutation • x2.5 Stats',
+          badgeClass: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/50',
+          desc: 'Multiplies the gemstone’s scaling by x2.5. Can be rolled on creation or forged from Normal gemstones.'
+        },
+        {
+          id: 'MUT_RAINBOW',
+          known: state.discovery.mutations.has('RAINBOW'),
+          icon: '🌈',
+          title: 'Rainbow Mutation',
+          badge: 'Mutation • x6.25 Stats',
+          badgeClass: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/50',
+          desc: 'Multiplies the gemstone’s scaling by x6.25. Can be rolled on creation or forged from Golden gemstones.'
+        }
+      ];
+      const discoveredEffMut = EFFECT_MUTATION_CATALOG.filter(e => e.known).length;
+
+      // 5. Card Modifiers (Enhancements & Editions)
+      const CARD_MOD_CATALOG = [
+        { key: 'WILD', icon: '✦', title: 'Wild Suit', tag: 'Special', desc: 'Counts as any suit (Spades, Hearts, Clubs, or Diamonds) when forming Flushes or triggering suit-based gemstones.' },
+        { key: 'FOIL', icon: '◈', title: 'Foil Edition', tag: 'Edition', desc: 'Adds +50 bonus points whenever this card scores in a played hand.' },
+        { key: 'HOLOGRAPHIC', icon: '🪩', title: 'Holographic Edition', tag: 'Edition', desc: 'Adds +10 to the hand multiplier whenever this card scores.' },
+        { key: 'POLYCHROME', icon: '❖', title: 'Polychrome Edition', tag: 'Edition', desc: 'Multiplies the hand multiplier by x1.5 whenever this card scores.' },
+        { key: 'STEEL', icon: '🛡', title: 'Steel Enhancement', tag: 'Enhancement', desc: 'Multiplies the hand multiplier by x1.5 while this card remains held in your hand.' },
+        { key: 'GLASS', icon: '🪟', title: 'Glass Enhancement', tag: 'Enhancement', desc: 'Multiplies the hand multiplier by x2 when scored, with a 1-in-4 chance to shatter afterward.' },
+        { key: 'GOLD', icon: '🪙', title: 'Gold Enhancement', tag: 'Enhancement', desc: 'Grants +250 spendable points at the end of a hand while held in your hand.' },
+        { key: 'LUCKY', icon: '🍀', title: 'Lucky Enhancement', tag: 'Enhancement', desc: 'When scored, has a 1-in-5 chance for +200 points and a 1-in-15 chance to multiply score by x3.' },
+        { key: 'CRYSTAL', icon: '💎', title: 'Crystal Infusion', tag: 'Special', desc: 'Adds +3,000 points when scored, and has a 1-in-10 chance to spawn a random gemstone when held in hand.' }
+      ];
+      const discoveredCardMods = CARD_MOD_CATALOG.filter(m => state.discovery.cardModifiers.has(m.key)).length;
+
+      // 6. Poker Hands
+      const discoveredHands = state.discovery.hands.size;
+      const totalHands = HAND_DEFINITIONS.length;
+
+      const totalDiscoveredAll = discoveredGems + discoveredClasses + discoveredTiers + discoveredEffMut + discoveredCardMods + discoveredHands;
+      const totalEntriesAll = totalGems + totalClasses + totalTiers + EFFECT_MUTATION_CATALOG.length + CARD_MOD_CATALOG.length + totalHands;
+
+      document.getElementById('indexCompletionBadge').textContent = `Total Discovered: ${totalDiscoveredAll} / ${totalEntriesAll} (${Math.round((totalDiscoveredAll / Math.max(1, totalEntriesAll)) * 100)}%)`;
+
+      const gemsByClassHtml = GEM_CLASS_ORDER.map(clsKey => {
         const meta = GEM_CLASS_META[clsKey];
         const gems = GEMS_BY_CLASS[clsKey] || [];
         return `
           <div class="space-y-2.5">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${meta.badgeClass}">${meta.label}</span>
-              <span class="text-xs text-slate-400">Drop Weight: ${meta.weight}</span>
+              <span class="text-xs text-slate-400">Drop Weight: ${formatDisplayNumber(meta.weight)}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${gems.map(def => {
@@ -4724,7 +4807,7 @@
                 return `
                   <div class="rounded-2xl border p-3.5 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
                     <div class="font-display text-sm font-bold text-white">${known ? `${def.icon} ${def.name}` : '❓ Undiscovered Gemstone'}</div>
-                    <div class="text-xs text-slate-300 mt-1">${known ? getGemDescription(sampleGem) : 'Summon or craft this gemstone to unlock its entry.'}</div>
+                    <div class="text-xs text-slate-300 mt-1">${known ? getGemDescription(sampleGem) : 'Summon, win in Minesweeper, or sacrifice in the Altar to unlock.'}</div>
                   </div>
                 `;
               }).join('')}
@@ -4733,7 +4816,163 @@
         `;
       }).join('');
 
-      container.innerHTML = byClassHtml;
+      const classesHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${GEM_CLASS_ORDER.map((clsKey, idx) => {
+            const meta = GEM_CLASS_META[clsKey];
+            const known = state.discovery.classes.has(clsKey);
+            const unlocked = isGemClassUnlocked(clsKey);
+            const gemCount = (GEMS_BY_CLASS[clsKey] || []).length;
+            return `
+              <div class="rounded-2xl border p-3.5 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${known ? meta.badgeClass : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                    ${known ? meta.label : `❓ Class #${idx + 1}`}
+                  </span>
+                  <span class="text-[11px] font-semibold ${unlocked ? 'text-emerald-400' : 'text-amber-300'}">
+                    ${unlocked ? 'Unlocked' : 'Locked'}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-300 mt-2">
+                  ${known
+                    ? `Drop Weight: <strong>${formatDisplayNumber(meta.weight)}</strong> • ${gemCount} Gemstone Type${gemCount === 1 ? '' : 's'}`
+                    : 'Unlock this class in the Shop or via Class Ascension Sacrifice.'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const tiersHtml = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5">
+          ${visibleTiers.map(tier => {
+            const known = state.discovery.tiers.has(tier);
+            const cfg = TIER_CONFIG[tier];
+            return `
+              <div class="rounded-2xl border p-3 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
+                <div class="flex items-center justify-between">
+                  <span class="font-display text-sm font-extrabold ${known ? 'text-amber-300' : 'text-slate-500'}">${known ? `Tier ${tier}` : 'Tier ?'}</span>
+                  ${known && cfg.extraScoreMult > 1 ? `<span class="text-[10px] font-bold text-emerald-400">×${formatGemNumber(cfg.extraScoreMult)}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-300 mt-1">
+                  ${known
+                    ? `Stat Scale: <strong class="text-white">×${formatGemNumber(cfg.statMult)}</strong>`
+                    : 'Fuse lower-tier gemstones to discover.'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const effectsMutationsHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${EFFECT_MUTATION_CATALOG.map(item => `
+            <div class="rounded-2xl border p-3.5 ${item.known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-sm font-bold text-white">${item.known ? `${item.icon} ${item.title}` : '❓ Undiscovered Trait'}</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${item.known ? item.badgeClass : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                  ${item.known ? item.badge : 'Locked'}
+                </span>
+              </div>
+              <div class="text-xs text-slate-300 mt-1.5">${item.known ? item.desc : 'Obtain or forge a gemstone with this effect or mutation to unlock.'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const cardModsHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${CARD_MOD_CATALOG.map(mod => {
+            const known = state.discovery.cardModifiers.has(mod.key);
+            return `
+              <div class="rounded-2xl border p-3.5 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display text-sm font-bold text-white">${known ? `${mod.icon} ${mod.title}` : '❓ Undiscovered Modifier'}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-200 text-[10px] font-bold">
+                    ${known ? mod.tag : 'Card Lab'}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-300 mt-1.5">${known ? mod.desc : 'Infuse a playing card in the Card Lab or purchase enhanced cards in the Shop.'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const handsHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${HAND_DEFINITIONS.map(def => {
+            const known = state.discovery.hands.has(def.id);
+            const played = state.handPlayCounts[def.id] || 0;
+            const lvl = state.handLevels[def.id] || 0;
+            return `
+              <div class="rounded-2xl border p-3.5 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display text-sm font-bold text-white">${known ? def.name : '❓ Undiscovered Hand'}</span>
+                  <span class="text-[11px] font-bold ${known ? 'text-amber-300' : 'text-slate-500'}">${known ? `Lv.${lvl} • Played ${formatDisplayNumber(played)}×` : 'Not Played'}</span>
+                </div>
+                <div class="text-xs text-slate-300 mt-1">
+                  ${known
+                    ? `Base: <strong class="text-emerald-400">${formatDisplayNumber(def.basePoints)} pts</strong> • Base Card Mult: <strong class="text-sky-300">×${formatGemNumber(def.cardMult)}</strong>`
+                    : 'Play this poker hand at the Table to record it in your compendium.'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-amber-300">💎 Gemstones</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredGems} / ${totalGems} Discovered</span>
+          </div>
+          ${gemsByClassHtml}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-sky-300">👑 Gemstone Classes</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredClasses} / ${totalClasses} Discovered</span>
+          </div>
+          ${classesHtml}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-emerald-300">⚡ Gemstone Tiers</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredTiers} / ${totalTiers} Discovered</span>
+          </div>
+          ${tiersHtml}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-purple-300">✨ Gemstone Effects &amp; Mutations</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredEffMut} / ${EFFECT_MUTATION_CATALOG.length} Discovered</span>
+          </div>
+          ${effectsMutationsHtml}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-fuchsia-300">✧ Card Enhancements &amp; Editions</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredCardMods} / ${CARD_MOD_CATALOG.length} Discovered</span>
+          </div>
+          ${cardModsHtml}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-amber-200">♠ Poker Hands</h3>
+            <span class="text-xs font-bold text-slate-300">${discoveredHands} / ${totalHands} Discovered</span>
+          </div>
+          ${handsHtml}
+        </div>
+      `;
     }
 
     function renderRebirthModal() {
