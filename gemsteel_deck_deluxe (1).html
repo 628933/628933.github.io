@@ -3219,6 +3219,12 @@
         ? 'px-4 py-2 rounded-xl text-xs font-bold bg-fuchsia-500 text-white cursor-pointer'
         : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
 
+      document.getElementById('forgeFilterClass').value = f.classFilter;
+      document.getElementById('forgeSortBy').value = f.sortBy;
+      document.getElementById('chkForgeEffectShiny').checked = f.effects.has('SHINY');
+      document.getElementById('chkForgeEffectNegative').checked = f.effects.has('NEGATIVE');
+      document.getElementById('chkForgeEffectNone').checked = f.effects.has('NONE');
+
       const ownedTypes = Array.from(new Set(state.gemInventory.map(g => g.typeId)));
       document.getElementById('forgeFilterType').innerHTML = `<option value="ALL">All Owned Types</option>` + ownedTypes.map(tid =>
         `<option value="${tid}" ${f.typeFilter === tid ? 'selected' : ''}>${GEM_DEF_MAP[tid].name}</option>`
@@ -3239,6 +3245,24 @@
       document.getElementById('forgeSelectedCount').textContent = selCount;
       document.getElementById('forgeReqCount').textContent = req;
       document.getElementById('btnExecuteForge').disabled = selCount === 0;
+
+      const oddsText = document.getElementById('forgeOutputOddsText');
+      if (oddsText) {
+        if (selCount === 0) {
+          oddsText.textContent = 'Select gemstones below to preview output type odds';
+        } else {
+          const selectedStacks = candidates.filter(g => f.selectedIds.has(g.id));
+          const typeCounts = new Map();
+          selectedStacks.forEach(st => {
+            typeCounts.set(st.typeId, (typeCounts.get(st.typeId) || 0) + 1);
+          });
+          const parts = Array.from(typeCounts.entries()).map(([tid, cnt]) => {
+            const share = Math.round((cnt / selCount) * 100);
+            return `${GEM_DEF_MAP[tid].name}: ${share}%`;
+          });
+          oddsText.textContent = `Output Type Odds: ${parts.join(' • ')}`;
+        }
+      }
 
       const candGrid = document.getElementById('forgeCandidatesGrid');
       if (candidates.length === 0) {
@@ -4368,25 +4392,22 @@
           key: 'rainbowCraftReq'
         }
       ];
-      const labLimit = state.ui.labRenderLimit || DECK_GRID_RENDER_LIMIT;
-      const visibleLabCards = state.fullDeck.slice(0, labLimit);
-      const hiddenLabCards = state.fullDeck.length - visibleLabCards.length;
 
-      document.getElementById('labCardsGrid').innerHTML = visibleLabCards.map(c => {
-        const isSel = card && c.id === card.id;
-        return `
-          <button onclick="selectLabCard('${c.id}')" class="rounded-xl p-1 border transition cursor-pointer ${isSel ? 'border-fuchsia-400 ring-2 ring-fuchsia-400/60 bg-fuchsia-500/15' : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'}">
-            <img src="${c.image}" alt="${getCardTitle(c)}" class="w-full rounded-lg" />
-            <div class="text-[10px] font-bold text-slate-200 truncate mt-1">${getCardShort(c)}</div>
-          </button>
-        `;
-      }).join('') + (hiddenLabCards > 0 ? `
-        <div class="col-span-full flex justify-center pt-2">
-          <button onclick="loadMoreLabCards()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-300 cursor-pointer">
-            Load More Cards (${formatDisplayNumber(hiddenLabCards)} more in deck)
-          </button>
-        </div>
-      ` : '');
+      const gemShopEl = document.getElementById('gemShopGrid');
+      if (gemShopEl) {
+        gemShopEl.innerHTML = gemCards.map(item => `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="font-display text-sm font-bold text-amber-200">${item.title}</div>
+              <div class="text-xs text-slate-400 mt-1">${item.desc}</div>
+            </div>
+            <button onclick="buyShopUpgrade('${item.key}')" ${locked || item.maxed || state.points < item.cost ? 'disabled' : ''}
+              class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+              ${item.maxed ? 'MAXED' : `Buy • ${formatDisplayNumber(item.cost)} pts`}
+            </button>
+          </div>
+        `).join('');
+      }
     }
 
     function selectLabCard(cardId) {
@@ -4487,7 +4508,11 @@
         `;
       }
 
-      document.getElementById('labCardsGrid').innerHTML = state.fullDeck.map(c => {
+      const labLimit = state.ui.labRenderLimit || DECK_GRID_RENDER_LIMIT;
+      const visibleLabCards = state.fullDeck.slice(0, labLimit);
+      const hiddenLabCards = state.fullDeck.length - visibleLabCards.length;
+
+      document.getElementById('labCardsGrid').innerHTML = visibleLabCards.map(c => {
         const isSel = card && c.id === card.id;
         return `
           <button onclick="selectLabCard('${c.id}')" class="rounded-xl p-1 border transition cursor-pointer ${isSel ? 'border-fuchsia-400 ring-2 ring-fuchsia-400/60 bg-fuchsia-500/15' : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'}">
@@ -4495,7 +4520,13 @@
             <div class="text-[10px] font-bold text-slate-200 truncate mt-1">${getCardShort(c)}</div>
           </button>
         `;
-      }).join('');
+      }).join('') + (hiddenLabCards > 0 ? `
+        <div class="col-span-full flex justify-center pt-2">
+          <button onclick="loadMoreLabCards()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-300 cursor-pointer">
+            Load More Cards (${formatDisplayNumber(hiddenLabCards)} more in deck)
+          </button>
+        </div>
+      ` : '');
     }
 
     function selectRosterCard(cardId) {
@@ -4523,9 +4554,17 @@
       });
 
       const bulkMode = state.ui.cardBulkSelectMode;
+      const selBulkCount = state.ui.cardBulkSelectedIds.size;
       document.getElementById('btnToggleCardBulkSelect').textContent = bulkMode ? '✕ Exit Bulk Select' : '☑ Bulk Select';
       document.getElementById('cardBulkSelectBar').classList.toggle('hidden', !bulkMode);
-      document.getElementById('cardBulkSelectedCount').textContent = state.ui.cardBulkSelectedIds.size;
+      document.getElementById('cardBulkSelectedCount').textContent = selBulkCount;
+
+      const btnBulkUpgrade = document.getElementById('btnBulkUpgradeRank');
+      const btnBulkSuit = document.getElementById('btnBulkChangeSuit');
+      const btnBulkDestroy = document.getElementById('btnBulkDestroyCards');
+      if (btnBulkUpgrade) btnBulkUpgrade.disabled = locked || selBulkCount === 0 || state.points < 100;
+      if (btnBulkSuit) btnBulkSuit.disabled = locked || selBulkCount === 0 || state.points < 200;
+      if (btnBulkDestroy) btnBulkDestroy.disabled = locked || selBulkCount === 0 || state.fullDeck.length <= 1 || state.points < 200;
 
       const inspector = document.getElementById('rosterInspectorBox');
       let selCard = state.fullDeck.find(c => c.id === state.ui.selectedRosterCardId);
