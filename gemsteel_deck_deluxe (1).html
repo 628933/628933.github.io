@@ -3645,21 +3645,27 @@
 
     function computeMaxSingleHandLevels(handId, startLvl, budget) {
       const dBudget = toDec(budget);
+      const dStart = toDec(startLvl);
+      if (!Number.isFinite(dBudget.layer) || Number.isNaN(dBudget.mag) || dBudget.lte(0)) return D_ZERO;
+      if (!Number.isFinite(dStart.layer) || Number.isNaN(dStart.mag)) return D_ZERO;
+
       const firstCost = getHandUpgradeCost(handId);
       if (dBudget.lt(firstCost)) return D_ZERO;
 
-      const dStart = toDec(startLvl);
       const B = D(HAND_DEF_MAP[handId].basePoints).mul(1.15);
       const a = B.mul(0.375);
       const b = B.mul(D(0.625).add(dStart.mul(0.75)));
       const disc = b.pow(2).add(a.mul(4).mul(dBudget));
       let k = disc.sqrt().sub(b).div(a.mul(2)).floor();
+      if (!Number.isFinite(k.layer) || Number.isNaN(k.mag)) return D_ZERO;
       k = decMax(1, k);
 
-      while (getHandBulkUpgradeCost(handId, dStart, k.add(1)).lte(dBudget)) {
+      let guard = 0;
+      while (guard++ < 16 && getHandBulkUpgradeCost(handId, dStart, k.add(1)).lte(dBudget)) {
         k = k.add(1);
       }
-      while (k.gt(0) && getHandBulkUpgradeCost(handId, dStart, k).gt(dBudget)) {
+      guard = 0;
+      while (guard++ < 16 && k.gt(0) && getHandBulkUpgradeCost(handId, dStart, k).gt(dBudget)) {
         k = k.sub(1);
       }
       return k;
@@ -3670,19 +3676,19 @@
       const cost = getHandUpgradeCost(handId);
       if (toDec(state.points).lt(cost)) return;
       state.points = toDec(state.points).sub(cost);
-      state.handLevels[handId] = (state.handLevels[handId] || 0) + 1;
+      state.handLevels[handId] = toDec(state.handLevels[handId] || 0).add(1);
       renderAll(false);
     }
 
     function buyMaxSingleHand(handId) {
       if (state.isRoundActive) return;
-      const startLvl = state.handLevels[handId] || 0;
+      const startLvl = toDec(state.handLevels[handId] || 0);
       const k = computeMaxSingleHandLevels(handId, startLvl, state.points);
       if (k.lte(0)) return;
       const totalCost = getHandBulkUpgradeCost(handId, startLvl, k);
       if (toDec(state.points).lt(totalCost)) return;
       state.points = decMax(0, toDec(state.points).sub(totalCost));
-      state.handLevels[handId] = startLvl + k.toNumber();
+      state.handLevels[handId] = startLvl.add(k);
       showBanner(`Upgraded ${HAND_DEF_MAP[handId].name} by +${formatDisplayNumber(k)} level(s)!`);
       renderAll(false);
     }
@@ -3690,6 +3696,8 @@
     function buyMaxHandLevels() {
       if (state.isRoundActive) return;
       const pts = toDec(state.points);
+      if (!Number.isFinite(pts.layer) || Number.isNaN(pts.mag) || pts.lte(0)) return;
+
       let minCost = D_INF;
       for (let i = 0; i < HAND_DEFINITIONS.length; i++) {
         const c = getHandUpgradeCost(HAND_DEFINITIONS[i].id);
@@ -3723,12 +3731,12 @@
         return { totalCost, totalLevels, plan };
       };
 
-      // Binary search directly on Decimal thresholds (supports arbitrary tetration layers > 1e308)
+      // Geometric binary search using safe Decimal powers (avoids overflow at > 1e308)
       let lowThresh = minCost;
       let highThresh = pts.add(minCost);
-      for (let iter = 0; iter < 96; iter++) {
-        if (highThresh.sub(lowThresh).lte(1)) break;
-        const midThresh = lowThresh.mul(highThresh).sqrt();
+      for (let iter = 0; iter < 80; iter++) {
+        if (highThresh.div(lowThresh).lte(1.000001)) break;
+        const midThresh = lowThresh.mul(highThresh.div(lowThresh).sqrt());
         if (midThresh.lte(lowThresh) || midThresh.gte(highThresh)) break;
         if (evalThreshold(midThresh).totalCost.lte(pts)) {
           lowThresh = midThresh;
@@ -3744,7 +3752,7 @@
         const def = HAND_DEFINITIONS[i];
         const add = best.plan[def.id];
         if (add && add.gt(0)) {
-          state.handLevels[def.id] = (state.handLevels[def.id] || 0) + add.toNumber();
+          state.handLevels[def.id] = toDec(state.handLevels[def.id] || 0).add(add);
         }
       }
 
@@ -3762,7 +3770,7 @@
         }
         if (!cheapestId || toDec(state.points).lt(cheapestCost)) break;
         state.points = decMax(0, toDec(state.points).sub(cheapestCost));
-        state.handLevels[cheapestId] = (state.handLevels[cheapestId] || 0) + 1;
+        state.handLevels[cheapestId] = toDec(state.handLevels[cheapestId] || 0).add(1);
         bought = bought.add(1);
       }
 
@@ -4148,6 +4156,7 @@
     }
 
     function switchTab(tabName) {
+      hideGemTooltip();
       state.ui.activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -4818,7 +4827,7 @@
       if (buyAllBtn) buyAllBtn.disabled = locked || pts.lt(minCost);
 
       document.getElementById('handGuideGrid').innerHTML = HAND_DEFINITIONS.map(def => {
-        const lvl = state.handLevels[def.id] || 0;
+        const lvl = toDec(state.handLevels[def.id] || 0);
         const played = state.handPlayCounts[def.id] || 0;
         const basePts = D(def.basePoints).mul(D_ONE.add(D(0.5).mul(lvl))).round();
         const cardMult = D(def.cardMult).add(D(0.5).mul(lvl));
