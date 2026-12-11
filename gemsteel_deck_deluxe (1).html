@@ -967,7 +967,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div>
             <h2 class="font-display text-xl sm:text-2xl font-bold gold-gradient-text">📖 Poker Hand Levels &amp; Upgrades</h2>
-            <p class="text-xs text-slate-400">Each upgrade adds +0.5x base points and +0.5x card multiplier permanently.</p>
+            <p class="text-xs text-slate-400">Each upgrade adds +0.5x base points and +0.5x card multiplier permanently (exponential upgrade cost scaling).</p>
           </div>
           <button id="btnBuyMaxHandLevels" onclick="buyMaxHandLevels()" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg cursor-pointer disabled:opacity-40">
             ⚡ Buy Max Hand Levels
@@ -1605,10 +1605,10 @@
       return Number((1.01 + lvl * 0.01).toFixed(2));
     }
 
-    function getRebirthScorePower() {
+    function getRebirthScoreMultiplier() {
       const coins = toDec(state.rebirth.coins);
       if (coins.lte(0)) return D_ONE;
-      return coins.pow(getRebirthCoinExponent());
+      return D_ONE.add(coins.pow(getRebirthCoinExponent()));
     }
 
     function getPendingRebirthCoins() {
@@ -2092,8 +2092,8 @@
       }
 
       const def = HAND_DEF_MAP[matchedId];
-      const lvl = state.handLevels[matchedId] || 0;
-      let score = D(def.basePoints).mul(D(1).add(D(0.5).mul(lvl))).round();
+      const lvl = toDec(state.handLevels[matchedId] || 0);
+      let score = D(def.basePoints).mul(D_ONE.add(D(0.5).mul(lvl))).round();
       const cardMult = D(def.cardMult).add(D(0.5).mul(lvl));
       let mult = D_ONE;
       let exponent = D_ONE;
@@ -2292,9 +2292,9 @@
       if (exponent.gt(1)) {
         rawTotal = decMax(1, rawTotal).pow(exponent);
       }
-      const rebirthPower = getRebirthScorePower();
-      if (rebirthPower.gt(1) && rawTotal.gt(1)) {
-        rawTotal = rawTotal.pow(rebirthPower);
+      const rebirthMult = getRebirthScoreMultiplier();
+      if (rebirthMult.gt(1)) {
+        rawTotal = rawTotal.mul(rebirthMult);
       }
       let totalPoints = rawTotal.round();
 
@@ -3626,21 +3626,25 @@
       renderAll(false);
     }
 
-    // ==================== POKER HAND LEVELING & DECIMAL-SAFE BUY MAX ====================
+    // ==================== POKER HAND LEVELING (EXPONENTIAL COSTS) ====================
+    const HAND_UPGRADE_GROWTH = D(1.45);
+    const HAND_UPGRADE_GROWTH_MINUS_1 = HAND_UPGRADE_GROWTH.sub(1);
+
+    function getHandUpgradeBaseCost(handId) {
+      return D(HAND_DEF_MAP[handId].basePoints).mul(1.15);
+    }
+
     function getHandUpgradeCost(handId) {
-      const def = HAND_DEF_MAP[handId];
       const lvl = toDec(state.handLevels[handId] || 0);
-      return D(def.basePoints).mul(1.15).mul(D_ONE.add(lvl.mul(0.75))).round();
+      return getHandUpgradeBaseCost(handId).mul(HAND_UPGRADE_GROWTH.pow(lvl)).round();
     }
 
     function getHandBulkUpgradeCost(handId, startLvl, k) {
       const dk = toDec(k);
       if (dk.lte(0)) return D_ZERO;
       const dStart = toDec(startLvl);
-      const B = D(HAND_DEF_MAP[handId].basePoints).mul(1.15);
-      const term1 = dk.mul(D_ONE.add(dStart.mul(0.75)));
-      const term2 = D(0.375).mul(dk).mul(dk.sub(1));
-      return B.mul(term1.add(term2)).round();
+      const firstCost = getHandUpgradeBaseCost(handId).mul(HAND_UPGRADE_GROWTH.pow(dStart));
+      return firstCost.mul(HAND_UPGRADE_GROWTH.pow(dk).sub(1)).div(HAND_UPGRADE_GROWTH_MINUS_1).round();
     }
 
     function computeMaxSingleHandLevels(handId, startLvl, budget) {
@@ -3652,11 +3656,11 @@
       const firstCost = getHandUpgradeCost(handId);
       if (dBudget.lt(firstCost)) return D_ZERO;
 
-      const B = D(HAND_DEF_MAP[handId].basePoints).mul(1.15);
-      const a = B.mul(0.375);
-      const b = B.mul(D(0.625).add(dStart.mul(0.75)));
-      const disc = b.pow(2).add(a.mul(4).mul(dBudget));
-      let k = disc.sqrt().sub(b).div(a.mul(2)).floor();
+      const a0 = getHandUpgradeBaseCost(handId).mul(HAND_UPGRADE_GROWTH.pow(dStart));
+      const ratio = dBudget.mul(HAND_UPGRADE_GROWTH_MINUS_1).div(a0).add(1);
+      if (!Number.isFinite(ratio.layer) || Number.isNaN(ratio.mag) || ratio.lte(1)) return D_ZERO;
+
+      let k = ratio.log10().div(HAND_UPGRADE_GROWTH.log10()).floor();
       if (!Number.isFinite(k.layer) || Number.isNaN(k.mag)) return D_ZERO;
       k = decMax(1, k);
 
@@ -3708,6 +3712,7 @@
         return;
       }
 
+      const logGrowth = HAND_UPGRADE_GROWTH.log10();
       const evalThreshold = (threshold) => {
         let totalCost = D_ZERO;
         let totalLevels = D_ZERO;
@@ -3715,10 +3720,10 @@
         for (let i = 0; i < HAND_DEFINITIONS.length; i++) {
           const def = HAND_DEFINITIONS[i];
           const curLvl = toDec(state.handLevels[def.id] || 0);
-          const B = D(def.basePoints).mul(1.15);
+          const B = getHandUpgradeBaseCost(def.id);
           let targetLvl = curLvl;
           if (threshold.gte(B)) {
-            const rawTarget = threshold.div(B).sub(1).div(0.75).floor().add(1);
+            const rawTarget = threshold.div(B).log10().div(logGrowth).floor().add(1);
             if (rawTarget.gt(curLvl)) targetLvl = rawTarget;
           }
           const add = decMax(0, targetLvl.sub(curLvl));
@@ -4120,7 +4125,7 @@
       grantStartingGemstoneForRun();
       startRound();
       switchTab('table');
-      showBanner(`🌀 Rebirth #${state.rebirth.count} started! Active Rebirth Power: ^${formatGemNumber(getRebirthScorePower())}.`);
+      showBanner(`🌀 Rebirth #${state.rebirth.count} started! Active Rebirth Score Multiplier: ×${formatGemNumber(getRebirthScoreMultiplier())}.`);
     }
 
     // ==================== TOOLTIP & NAVIGATION ====================
@@ -5087,12 +5092,12 @@
           ${HAND_DEFINITIONS.map(def => {
             const known = state.discovery.hands.has(def.id);
             const played = state.handPlayCounts[def.id] || 0;
-            const lvl = state.handLevels[def.id] || 0;
+            const lvl = toDec(state.handLevels[def.id] || 0);
             return `
               <div class="rounded-2xl border p-3.5 ${known ? 'border-slate-700 bg-slate-900/90' : 'border-slate-800/70 bg-slate-950/60 opacity-65'}">
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-display text-sm font-bold text-white">${known ? def.name : '❓ Undiscovered Hand'}</span>
-                  <span class="text-[11px] font-bold ${known ? 'text-amber-300' : 'text-slate-500'}">${known ? `Lv.${lvl} • Played ${formatDisplayNumber(played)}×` : 'Not Played'}</span>
+                  <span class="text-[11px] font-bold ${known ? 'text-amber-300' : 'text-slate-500'}">${known ? `Lv.${formatDisplayNumber(lvl)} • Played ${formatDisplayNumber(played)}×` : 'Not Played'}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-1">
                   ${known
@@ -5158,7 +5163,7 @@
 
     function renderRebirthModal() {
       const pending = getPendingRebirthCoins();
-      const power = getRebirthScorePower();
+      const mult = getRebirthScoreMultiplier();
       const u = state.rebirth.upgrades;
       const ownedCoins = toDec(state.rebirth.coins);
 
@@ -5174,9 +5179,9 @@
           <div class="text-xs text-slate-400 mt-0.5">Run Total: ${formatDisplayNumber(state.totalRunPoints)} pts</div>
         </div>
         <div class="rounded-2xl bg-slate-950/85 border border-emerald-500/35 p-4">
-          <div class="text-[11px] uppercase font-bold text-slate-400">Active Rebirth Score Power</div>
-          <div class="font-display text-xl font-extrabold text-emerald-400 mt-1">^${formatGemNumber(power)}</div>
-          <div class="text-xs text-slate-400 mt-0.5">Formula: (Coins)^${getRebirthCoinExponent().toFixed(2)}</div>
+          <div class="text-[11px] uppercase font-bold text-slate-400">Active Rebirth Score Multiplier</div>
+          <div class="font-display text-xl font-extrabold text-emerald-400 mt-1">×${formatGemNumber(mult)}</div>
+          <div class="text-xs text-slate-400 mt-0.5">Formula: 1 + (Coins)^${getRebirthCoinExponent().toFixed(2)}</div>
         </div>
       `;
 
