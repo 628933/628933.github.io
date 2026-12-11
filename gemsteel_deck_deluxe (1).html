@@ -424,13 +424,13 @@
               </button>
               <!-- Custom Bulk Buy Gemstone Control -->
               <div class="inline-flex items-center gap-1.5 bg-slate-950/90 border border-amber-500/40 rounded-xl p-1">
-                <input id="customGemBuyInput" type="number" min="1" max="50000" value="50" oninput="updateCustomGemBuyPreview()"
-                  class="w-20 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs font-bold text-amber-200 text-center focus:outline-none focus:border-amber-400"
+                <input id="customGemBuyInput" type="number" min="1" max="1000000" value="50" oninput="updateCustomGemBuyPreview()"
+                  class="w-24 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs font-bold text-amber-200 text-center focus:outline-none focus:border-amber-400"
                   aria-label="Custom gemstone purchase quantity" />
                 <button id="btnSummonGemCustom" onclick="summonCustomGemstones()" class="px-3 py-1.5 rounded-lg font-bold text-xs bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow cursor-pointer disabled:opacity-40">
                   ✦ Buy 50 • 87,500
                 </button>
-                <button id="btnSummonGemMax" onclick="summonMaxGemstones()" class="px-2.5 py-1.5 rounded-lg font-bold text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 cursor-pointer disabled:opacity-40" title="Buy maximum affordable gemstones (up to 50,000)">
+                <button id="btnSummonGemMax" onclick="summonMaxGemstones()" class="px-2.5 py-1.5 rounded-lg font-bold text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 cursor-pointer disabled:opacity-40" title="Buy maximum affordable gemstones (up to 1,000,000)">
                   Max
                 </button>
               </div>
@@ -1167,20 +1167,25 @@
     const REBIRTH_PEDESTAL_COSTS = [1, 2, 5, 10, 20, 50, 100, 500, 1000, 5000];
 
     const GEM_CLASS_META = {
-      COMMON:    { label: 'Common',    weight: 41.5, rank: 1, badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/40' },
-      UNCOMMON:  { label: 'Uncommon',  weight: 26,   rank: 2, badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
-      RARE:      { label: 'Rare',      weight: 16,   rank: 3, badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/40' },
-      EPIC:      { label: 'Epic',      weight: 9,    rank: 4, badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40' },
-      LEGENDARY: { label: 'Legendary', weight: 5,    rank: 5, badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
-      MYTHIC:    { label: 'Mythic',    weight: 1.75, rank: 6, badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/50' },
-      DIVINE:    { label: 'Divine',    weight: 0.75, rank: 7, badgeClass: 'bg-yellow-300/25 text-yellow-200 border-yellow-300/60' },
-      PRISMATIC: { label: 'Prismatic', weight: 0.35, rank: 8, badgeClass: 'bg-gradient-to-r from-fuchsia-500/30 via-cyan-400/30 to-amber-400/30 text-white border-fuchsia-300/70' }
+      COMMON:    { label: 'Common',    weight: 4150, rank: 1, badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/40' },
+      UNCOMMON:  { label: 'Uncommon',  weight: 2600, rank: 2, badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
+      RARE:      { label: 'Rare',      weight: 1600, rank: 3, badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/40' },
+      EPIC:      { label: 'Epic',      weight: 900,  rank: 4, badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40' },
+      LEGENDARY: { label: 'Legendary', weight: 500,  rank: 5, badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
+      MYTHIC:    { label: 'Mythic',    weight: 175,  rank: 6, badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/50' },
+      DIVINE:    { label: 'Divine',    weight: 75,   rank: 7, badgeClass: 'bg-yellow-300/25 text-yellow-200 border-yellow-300/60' },
+      PRISMATIC: { label: 'Prismatic', weight: 35,   rank: 8, badgeClass: 'bg-gradient-to-r from-fuchsia-500/30 via-cyan-400/30 to-amber-400/30 text-white border-fuchsia-300/70' }
     };
 
+    const MAX_CUSTOM_GEM_BUY = 1000000;
+    const MAX_CRAFT_REQ_REDUCTIONS = 4;
+    const GEM_INVENTORY_RENDER_LIMIT = 80;
+    const DECK_GRID_RENDER_LIMIT = 104;
+
     const GEMSTONE_DEFINITIONS = [
-      { id: 'SAPPHIRE', name: 'Sapphire', icon: '♠', gemClass: 'COMMON', color: '#38bdf8' },
-      { id: 'TOPAZ', name: 'Topaz', icon: '✦', gemClass: 'COMMON', color: '#facc15' },
-      { id: 'APATITE', name: 'Apatite', icon: '💠', gemClass: 'COMMON', color: '#22d3ee' },
+      { id: 'SAPPHIRE', name: 'Sapphire', icon: '🔷', gemClass: 'COMMON', color: '#38bdf8' },
+      { id: 'TOPAZ', name: 'Topaz', icon: '🔶', gemClass: 'COMMON', color: '#fbbf24' },
+      { id: 'APATITE', name: 'Apatite', icon: '💠', gemClass: 'COMMON', color: '#2dd4bf' },
       { id: 'ROSE_QUARTZ', name: 'Rose Quartz', icon: '🌸', gemClass: 'COMMON', color: '#f472b6' },
       { id: 'EMERALD', name: 'Emerald', icon: '♣', gemClass: 'UNCOMMON', color: '#34d399' },
       { id: 'RUBY', name: 'Ruby', icon: '♦', gemClass: 'UNCOMMON', color: '#fb7185' },
@@ -1287,6 +1292,9 @@
         refineTargetGemId: null,
         customGemBuyQty: 50,
         customCloneQty: 5,
+        invRenderLimit: GEM_INVENTORY_RENDER_LIMIT,
+        labRenderLimit: DECK_GRID_RENDER_LIMIT,
+        rosterRenderLimit: DECK_GRID_RENDER_LIMIT,
         cardBulkSelectMode: false,
         cardBulkSelectedIds: new Set(),
         invSort: { byRarity: false, byTier: false },
@@ -1607,11 +1615,11 @@
     }
 
     function getGoldCraftRequiredCount() {
-      return Math.max(4, 10 - state.purchases.goldCraftReq);
+      return Math.max(6, 10 - Math.min(MAX_CRAFT_REQ_REDUCTIONS, state.purchases.goldCraftReq));
     }
 
     function getRainbowCraftRequiredCount() {
-      return Math.max(4, 10 - state.purchases.rainbowCraftReq);
+      return Math.max(6, 10 - Math.min(MAX_CRAFT_REQ_REDUCTIONS, state.purchases.rainbowCraftReq));
     }
 
     function isGemShiny(gem) {
@@ -2364,325 +2372,343 @@
       renderAll(false);
     }
 
-    function discardSelected() {
-      if (state.discardsRemaining <= 0 || state.selectedIndices.size === 0) return;
-      state.isRoundActive = true;
-      state.discardsRemaining -= 1;
-
-      const sortedDesc = Array.from(state.selectedIndices).sort((a, b) => b - a);
-      const discarded = [];
-      sortedDesc.forEach(i => {
-        const [c] = state.hand.splice(i, 1);
-        if (c) discarded.push(c);
-      });
-      state.discardPile.push(...discarded);
-      state.selectedIndices.clear();
-
-      let pearlSpawned = 0;
-      const discardOddsMult = getGlobalOddsMultiplier();
-      const activePearls = state.equippedGems.filter(g => g && g.typeId === 'PEARL');
-      if (activePearls.length > 0) {
-        const spawnedBatch = [];
-        activePearls.forEach(pearl => {
-          const chance = Math.min(1, (1 / 30) * getGemEffectiveStatScale(pearl) * discardOddsMult);
-          discarded.forEach(() => {
-            if (Math.random() < chance) {
-              spawnedBatch.push(createNewlyGeneratedGemstone());
-              pearlSpawned += 1;
-            }
-          });
-        });
-        if (spawnedBatch.length > 0) addGemsBatchToInventory(spawnedBatch);
-      }
-
-      drawCardsToFillHand();
-
-      const pearlMsg = pearlSpawned > 0 ? ` 🦪 Pearl spawned ${pearlSpawned} gemstone(s)!` : '';
-      showBanner(`Discarded ${discarded.length} card(s).${pearlMsg}`);
-      renderAll(true);
-    }
-
     function playSelectedHand() {
       if (state.handsRemaining <= 0 || state.selectedIndices.size === 0) return;
       state.isRoundActive = true;
-      const isLastHand = state.handsRemaining === 1;
-
       const orderedIdx = Array.from(state.selectedIndices).sort((a, b) => a - b);
       const playedCards = orderedIdx.map(i => state.hand[i]);
       const heldCards = state.hand.filter((_, i) => !state.selectedIndices.has(i));
       const res = evaluatePlayedAndHeld(playedCards, heldCards, true);
-      state.handsRemaining -= 1;
+
+      const handPts = res.totalPoints;
+      const bonusPts = res.bonusSpendablePts || 0;
+      state.roundScore += handPts;
+      state.points += handPts + bonusPts;
+      state.totalRunPoints += handPts + bonusPts;
+      if (handPts > state.highestHandScore) state.highestHandScore = handPts;
+      state.handPlayCounts[res.id] = (state.handPlayCounts[res.id] || 0) + 1;
       state.discovery.hands.add(res.id);
 
-      state.roundScore += res.totalPoints;
-      state.points += res.totalPoints + res.bonusSpendablePts;
-      state.totalRunPoints += res.totalPoints + res.bonusSpendablePts;
-      if (res.totalPoints > state.highestHandScore) {
-        state.highestHandScore = res.totalPoints;
+      const isLastHand = state.handsRemaining === 1;
+      const oddsMult = getGlobalOddsMultiplier();
+      state.equippedGems.filter(Boolean).forEach(gem => {
+        if (gem.typeId === 'MORGANITE' && isLastHand) {
+          const chance = Math.min(1, (1 / 10) * getGemEffectiveStatScale(gem) * oddsMult);
+          if (Math.random() < chance) {
+            const typeId = Math.random() < (1 / 3) ? 'AQUAMARINE' : 'EMERALD';
+            const spawned = { id: `gem_${uidCounter++}`, typeId, tier: 'F', effects: [], mutation: 'NORMAL', count: 1 };
+            addGemToInventory(spawned, 1);
+            showBanner(`🍑 Morganite spawned ${GEM_DEF_MAP[typeId].name}!`);
+          }
+        }
+      });
+
+      heldCards.forEach(c => {
+        if (getCrystalCount(c) > 0 && Math.random() < Math.min(1, 0.10 * oddsMult)) {
+          const spawned = createNewlyGeneratedGemstone();
+          addGemToInventory(spawned, 1);
+          showBanner(`💎 Crystal card generated ${GEM_DEF_MAP[spawned.typeId].name}!`);
+        }
+      });
+
+      const brokenSet = new Set(res.brokenGlassIds || []);
+      if (brokenSet.size > 0) {
+        state.fullDeck = state.fullDeck.filter(c => !brokenSet.has(c.id));
+        state.drawShoe = state.drawShoe.filter(c => !brokenSet.has(c.id));
+        state.discardPile = state.discardPile.filter(c => !brokenSet.has(c.id));
       }
-      state.handPlayCounts[res.id] = (state.handPlayCounts[res.id] || 0) + 1;
+
+      const remainingHand = [];
+      state.hand.forEach((c, idx) => {
+        if (state.selectedIndices.has(idx)) {
+          if (!brokenSet.has(c.id)) state.discardPile.push(c);
+        } else {
+          remainingHand.push(c);
+        }
+      });
+      state.hand = remainingHand;
+      state.selectedIndices.clear();
+      state.handsRemaining -= 1;
+      state.discardsRemaining = state.activeDiscardsPerHand;
 
       state.recentHands.unshift({
         round: state.roundNumber,
         name: res.name,
-        points: res.totalPoints,
-        cards: playedCards.map(c => getCardShort(c))
+        cards: playedCards.map(getCardShort),
+        points: handPts
       });
-      if (state.recentHands.length > 9) state.recentHands.pop();
+      if (state.recentHands.length > 12) state.recentHands.pop();
 
-      const extraLogs = [];
-      const brokenSet = new Set(res.brokenGlassIds || []);
-      if (brokenSet.size > 0) {
-        const shatteredNames = playedCards.filter(c => brokenSet.has(c.id)).map(c => getCardShort(c));
-        state.fullDeck = state.fullDeck.filter(c => !brokenSet.has(c.id));
-        state.drawShoe = state.drawShoe.filter(c => !brokenSet.has(c.id));
-        state.discardPile = state.discardPile.filter(c => !brokenSet.has(c.id));
-        if (shatteredNames.length > 0) {
-          extraLogs.push(`🪟 Glass shattered: ${shatteredNames.join(', ')}!`);
-        }
-      }
-
-      const playOddsMult = getGlobalOddsMultiplier();
-      heldCards.forEach(c => {
-        const crystalCnt = getCrystalCount(c);
-        for (let cr = 0; cr < crystalCnt; cr++) {
-          if (Math.random() < Math.min(1, 0.10 * playOddsMult)) {
-            const newGem = createNewlyGeneratedGemstone();
-            addGemToInventory(newGem);
-            applyInventoryCheckboxSort();
-            extraLogs.push(`💎 Crystal spawned ${GEM_DEF_MAP[newGem.typeId].name}!`);
-          }
-        }
-      });
-
-      if (isLastHand) {
-        state.equippedGems.filter(g => g && g.typeId === 'MORGANITE').forEach(morg => {
-          const trigChance = Math.min(1, (1 / 10) * getGemEffectiveStatScale(morg) * playOddsMult);
-          if (Math.random() < trigChance) {
-            const spawnedType = Math.random() < (1 / 3) ? 'AQUAMARINE' : 'EMERALD';
-            const newGem = createNewlyGeneratedGemstone(spawnedType);
-            addGemToInventory(newGem);
-            applyInventoryCheckboxSort();
-            extraLogs.push(`🍑 Morganite spawned ${GEM_DEF_MAP[spawnedType].name}!`);
-          }
-        });
-      }
-
-      [...orderedIdx].sort((a, b) => b - a).forEach(i => state.hand.splice(i, 1));
-      state.discardPile.push(...playedCards.filter(c => !brokenSet.has(c.id)));
-      state.selectedIndices.clear();
-
-      if (state.handsRemaining <= 0 || (state.hand.length === 0 && state.drawShoe.length === 0 && state.discardPile.length === 0)) {
+      if (state.handsRemaining <= 0) {
         completeRoundAndAdvance();
-        return;
+      } else {
+        drawCardsToFillHand();
+        renderAll(true);
       }
-
-      state.discardsRemaining = state.activeDiscardsPerHand;
-      drawCardsToFillHand();
-
-      showBanner(`Played ${res.name} for +${formatDisplayNumber(res.totalPoints)} pts! ${extraLogs.join(' ')}`);
-      renderAll(true);
     }
 
-    // ==================== GEMSTONE ACTIONS, FUSION, CLASS SACRIFICES & MUTATION FORGE ====================
-    const MAX_SHOP_PEDESTALS = 5;
+    function discardSelected() {
+      if (state.discardsRemaining <= 0 || state.selectedIndices.size === 0) return;
+      state.isRoundActive = true;
+      const discardedCount = state.selectedIndices.size;
+      const oddsMult = getGlobalOddsMultiplier();
+      let spawnedCount = 0;
+
+      state.equippedGems.filter(Boolean).forEach(gem => {
+        if (gem.typeId === 'PEARL') {
+          const chance = Math.min(1, (1 / 30) * getGemEffectiveStatScale(gem) * oddsMult);
+          for (let i = 0; i < discardedCount; i++) {
+            if (Math.random() < chance) {
+              addGemToInventory(createNewlyGeneratedGemstone(), 1);
+              spawnedCount++;
+            }
+          }
+        }
+      });
+
+      const remainingHand = [];
+      state.hand.forEach((c, idx) => {
+        if (state.selectedIndices.has(idx)) state.discardPile.push(c);
+        else remainingHand.push(c);
+      });
+      state.hand = remainingHand;
+      state.selectedIndices.clear();
+      state.discardsRemaining -= 1;
+      drawCardsToFillHand();
+      if (spawnedCount > 0) {
+        applyInventoryCheckboxSort();
+        showBanner(`🦪 Pearl spawned ${spawnedCount} gemstone(s) from your discard!`);
+      }
+      renderAll(true);
+    }
 
     function getSummonCost() {
       return 1750;
     }
 
     function getPedestalUnlockCost() {
-      const shopUnlocksBought = Math.max(0, state.pedestalSlots - 1 - (state.rebirth.upgrades.extraPedestals || 0));
-      return Math.round(5000 * Math.pow(10, shopUnlocksBought));
+      return Math.round(5000 * Math.pow(3.5, Math.max(0, state.pedestalSlots - 1)));
     }
 
-    function switchGemSubTab(subTab) {
-      state.ui.gemSubTab = subTab;
-      renderGemstonesTab();
+    function sampleBinomialFast(n, p) {
+      if (n <= 0 || p <= 0) return 0;
+      if (p >= 1) return n;
+      if (n <= 64) {
+        let hits = 0;
+        for (let i = 0; i < n; i++) {
+          if (Math.random() < p) hits++;
+        }
+        return hits;
+      }
+      const mean = n * p;
+      const stdDev = Math.sqrt(n * p * (1 - p));
+      const u1 = Math.max(1e-12, Math.random());
+      const u2 = Math.random();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      return Math.max(0, Math.min(n, Math.round(mean + z * stdDev)));
     }
 
-    function summonGemstonesBatch(count = 1) {
-      const parsedCount = Math.floor(Number(count));
-      if (!Number.isFinite(parsedCount) || parsedCount <= 0) return;
-      const safeCount = Math.min(50000, parsedCount);
-      const unitCost = getSummonCost();
-      const totalCost = unitCost * safeCount;
+    function summonGemstonesBatch(count) {
+      const qty = Math.max(1, Math.min(MAX_CUSTOM_GEM_BUY, Math.floor(Number(count) || 1)));
+      const totalCost = getSummonCost() * qty;
       if (state.points < totalCost) return;
       state.points -= totalCost;
 
-      if (safeCount === 1) {
-        const gem = createNewlyGeneratedGemstone();
-        addGemToInventory(gem);
-        applyInventoryCheckboxSort();
-        const def = GEM_DEF_MAP[gem.typeId];
-        const effTags = [];
-        if (isGemShiny(gem)) effTags.push('Shiny');
-        if (isGemNegative(gem)) effTags.push('Negative');
-        if (gem.mutation !== 'NORMAL') effTags.push(gem.mutation);
-        showBanner(`Bought [${GEM_CLASS_META[def.gemClass].label}] ${def.name} (Tier ${gem.tier}${effTags.length ? ' • ' + effTags.join(' • ') : ''})!`);
+      const rates = {
+        shiny: getShinyChance(),
+        negative: getNegativeChance(),
+        gold: getGoldMutationChance(),
+        rainbow: getRainbowMutationChance()
+      };
+
+      if (qty <= 2500) {
+        const batch = [];
+        for (let i = 0; i < qty; i++) {
+          batch.push({ gem: createNewlyGeneratedGemstone(null, null, null, rates), quantity: 1 });
+        }
+        addGemsBatchToInventory(batch, true);
       } else {
-        const dist = getGemDropDistribution(null);
-        const rates = {
-          shiny: getShinyChance(),
-          negative: getNegativeChance(),
-          gold: getGoldMutationChance(),
-          rainbow: getRainbowMutationChance()
-        };
-        const stackCounts = new Map();
-        let shinyCount = 0;
-        let negativeCount = 0;
-        let goldCount = 0;
-        let rainbowCount = 0;
-        let highestClassRank = 0;
-        let bestGemName = '';
+        const dist = getGemDropDistribution();
+        const defs = dist.defs;
+        const cw = dist.cumWeights;
+        const totalW = dist.totalWeight;
+        let prevW = 0;
+        let remainingQty = qty;
+        const batch = [];
 
-        for (let i = 0; i < safeCount; i++) {
-          const chosenDef = pickGemDefFromDistribution(dist);
-          const tier = Math.random() < 0.72 ? 'F' : 'E';
-          const isShiny = Math.random() < rates.shiny;
-          const isNeg = Math.random() < rates.negative;
-          let mutation = 'NORMAL';
-          if (Math.random() < rates.gold) {
-            mutation = Math.random() < rates.rainbow ? 'RAINBOW' : 'GOLD';
-          }
+        for (let i = 0; i < defs.length && remainingQty > 0; i++) {
+          const w = cw[i] - prevW;
+          prevW = cw[i];
+          const pDef = i === defs.length - 1 ? 1 : Math.min(1, w / Math.max(1e-9, totalW - (cw[i] - w)));
+          const defCount = i === defs.length - 1 ? remainingQty : sampleBinomialFast(remainingQty, pDef);
+          remainingQty -= defCount;
+          if (defCount <= 0) continue;
 
-          if (isShiny) shinyCount++;
-          if (isNeg) negativeCount++;
-          if (mutation === 'GOLD') goldCount++;
-          else if (mutation === 'RAINBOW') rainbowCount++;
+          const fCount = sampleBinomialFast(defCount, 0.72);
+          const eCount = defCount - fCount;
+          const tiers = [
+            { tier: 'F', cnt: fCount },
+            { tier: 'E', cnt: eCount }
+          ];
 
-          const clsRank = GEM_CLASS_META[chosenDef.gemClass].rank;
-          if (clsRank > highestClassRank) {
-            highestClassRank = clsRank;
-            bestGemName = `${GEM_CLASS_META[chosenDef.gemClass].label} ${chosenDef.name}`;
-          }
+          for (const tObj of tiers) {
+            if (tObj.cnt <= 0) continue;
+            const shinyCnt = sampleBinomialFast(tObj.cnt, rates.shiny);
+            const normEffCnt = tObj.cnt - shinyCnt;
 
-          const key = `${chosenDef.id}|${tier}|${isShiny ? 'S' : ''}${isNeg ? 'N' : ''}|${mutation}`;
-          const prev = stackCounts.get(key);
-          if (prev) {
-            prev.quantity += 1;
-          } else {
-            const effects = [];
-            if (isShiny) effects.push('SHINY');
-            if (isNeg) effects.push('NEGATIVE');
-            stackCounts.set(key, {
-              gem: { id: `gem_${uidCounter++}`, typeId: chosenDef.id, tier, effects, mutation, count: 1 },
-              quantity: 1
-            });
+            const shinyNegCnt = sampleBinomialFast(shinyCnt, rates.negative);
+            const shinyOnlyCnt = shinyCnt - shinyNegCnt;
+            const negOnlyCnt = sampleBinomialFast(normEffCnt, rates.negative);
+            const plainCnt = normEffCnt - negOnlyCnt;
+
+            const buckets = [
+              { effects: [], cnt: plainCnt },
+              { effects: ['SHINY'], cnt: shinyOnlyCnt },
+              { effects: ['NEGATIVE'], cnt: negOnlyCnt },
+              { effects: ['SHINY', 'NEGATIVE'], cnt: shinyNegCnt }
+            ];
+
+            for (const b of buckets) {
+              if (b.cnt <= 0) continue;
+              const mutCnt = sampleBinomialFast(b.cnt, rates.gold);
+              const normalMutCnt = b.cnt - mutCnt;
+              const rainbowCnt = sampleBinomialFast(mutCnt, rates.rainbow);
+              const goldCnt = mutCnt - rainbowCnt;
+
+              if (normalMutCnt > 0) {
+                batch.push({
+                  gem: { id: `gem_${uidCounter++}`, typeId: defs[i].id, tier: tObj.tier, effects: b.effects.slice(), mutation: 'NORMAL', count: normalMutCnt },
+                  quantity: normalMutCnt
+                });
+              }
+              if (goldCnt > 0) {
+                batch.push({
+                  gem: { id: `gem_${uidCounter++}`, typeId: defs[i].id, tier: tObj.tier, effects: b.effects.slice(), mutation: 'GOLD', count: goldCnt },
+                  quantity: goldCnt
+                });
+              }
+              if (rainbowCnt > 0) {
+                batch.push({
+                  gem: { id: `gem_${uidCounter++}`, typeId: defs[i].id, tier: tObj.tier, effects: b.effects.slice(), mutation: 'RAINBOW', count: rainbowCnt },
+                  quantity: rainbowCnt
+                });
+              }
+            }
           }
         }
-
-        addGemsBatchToInventory(Array.from(stackCounts.values()));
-        const highlights = [];
-        if (bestGemName) highlights.push(`Best: ${bestGemName}`);
-        if (shinyCount > 0) highlights.push(`${formatDisplayNumber(shinyCount)} Shiny`);
-        if (negativeCount > 0) highlights.push(`${formatDisplayNumber(negativeCount)} Negative`);
-        if (goldCount > 0) highlights.push(`${formatDisplayNumber(goldCount)} Golden`);
-        if (rainbowCount > 0) highlights.push(`${formatDisplayNumber(rainbowCount)} Rainbow`);
-        showBanner(`Bought ${formatDisplayNumber(safeCount)} gemstones! (${highlights.join(' • ')})`);
+        addGemsBatchToInventory(batch, true);
       }
+
+      applyInventoryCheckboxSort();
+      showBanner(`✦ Synthesized ${formatDisplayNumber(qty)} gemstone(s) for ${formatDisplayNumber(totalCost)} pts!`);
       renderAll(false);
     }
 
     function updateCustomGemBuyPreview() {
       const input = document.getElementById('customGemBuyInput');
       if (!input) return;
-      let val = Math.floor(Number(input.value));
-      if (!Number.isFinite(val) || val < 1) val = 1;
-      if (val > 50000) {
-        val = 50000;
-        input.value = 50000;
+      let qty = Math.floor(Number(input.value));
+      if (!Number.isFinite(qty) || qty < 1) qty = 1;
+      if (qty > MAX_CUSTOM_GEM_BUY) {
+        qty = MAX_CUSTOM_GEM_BUY;
+        input.value = MAX_CUSTOM_GEM_BUY;
       }
-      state.ui.customGemBuyQty = val;
+      state.ui.customGemBuyQty = qty;
+      const totalCost = getSummonCost() * qty;
       const btn = document.getElementById('btnSummonGemCustom');
       if (btn) {
-        const totalCost = getSummonCost() * val;
-        btn.textContent = `✦ Buy ${formatDisplayNumber(val)} • ${formatDisplayNumber(totalCost)}`;
+        btn.textContent = `✦ Buy ${formatDisplayNumber(qty)} • ${formatDisplayNumber(totalCost)}`;
         btn.disabled = state.points < totalCost;
       }
     }
 
     function summonCustomGemstones() {
       const input = document.getElementById('customGemBuyInput');
-      const val = input ? Math.max(1, Math.min(50000, Math.floor(Number(input.value) || 1))) : (state.ui.customGemBuyQty || 1);
-      state.ui.customGemBuyQty = val;
-      summonGemstonesBatch(val);
+      const qty = input ? Math.max(1, Math.min(MAX_CUSTOM_GEM_BUY, Math.floor(Number(input.value) || 1))) : (state.ui.customGemBuyQty || 1);
+      state.ui.customGemBuyQty = qty;
+      summonGemstonesBatch(qty);
     }
 
     function summonMaxGemstones() {
-      const unitCost = getSummonCost();
-      const maxAffordable = Math.min(50000, Math.floor(state.points / unitCost));
-      if (maxAffordable <= 0) return;
-      state.ui.customGemBuyQty = maxAffordable;
+      const maxQty = Math.min(MAX_CUSTOM_GEM_BUY, Math.floor(state.points / getSummonCost()));
+      if (maxQty <= 0) return;
+      state.ui.customGemBuyQty = maxQty;
       const input = document.getElementById('customGemBuyInput');
-      if (input) input.value = maxAffordable;
-      summonGemstonesBatch(maxAffordable);
-    }
-
-    function summonNewGemstone() {
-      summonGemstonesBatch(1);
-    }
-
-    function unlockPedestalSlot() {
-      const maxAllowed = getMaxBasePedestalSlots();
-      const cost = getPedestalUnlockCost();
-      if (state.pedestalSlots >= maxAllowed || state.points < cost) return;
-      state.points -= cost;
-      state.pedestalSlots += 1;
-      reconcilePedestalSlots();
-      showBanner(`Unlocked Pedestal Slot ${state.pedestalSlots} / ${maxAllowed}!`);
-      renderAll(false);
+      if (input) input.value = maxQty;
+      summonGemstonesBatch(maxQty);
     }
 
     function reconcilePedestalSlots() {
-      const targetTotal = getTotalEffectivePedestalSlots();
-      while (state.equippedGems.length < targetTotal) {
+      const totalAllowed = getTotalEffectivePedestalSlots();
+      while (state.equippedGems.length < totalAllowed) {
         state.equippedGems.push(null);
       }
-      while (state.equippedGems.length > targetTotal) {
-        const trailingNullIdx = state.equippedGems.lastIndexOf(null);
-        if (trailingNullIdx !== -1) {
-          state.equippedGems.splice(trailingNullIdx, 1);
-        } else {
-          break;
-        }
+      while (state.equippedGems.length > totalAllowed) {
+        const extra = state.equippedGems.pop();
+        if (extra) addGemToInventory(extra, 1);
       }
+    }
+
+    function unlockPedestalSlot() {
+      const maxBase = getMaxBasePedestalSlots();
+      if (state.pedestalSlots >= maxBase) return;
+      const cost = getPedestalUnlockCost();
+      if (state.points < cost) return;
+      state.points -= cost;
+      state.pedestalSlots += 1;
+      reconcilePedestalSlots();
+      showBanner(`Unlocked Pedestal Slot #${state.pedestalSlots}!`);
+      renderAll(false);
     }
 
     function equipGemFromInventory(gemId) {
       const stack = state.gemInventory.find(g => g.id === gemId);
       if (!stack) return;
-      const emptySlot = state.equippedGems.findIndex(s => s === null);
-      if (emptySlot !== -1) {
-        const singleGem = consumeOneFromInventoryStack(gemId);
-        if (!singleGem) return;
-        state.equippedGems[emptySlot] = singleGem;
-        reconcilePedestalSlots();
-        renderAll(false);
+      const isNeg = isGemNegative(stack);
+      let emptyIdx = state.equippedGems.findIndex(g => g === null);
+      if (emptyIdx === -1 && isNeg) {
+        state.equippedGems.push(null);
+        emptyIdx = state.equippedGems.length - 1;
+      }
+      if (emptyIdx === -1) {
+        showBanner('No empty pedestal slots! Unequip a gemstone or unlock another pedestal.');
         return;
       }
-      if (isGemNegative(stack)) {
-        const singleGem = consumeOneFromInventoryStack(gemId);
-        if (!singleGem) return;
-        state.equippedGems.push(singleGem);
-        reconcilePedestalSlots();
-        renderAll(false);
-        return;
-      }
-      showBanner('All unlocked pedestals are full! Unequip a gemstone first.');
+      const gem = consumeOneFromInventoryStack(gemId);
+      if (!gem) return;
+      state.equippedGems[emptyIdx] = gem;
+      reconcilePedestalSlots();
+      renderAll(false);
     }
 
-    function unequipPedestal(slotIdx) {
-      const gem = state.equippedGems[slotIdx];
+    function unequipPedestal(slotIndex) {
+      const gem = state.equippedGems[slotIndex];
       if (!gem) return;
-      state.equippedGems[slotIdx] = null;
+      state.equippedGems[slotIndex] = null;
       addGemToInventory(gem, 1);
       applyInventoryCheckboxSort();
       reconcilePedestalSlots();
-      if (state.ui.refineTargetGemId === gem.id) {
-        closeRefineModal();
-      }
       renderAll(false);
+    }
+
+    function updateInventoryFilters() {
+      state.ui.invFilters.gemClass = document.getElementById('filterGemClass').value;
+      state.ui.invFilters.type = document.getElementById('filterGemType').value;
+      state.ui.invFilters.tier = document.getElementById('filterGemTier').value;
+      const eff = new Set();
+      if (document.getElementById('chkInvEffectShiny')?.checked) eff.add('SHINY');
+      if (document.getElementById('chkInvEffectNegative')?.checked) eff.add('NEGATIVE');
+      if (document.getElementById('chkInvEffectNone')?.checked) eff.add('NONE');
+      state.ui.invFilters.effects = eff;
+      state.ui.invFilters.mutation = document.getElementById('filterGemMutation').value;
+      state.ui.invRenderLimit = GEM_INVENTORY_RENDER_LIMIT;
+      renderGemstonesTab();
+    }
+
+    function resetInventoryFilters() {
+      state.ui.invFilters = { gemClass: 'ALL', type: 'ALL', tier: 'ALL', effects: new Set(), mutation: 'ALL' };
+      state.ui.invRenderLimit = GEM_INVENTORY_RENDER_LIMIT;
+      renderGemstonesTab();
     }
 
     function getFilteredInventoryGems() {
@@ -2691,7 +2717,7 @@
         if (f.gemClass !== 'ALL' && GEM_DEF_MAP[g.typeId].gemClass !== f.gemClass) return false;
         if (f.type !== 'ALL' && g.typeId !== f.type) return false;
         if (f.tier !== 'ALL' && g.tier !== f.tier) return false;
-        if (f.effects && f.effects.size > 0) {
+        if (f.effects.size > 0) {
           if (f.effects.has('SHINY') && !isGemShiny(g)) return false;
           if (f.effects.has('NEGATIVE') && !isGemNegative(g)) return false;
           if (f.effects.has('NONE') && (isGemShiny(g) || isGemNegative(g))) return false;
@@ -2701,931 +2727,24 @@
       });
     }
 
-    function updateInventoryFilters() {
-      state.ui.invFilters.gemClass = document.getElementById('filterGemClass').value;
-      state.ui.invFilters.type = document.getElementById('filterGemType').value;
-      state.ui.invFilters.tier = document.getElementById('filterGemTier').value;
-      const effSet = new Set();
-      if (document.getElementById('chkInvEffectShiny')?.checked) effSet.add('SHINY');
-      if (document.getElementById('chkInvEffectNegative')?.checked) effSet.add('NEGATIVE');
-      if (document.getElementById('chkInvEffectNone')?.checked) effSet.add('NONE');
-      state.ui.invFilters.effects = effSet;
-      state.ui.invFilters.mutation = document.getElementById('filterGemMutation').value;
+    function loadMoreInventoryGems() {
+      state.ui.invRenderLimit = (state.ui.invRenderLimit || GEM_INVENTORY_RENDER_LIMIT) + GEM_INVENTORY_RENDER_LIMIT;
       renderGemstonesTab();
     }
 
-    function resetInventoryFilters() {
-      state.ui.invFilters = { gemClass: 'ALL', type: 'ALL', tier: 'ALL', effects: new Set(), mutation: 'ALL' };
-      renderGemstonesTab();
+    function loadMoreLabCards() {
+      state.ui.labRenderLimit = (state.ui.labRenderLimit || DECK_GRID_RENDER_LIMIT) + DECK_GRID_RENDER_LIMIT;
+      renderLabTab();
     }
 
-    function onInventorySortCheckboxChange(mode, checked) {
-      if (mode === 'RARITY') state.ui.invSort.byRarity = checked;
-      else if (mode === 'TIER') state.ui.invSort.byTier = checked;
-      applyInventoryCheckboxSort();
-      renderGemstonesTab();
-    }
-
-    function applyInventoryCheckboxSort() {
-      const { byRarity, byTier } = state.ui.invSort;
-      if (!byRarity && !byTier) return;
-      state.gemInventory.sort((a, b) => {
-        const rankDiff = GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
-        const tierDiff = (GEM_TIER_INDEX[b.tier] || 0) - (GEM_TIER_INDEX[a.tier] || 0);
-        if (byRarity && !byTier) {
-          if (rankDiff !== 0) return rankDiff;
-          if (tierDiff !== 0) return tierDiff;
-        } else if (!byRarity && byTier) {
-          if (tierDiff !== 0) return tierDiff;
-          if (rankDiff !== 0) return rankDiff;
-        } else {
-          if (rankDiff !== 0) return rankDiff;
-          if (tierDiff !== 0) return tierDiff;
-        }
-        return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
-      });
-    }
-
-    function areGemsCompatibleForFusion(baseGem, candGem) {
-      if (!baseGem || !candGem) return false;
-      if (baseGem.tier !== candGem.tier) return false;
-      if (GEM_DEF_MAP[baseGem.typeId].gemClass !== GEM_DEF_MAP[candGem.typeId].gemClass) return false;
-      if (isGemShiny(baseGem) !== isGemShiny(candGem)) return false;
-      return true;
-    }
-
-    function getCompatibleFodderUnits(targetGem) {
-      let total = 0;
-      for (let i = 0; i < state.gemInventory.length; i++) {
-        const g = state.gemInventory[i];
-        if (!areGemsCompatibleForFusion(targetGem, g)) continue;
-        const avail = g.id === targetGem.id ? Math.max(0, (g.count || 1) - 1) : (g.count || 1);
-        total += avail;
-      }
-      return total;
-    }
-
-    // ==================== CLASS SACRIFICE LOGIC (STACK-AWARE) ====================
-    function getNextGemClass(gemClass) {
-      const idx = GEM_CLASS_ORDER.indexOf(gemClass);
-      if (idx < 0 || idx >= GEM_CLASS_ORDER.length - 1) return null;
-      const nextCls = GEM_CLASS_ORDER[idx + 1];
-      if (!isGemClassUnlocked(nextCls)) return null;
-      return nextCls;
-    }
-
-    function getClassTotalAvailableCount(gemClass) {
-      let total = 0;
-      for (let i = 0; i < state.gemInventory.length; i++) {
-        const g = state.gemInventory[i];
-        if (GEM_DEF_MAP[g.typeId].gemClass === gemClass) {
-          total += (g.count || 1);
-        }
-      }
-      return total;
-    }
-
-    function getClassSacrificeCandidates(gemClass) {
-      const matching = state.gemInventory.filter(g => GEM_DEF_MAP[g.typeId].gemClass === gemClass);
-      return sortGemsLowestValueFirst(matching);
-    }
-
-    function forgeNextClassGemFromSamples(samples, totalUnits, targetClass) {
-      const pool = GEMS_BY_CLASS[targetClass] || GEMSTONE_DEFINITIONS;
-      const chosenDef = pool[Math.floor(Math.random() * pool.length)] || GEMSTONE_DEFINITIONS[0];
-
-      let highestTierIdx = 0;
-      let shinyUnits = 0;
-      let negUnits = 0;
-      let rainbowUnits = 0;
-      let goldUnits = 0;
-
-      for (let i = 0; i < samples.length; i++) {
-        const { stack, take } = samples[i];
-        const tIdx = GEM_TIER_INDEX[stack.tier] || 0;
-        if (tIdx > highestTierIdx) highestTierIdx = tIdx;
-        if (isGemShiny(stack)) shinyUnits += take;
-        if (isGemNegative(stack)) negUnits += take;
-        if (stack.mutation === 'RAINBOW') rainbowUnits += take;
-        else if (stack.mutation === 'GOLD') goldUnits += take;
-      }
-
-      const effects = [];
-      if (Math.random() < shinyUnits / totalUnits) effects.push('SHINY');
-      if (Math.random() < negUnits / totalUnits) effects.push('NEGATIVE');
-
-      let mutation = 'NORMAL';
-      if (Math.random() < rainbowUnits / totalUnits) {
-        mutation = 'RAINBOW';
-      } else if (Math.random() < (goldUnits + rainbowUnits) / totalUnits) {
-        mutation = 'GOLD';
-      }
-
-      return {
-        id: `gem_${uidCounter++}`,
-        typeId: chosenDef.id,
-        tier: GEM_TIERS[Math.max(0, highestTierIdx)],
-        effects,
-        mutation,
-        count: 1
-      };
-    }
-
-    function sacrificeFiveOfClass(gemClass) {
-      const nextClass = getNextGemClass(gemClass);
-      if (!nextClass) return;
-
-      const totalAvail = getClassTotalAvailableCount(gemClass);
-      if (totalAvail < CLASS_SACRIFICE_REQ) {
-        showBanner(`Need at least ${CLASS_SACRIFICE_REQ} stored ${GEM_CLASS_META[gemClass].label} gemstones to upgrade to ${GEM_CLASS_META[nextClass].label}.`);
-        return;
-      }
-
-      const candidates = getClassSacrificeCandidates(gemClass);
-      const samples = consumeUnitsFromOrderedStacks(candidates, CLASS_SACRIFICE_REQ);
-      const crafted = forgeNextClassGemFromSamples(samples, CLASS_SACRIFICE_REQ, nextClass);
-      addGemToInventory(crafted, 1);
-      applyInventoryCheckboxSort();
-
-      const craftedDef = GEM_DEF_MAP[crafted.typeId];
-      showBanner(`🔥 Sacrificed 5 ${GEM_CLASS_META[gemClass].label} gemstones → Created [${GEM_CLASS_META[nextClass].label}] ${craftedDef.name} (Tier ${crafted.tier})!`);
-      renderAll(false);
-    }
-
-    function sacrificeAllOfClass(gemClass) {
-      const nextClass = getNextGemClass(gemClass);
-      if (!nextClass) return;
-
-      const totalAvail = getClassTotalAvailableCount(gemClass);
-      const batches = Math.floor(totalAvail / CLASS_SACRIFICE_REQ);
-      if (batches <= 0) {
-        showBanner(`Need at least ${CLASS_SACRIFICE_REQ} stored ${GEM_CLASS_META[gemClass].label} gemstones.`);
-        return;
-      }
-
-      const candidates = getClassSacrificeCandidates(gemClass);
-      const totalUnits = batches * CLASS_SACRIFICE_REQ;
-      const samples = consumeUnitsFromOrderedStacks(candidates, totalUnits);
-
-      const craftedBatch = [];
-      for (let i = 0; i < batches; i++) {
-        craftedBatch.push({ gem: forgeNextClassGemFromSamples(samples, totalUnits, nextClass), quantity: 1 });
-      }
-      addGemsBatchToInventory(craftedBatch);
-
-      showBanner(`🔥 Sacrificed ${formatDisplayNumber(totalUnits)} ${GEM_CLASS_META[gemClass].label} gemstones → Forged ${formatDisplayNumber(batches)} ${GEM_CLASS_META[nextClass].label} gemstone(s)!`);
-      renderAll(false);
-    }
-
-    function getTotalAvailableClassSacrificeBatches() {
-      let totalBatches = 0;
-      for (let i = 0; i < GEM_CLASS_ORDER.length - 1; i++) {
-        const cls = GEM_CLASS_ORDER[i];
-        if (!getNextGemClass(cls)) continue;
-        totalBatches += Math.floor(getClassTotalAvailableCount(cls) / CLASS_SACRIFICE_REQ);
-      }
-      return totalBatches;
-    }
-
-    function sacrificeAllClasses() {
-      let totalCrafted = 0;
-      const summaryParts = [];
-      const craftedBatch = [];
-
-      for (let i = 0; i < GEM_CLASS_ORDER.length - 1; i++) {
-        const cls = GEM_CLASS_ORDER[i];
-        const nextCls = getNextGemClass(cls);
-        if (!nextCls) continue;
-        const totalAvail = getClassTotalAvailableCount(cls);
-        const batches = Math.floor(totalAvail / CLASS_SACRIFICE_REQ);
-        if (batches > 0) {
-          const candidates = getClassSacrificeCandidates(cls);
-          const totalUnits = batches * CLASS_SACRIFICE_REQ;
-          const samples = consumeUnitsFromOrderedStacks(candidates, totalUnits);
-
-          for (let b = 0; b < batches; b++) {
-            craftedBatch.push({ gem: forgeNextClassGemFromSamples(samples, totalUnits, nextCls), quantity: 1 });
-          }
-          totalCrafted += batches;
-          summaryParts.push(`${formatDisplayNumber(batches)} ${GEM_CLASS_META[nextCls].label}`);
-        }
-      }
-
-      if (totalCrafted === 0) {
-        showBanner(`Need at least ${CLASS_SACRIFICE_REQ} stored gemstones of any unlocked upgradeable Class to Sacrifice All.`);
-        return;
-      }
-
-      addGemsBatchToInventory(craftedBatch);
-      showBanner(`🔥 Sacrificed all eligible classes → Forged ${summaryParts.join(', ')}!`);
-      renderAll(false);
-    }
-
-    // ==================== TIER FUSION MODAL (STACK-AWARE) ====================
-    function openRefineModal(gemId) {
-      state.ui.refineTargetGemId = gemId;
-      renderRefineModal();
-      document.getElementById('refineModal').classList.remove('hidden');
-    }
-
-    function closeRefineModal() {
-      state.ui.refineTargetGemId = null;
-      document.getElementById('refineModal').classList.add('hidden');
-    }
-
-    function renderRefineModal() {
-      const body = document.getElementById('refineModalBody');
-      const allGems = [...state.equippedGems.filter(Boolean), ...state.gemInventory];
-      const target = allGems.find(g => g.id === state.ui.refineTargetGemId);
-      if (!target) {
-        body.innerHTML = `<div class="text-xs text-slate-400">Gemstone not found.</div>`;
-        return;
-      }
-
-      const def = GEM_DEF_MAP[target.typeId];
-      const cls = GEM_CLASS_META[def.gemClass];
-      const tierIdx = GEM_TIER_INDEX[target.tier] || 0;
-      const nextTier = tierIdx >= 0 && tierIdx < GEM_TIERS.length - 1 ? GEM_TIERS[tierIdx + 1] : null;
-      const tierCfg = TIER_CONFIG[target.tier];
-      const reqFodder = Math.max(1, (tierCfg?.reqCopies || 2) - 1);
-      const totalFodderUnits = getCompatibleFodderUnits(target);
-      const candidates = state.gemInventory.filter(g => {
-        if (!areGemsCompatibleForFusion(target, g)) return false;
-        const avail = g.id === target.id ? Math.max(0, (g.count || 1) - 1) : (g.count || 1);
-        return avail > 0;
-      });
-
-      if (!nextTier || !tierCfg?.mergeCost) {
-        body.innerHTML = `
-          <div class="rounded-2xl bg-slate-900/90 border border-amber-400/40 p-4 space-y-2">
-            <div class="font-display text-base font-bold text-amber-300">${def.icon} ${def.name} (Tier ${target.tier})</div>
-            <p class="text-xs text-slate-300">This gemstone has reached the maximum tier (${target.tier})!</p>
-          </div>
-        `;
-        return;
-      }
-
-      const canAfford = state.points >= tierCfg.mergeCost && totalFodderUnits >= reqFodder;
-
-      body.innerHTML = `
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-display text-base font-bold text-white">${def.icon} ${def.name} • Tier ${target.tier} → <span class="text-emerald-400">Tier ${nextTier}</span></span>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls.badgeClass}">${cls.label}</span>
-          </div>
-          <p class="text-xs text-slate-300">${getGemDescription(target)}</p>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Requires ${reqFodder} Compatible Stored Gemstone(s) (${formatDisplayNumber(totalFodderUnits)} / ${reqFodder} available) + ${formatDisplayNumber(tierCfg.mergeCost)} pts
-            </div>
-            ${reqFodder > 1 ? `
-              <button onclick="executeMultiGemFusion('${target.id}')" ${canAfford ? '' : 'disabled'}
-                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-40">
-                ⚡ Fuse ${reqFodder} Copies (${formatDisplayNumber(tierCfg.mergeCost)} pts)
-              </button>
-            ` : ''}
-          </div>
-          ${candidates.length === 0 ? `<div class="text-xs text-slate-400 py-4 text-center bg-slate-950/60 rounded-xl border border-slate-800">No compatible stored gemstones available for fusion.</div>` : `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto">
-              ${candidates.map(c => {
-                const cDef = GEM_DEF_MAP[c.typeId];
-                const availCount = c.id === target.id ? Math.max(0, (c.count || 1) - 1) : (c.count || 1);
-                return `
-                  <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-3 flex items-center justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-bold text-white">${cDef.icon} ${cDef.name} (Tier ${c.tier}) <span class="text-amber-300">×${formatDisplayNumber(availCount)}</span></div>
-                      <div class="text-[10px] text-slate-400">${isGemShiny(c) ? '✨ Shiny • ' : ''}${isGemNegative(c) ? '🌑 Negative • ' : ''}${c.mutation}</div>
-                    </div>
-                    ${reqFodder === 1 ? `
-                      <button onclick="executeSingleGemFusion('${target.id}', '${c.id}')" ${canAfford ? '' : 'disabled'}
-                        class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-40">
-                        Fuse (${formatDisplayNumber(tierCfg.mergeCost)})
-                      </button>
-                    ` : `<span class="text-[10px] font-bold text-emerald-300">Ready</span>`}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function executeMultiGemFusion(targetId) {
-      const equippedIdx = state.equippedGems.findIndex(g => g && g.id === targetId);
-      const invIdx = state.gemInventory.findIndex(g => g.id === targetId);
-      const targetStack = equippedIdx !== -1 ? state.equippedGems[equippedIdx] : (invIdx !== -1 ? state.gemInventory[invIdx] : null);
-      if (!targetStack) return;
-
-      const tierIdx = GEM_TIER_INDEX[targetStack.tier] || 0;
-      const nextTier = GEM_TIERS[tierIdx + 1];
-      const tierCfg = TIER_CONFIG[targetStack.tier];
-      const reqFodder = Math.max(1, (tierCfg?.reqCopies || 2) - 1);
-      if (!nextTier || !tierCfg?.mergeCost || state.points < tierCfg.mergeCost) return;
-      if (getCompatibleFodderUnits(targetStack) < reqFodder) return;
-
-      state.points -= tierCfg.mergeCost;
-      const baseGem = equippedIdx !== -1 ? targetStack : consumeOneFromInventoryStack(targetId);
-      const candidates = sortGemsLowestValueFirst(state.gemInventory.filter(g => areGemsCompatibleForFusion(baseGem, g)));
-      const samples = consumeUnitsFromOrderedStacks(candidates, reqFodder);
-
-      baseGem.tier = nextTier;
-      samples.forEach(({ stack }) => {
-        if (isGemNegative(stack) && !isGemNegative(baseGem)) {
-          baseGem.effects.push('NEGATIVE');
-          if (equippedIdx !== -1) reconcilePedestalSlots();
-        }
-        if (stack.mutation === 'RAINBOW' || (stack.mutation === 'GOLD' && baseGem.mutation === 'NORMAL')) {
-          baseGem.mutation = stack.mutation;
-        }
-      });
-
-      if (equippedIdx === -1) addGemToInventory(baseGem, 1);
-      else recordGemDiscovery(baseGem);
-      applyInventoryCheckboxSort();
-
-      showBanner(`Fused ${GEM_DEF_MAP[baseGem.typeId].name} to Tier ${nextTier}!`);
-      closeRefineModal();
-      renderAll(false);
-    }
-
-    function executeSingleGemFusion(targetId, fodderId) {
-      const equippedIdx = state.equippedGems.findIndex(g => g && g.id === targetId);
-      const invIdx = state.gemInventory.findIndex(g => g.id === targetId);
-      const targetStack = equippedIdx !== -1 ? state.equippedGems[equippedIdx] : (invIdx !== -1 ? state.gemInventory[invIdx] : null);
-      const fodderStack = state.gemInventory.find(g => g.id === fodderId);
-      if (!targetStack || !fodderStack || !areGemsCompatibleForFusion(targetStack, fodderStack)) return;
-
-      const tierIdx = GEM_TIER_INDEX[targetStack.tier] || 0;
-      const nextTier = GEM_TIERS[tierIdx + 1];
-      const cost = TIER_CONFIG[targetStack.tier]?.mergeCost;
-      if (!nextTier || !cost || state.points < cost) return;
-
-      state.points -= cost;
-      const baseGem = equippedIdx !== -1 ? targetStack : consumeOneFromInventoryStack(targetId);
-      const fodderGem = consumeOneFromInventoryStack(fodderId);
-      if (!baseGem || !fodderGem) return;
-
-      baseGem.tier = nextTier;
-      if (isGemNegative(fodderGem) && !isGemNegative(baseGem)) {
-        baseGem.effects.push('NEGATIVE');
-        if (equippedIdx !== -1) reconcilePedestalSlots();
-      }
-      if (fodderGem.mutation === 'RAINBOW' || (fodderGem.mutation === 'GOLD' && baseGem.mutation === 'NORMAL')) {
-        baseGem.mutation = fodderGem.mutation;
-      }
-
-      if (equippedIdx === -1) addGemToInventory(baseGem, 1);
-      else recordGemDiscovery(baseGem);
-      applyInventoryCheckboxSort();
-
-      showBanner(`Fused ${GEM_DEF_MAP[baseGem.typeId].name} to Tier ${nextTier}!`);
-      closeRefineModal();
-      renderAll(false);
-    }
-
-    function mergeAllFreeInventoryGems() {
-      let mergedCount = 0;
-      let keepGoing = true;
-      while (keepGoing) {
-        keepGoing = false;
-        for (let i = 0; i < state.gemInventory.length; i++) {
-          const base = state.gemInventory[i];
-          const tierIdx = GEM_TIER_INDEX[base.tier] || 0;
-          const nextTier = GEM_TIERS[tierIdx + 1];
-          const tierCfg = TIER_CONFIG[base.tier];
-          const reqCopies = tierCfg?.reqCopies || 2;
-          if (!nextTier || !tierCfg?.mergeCost || state.points < tierCfg.mergeCost) continue;
-
-          // Fast path: merge within the same stack if count >= reqCopies
-          const stackCount = base.count || 1;
-          if (stackCount >= reqCopies) {
-            const affordableFusions = Math.min(
-              Math.floor(stackCount / reqCopies),
-              Math.floor(state.points / tierCfg.mergeCost)
-            );
-            if (affordableFusions > 0) {
-              state.points -= affordableFusions * tierCfg.mergeCost;
-              const remainder = stackCount - affordableFusions * reqCopies;
-              if (remainder > 0) {
-                base.count = remainder;
-              } else {
-                state.gemInventory.splice(i, 1);
-              }
-              addGemToInventory({
-                id: `gem_${uidCounter++}`,
-                typeId: base.typeId,
-                tier: nextTier,
-                effects: base.effects.slice(),
-                mutation: base.mutation,
-                count: 1
-              }, affordableFusions);
-              mergedCount += affordableFusions;
-              keepGoing = true;
-              break;
-            }
-          }
-
-          // Cross-stack merge for compatible stacks (different type/mutation/negative in same class/tier/shiny)
-          const totalFodder = getCompatibleFodderUnits(base);
-          const reqFodder = Math.max(1, reqCopies - 1);
-          if (totalFodder >= reqFodder) {
-            state.points -= tierCfg.mergeCost;
-            const singleBase = consumeOneFromInventoryStack(base.id);
-            const matches = state.gemInventory.filter(cand => areGemsCompatibleForFusion(singleBase, cand));
-            const samples = consumeUnitsFromOrderedStacks(matches, reqFodder);
-            singleBase.tier = nextTier;
-            samples.forEach(({ stack }) => {
-              if (isGemNegative(stack) && !isGemNegative(singleBase)) singleBase.effects.push('NEGATIVE');
-              if (stack.mutation === 'RAINBOW' || (stack.mutation === 'GOLD' && singleBase.mutation === 'NORMAL')) {
-                singleBase.mutation = stack.mutation;
-              }
-            });
-            addGemToInventory(singleBase, 1);
-            mergedCount += 1;
-            keepGoing = true;
-            break;
-          }
-        }
-      }
-      applyInventoryCheckboxSort();
-      showBanner(mergedCount > 0 ? `Auto-fused ${formatDisplayNumber(mergedCount)} compatible gemstone group(s)!` : 'No affordable compatible stored gemstone groups to fuse.');
-      renderAll(false);
-    }
-
-    // ==================== MUTATION FORGE (STACK-AWARE) ====================
-    function setMutationCraftMode(mode) {
-      state.ui.forge.mode = mode;
-      state.ui.forge.selectedIds.clear();
-      renderSacrificeAltarView();
-    }
-
-    function clearMutationCraftSelection() {
-      state.ui.forge.selectedIds.clear();
-      renderSacrificeAltarView();
-    }
-
-    function updateForgeFilters() {
-      state.ui.forge.classFilter = document.getElementById('forgeFilterClass').value;
-      state.ui.forge.typeFilter = document.getElementById('forgeFilterType').value;
-      state.ui.forge.tierFilter = document.getElementById('forgeFilterTier').value;
-      const effSet = new Set();
-      if (document.getElementById('chkForgeEffectShiny')?.checked) effSet.add('SHINY');
-      if (document.getElementById('chkForgeEffectNegative')?.checked) effSet.add('NEGATIVE');
-      if (document.getElementById('chkForgeEffectNone')?.checked) effSet.add('NONE');
-      state.ui.forge.effects = effSet;
-      state.ui.forge.sortBy = document.getElementById('forgeSortBy').value;
-      renderSacrificeAltarView();
-    }
-
-    function resetForgeFilters() {
-      state.ui.forge.classFilter = 'ALL';
-      state.ui.forge.typeFilter = 'ALL';
-      state.ui.forge.tierFilter = 'ALL';
-      state.ui.forge.effects = new Set();
-      state.ui.forge.sortBy = 'RARITY';
-      renderSacrificeAltarView();
-    }
-
-    function getForgeCandidates() {
-      const f = state.ui.forge;
-      const requiredMutation = f.mode === 'GOLD' ? 'NORMAL' : 'GOLD';
-      const list = state.gemInventory.filter(g => {
-        if (g.mutation !== requiredMutation) return false;
-        if (f.classFilter !== 'ALL' && GEM_DEF_MAP[g.typeId].gemClass !== f.classFilter) return false;
-        if (f.typeFilter !== 'ALL' && g.typeId !== f.typeFilter) return false;
-        if (f.tierFilter !== 'ALL' && g.tier !== f.tierFilter) return false;
-        if (f.effects && f.effects.size > 0) {
-          if (f.effects.has('SHINY') && !isGemShiny(g)) return false;
-          if (f.effects.has('NEGATIVE') && !isGemNegative(g)) return false;
-          if (f.effects.has('NONE') && (isGemShiny(g) || isGemNegative(g))) return false;
-        }
-        return true;
-      });
-
-      list.sort((a, b) => {
-        if (f.sortBy === 'TIER') {
-          return (GEM_TIER_INDEX[b.tier] || 0) - (GEM_TIER_INDEX[a.tier] || 0);
-        }
-        if (f.sortBy === 'TYPE') {
-          return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
-        }
-        return GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
-      });
-      return list;
-    }
-
-    function toggleForgeCandidate(gemId) {
-      const maxReq = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
-      if (state.ui.forge.selectedIds.has(gemId)) {
-        state.ui.forge.selectedIds.delete(gemId);
-      } else {
-        if (state.ui.forge.selectedIds.size >= maxReq) {
-          showBanner(`Maximum ${maxReq} gemstones can be sacrificed at once.`);
-          return;
-        }
-        state.ui.forge.selectedIds.add(gemId);
-      }
-      renderSacrificeAltarView();
-    }
-
-    function autoFillMutationCraft() {
-      const maxReq = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
-      const candidates = getForgeCandidates();
-      state.ui.forge.selectedIds.clear();
-      candidates.slice(0, maxReq).forEach(g => state.ui.forge.selectedIds.add(g.id));
-      renderSacrificeAltarView();
-    }
-
-    function craftMutatedGemFromList(sacrificedGems, targetMutation) {
-      const total = sacrificedGems.length;
-      const picked = sacrificedGems[Math.floor(Math.random() * total)];
-      const highestTierIdx = Math.max(...sacrificedGems.map(g => GEM_TIER_INDEX[g.tier] || 0));
-      const shinyCount = sacrificedGems.filter(g => isGemShiny(g)).length;
-      const negCount = sacrificedGems.filter(g => isGemNegative(g)).length;
-      const effects = [];
-      if (Math.random() < shinyCount / total) effects.push('SHINY');
-      if (Math.random() < negCount / total) effects.push('NEGATIVE');
-
-      return {
-        id: `gem_${uidCounter++}`,
-        typeId: picked.typeId,
-        tier: GEM_TIERS[Math.max(0, highestTierIdx)],
-        effects,
-        mutation: targetMutation,
-        count: 1
-      };
-    }
-
-    function craftMutatedGemFromSamples(samples, totalUnits, targetMutation) {
-      let rPick = Math.random() * totalUnits;
-      let pickedStack = samples[0].stack;
-      let highestTierIdx = 0;
-      let shinyUnits = 0;
-      let negUnits = 0;
-
-      for (let i = 0; i < samples.length; i++) {
-        const { stack, take } = samples[i];
-        if (rPick > 0) {
-          rPick -= take;
-          if (rPick <= 0) pickedStack = stack;
-        }
-        const tIdx = GEM_TIER_INDEX[stack.tier] || 0;
-        if (tIdx > highestTierIdx) highestTierIdx = tIdx;
-        if (isGemShiny(stack)) shinyUnits += take;
-        if (isGemNegative(stack)) negUnits += take;
-      }
-
-      const effects = [];
-      if (Math.random() < shinyUnits / totalUnits) effects.push('SHINY');
-      if (Math.random() < negUnits / totalUnits) effects.push('NEGATIVE');
-
-      return {
-        id: `gem_${uidCounter++}`,
-        typeId: pickedStack.typeId,
-        tier: GEM_TIERS[Math.max(0, highestTierIdx)],
-        effects,
-        mutation: targetMutation,
-        count: 1
-      };
-    }
-
-    function renderSacrificeAltarView() {
-      const totalBatches = getTotalAvailableClassSacrificeBatches();
-      const sacAllBtn = document.getElementById('btnSacrificeAllClasses');
-      if (sacAllBtn) {
-        sacAllBtn.textContent = `🔥 Sacrifice All Classes (${formatDisplayNumber(totalBatches)})`;
-        sacAllBtn.disabled = totalBatches === 0;
-      }
-
-      const classGrid = document.getElementById('classSacrificeGrid');
-      if (classGrid) {
-        let cardsHtml = '';
-        for (let i = 0; i < GEM_CLASS_ORDER.length - 1; i++) {
-          const clsKey = GEM_CLASS_ORDER[i];
-          const nextClsKey = GEM_CLASS_ORDER[i + 1];
-          const clsMeta = GEM_CLASS_META[clsKey];
-          const nextClsMeta = GEM_CLASS_META[nextClsKey];
-          const nextUnlocked = isGemClassUnlocked(nextClsKey);
-          const count = getClassTotalAvailableCount(clsKey);
-          const batches = nextUnlocked ? Math.floor(count / CLASS_SACRIFICE_REQ) : 0;
-          const progressPct = Math.min(100, Math.round((count / CLASS_SACRIFICE_REQ) * 100));
-
-          cardsHtml += `
-            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${clsMeta.badgeClass}">${clsMeta.label}</span>
-                    <span class="text-slate-500 text-xs font-bold">→</span>
-                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${nextClsMeta.badgeClass}">${nextClsMeta.label}</span>
-                  </div>
-                  <span class="text-xs font-extrabold ${batches > 0 ? 'text-emerald-400' : 'text-slate-400'}">${formatDisplayNumber(count)} / ${CLASS_SACRIFICE_REQ}</span>
-                </div>
-
-                <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
-                  <div class="h-full transition-all ${batches > 0 ? 'bg-gradient-to-r from-amber-400 to-emerald-400' : 'bg-slate-600'}" style="width: ${progressPct}%"></div>
-                </div>
-
-                <div class="text-[11px] text-slate-400">
-                  ${!nextUnlocked
-                    ? `<span class="text-rose-300 font-semibold">🔒 Unlock ${nextClsMeta.label} Class in the Shop first.</span>`
-                    : batches > 0
-                    ? `Ready for <strong class="text-amber-300">${formatDisplayNumber(batches)}</strong> ${nextClsMeta.label} upgrade(s) (${formatDisplayNumber(batches * CLASS_SACRIFICE_REQ)} gems).`
-                    : `Need <strong class="text-slate-200">${CLASS_SACRIFICE_REQ - count}</strong> more stored ${clsMeta.label} gemstone(s).`}
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
-                <button onclick="sacrificeFiveOfClass('${clsKey}')" ${batches > 0 ? '' : 'disabled'}
-                  class="flex-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-35">
-                  🔥 Sacrifice 5
-                </button>
-                <button onclick="sacrificeAllOfClass('${clsKey}')" ${batches > 0 ? '' : 'disabled'}
-                  class="py-2 px-3 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/40 text-orange-200 font-bold text-xs cursor-pointer disabled:opacity-35">
-                  Sacrifice All (${formatDisplayNumber(batches)})
-                </button>
-              </div>
-            </div>
-          `;
-        }
-        classGrid.innerHTML = cardsHtml;
-      }
-
-      const f = state.ui.forge;
-      const isGoldMode = f.mode === 'GOLD';
-      const maxReq = isGoldMode ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
-
-      document.getElementById('forgeTabGoldBtn').className = isGoldMode
-        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
-        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
-      document.getElementById('forgeTabRainbowBtn').className = !isGoldMode
-        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-fuchsia-500 text-white cursor-pointer'
-        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
-
-      const invIds = new Set(state.gemInventory.map(g => g.id));
-      f.selectedIds.forEach(id => { if (!invIds.has(id)) f.selectedIds.delete(id); });
-
-      const selCount = f.selectedIds.size;
-      const pct = Math.min(100, Math.round((selCount / maxReq) * 100));
-      document.getElementById('forgeSuccessPercent').textContent = `${pct}%`;
-      document.getElementById('forgeSelectedCount').textContent = selCount;
-      document.getElementById('forgeReqCount').textContent = maxReq;
-
-      const selectedGems = state.gemInventory.filter(g => f.selectedIds.has(g.id));
-      if (selectedGems.length === 0) {
-        document.getElementById('forgeOutputOddsText').textContent = 'Select gemstones below to preview output type odds';
-      } else {
-        const counts = new Map();
-        selectedGems.forEach(g => counts.set(g.typeId, (counts.get(g.typeId) || 0) + 1));
-        const breakdown = Array.from(counts.entries())
-          .map(([tid, c]) => `${GEM_DEF_MAP[tid].name}: ${Math.round((c / selectedGems.length) * 100)}%`)
-          .join(' • ');
-        document.getElementById('forgeOutputOddsText').textContent = breakdown;
-      }
-
-      const requiredMutation = isGoldMode ? 'NORMAL' : 'GOLD';
-      const ownedTypes = Array.from(new Set(state.gemInventory.filter(g => g.mutation === requiredMutation).map(g => g.typeId)));
-      document.getElementById('forgeFilterClass').value = f.classFilter;
-      document.getElementById('forgeFilterType').innerHTML = `<option value="ALL">All Owned Types</option>` + ownedTypes.map(tid =>
-        `<option value="${tid}" ${f.typeFilter === tid ? 'selected' : ''}>${GEM_DEF_MAP[tid].name}</option>`
-      ).join('');
-      const fTierSel = document.getElementById('forgeFilterTier');
-      fTierSel.innerHTML = `<option value="ALL">All Tiers</option>` + getVisibleTiers().map(t => `<option value="${t}">Tier ${t}</option>`).join('');
-      fTierSel.value = f.tierFilter;
-      const chkFShiny = document.getElementById('chkForgeEffectShiny');
-      const chkFNeg = document.getElementById('chkForgeEffectNegative');
-      const chkFNone = document.getElementById('chkForgeEffectNone');
-      if (chkFShiny) chkFShiny.checked = f.effects.has('SHINY');
-      if (chkFNeg) chkFNeg.checked = f.effects.has('NEGATIVE');
-      if (chkFNone) chkFNone.checked = f.effects.has('NONE');
-      document.getElementById('forgeSortBy').value = f.sortBy;
-
-      const candidates = getForgeCandidates();
-      const grid = document.getElementById('forgeCandidatesGrid');
-      grid.innerHTML = candidates.length === 0
-        ? `<div class="col-span-full text-center text-xs text-slate-400 py-6">No matching ${isGoldMode ? 'Normal' : 'Golden'} gemstones in storage.</div>`
-        : candidates.map(g => {
-            const def = GEM_DEF_MAP[g.typeId];
-            const cls = GEM_CLASS_META[def.gemClass];
-            const isSel = f.selectedIds.has(g.id);
-            const qty = g.count || 1;
-            return `
-              <button onclick="toggleForgeCandidate('${g.id}')" class="rounded-xl border p-2.5 text-left transition cursor-pointer ${isSel ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400' : 'border-slate-800 bg-slate-900/90 hover:border-slate-600'}">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-bold text-white truncate">${def.icon} ${def.name} ${qty > 1 ? `<span class="text-amber-300">×${formatDisplayNumber(qty)}</span>` : ''}</span>
-                  <span class="text-[10px] font-extrabold text-amber-300">T-${g.tier}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-1 mt-1">
-                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${cls.badgeClass}">${cls.label}</span>
-                  ${isGemShiny(g) ? `<span class="text-[10px] text-cyan-300 font-bold">✨ Shiny</span>` : ''}
-                  ${isGemNegative(g) ? `<span class="text-[10px] text-purple-300 font-bold">🌑 Neg</span>` : ''}
-                </div>
-              </button>
-            `;
-          }).join('');
-
-      const execBtn = document.getElementById('btnExecuteForge');
-      execBtn.disabled = selCount === 0;
-      execBtn.textContent = isGoldMode ? `🪙 Forge Golden (${pct}%)` : `🌈 Forge Rainbow (${pct}%)`;
-    }
-
-    function executeMutationCraft() {
-      const f = state.ui.forge;
-      const isGoldMode = f.mode === 'GOLD';
-      const maxReq = isGoldMode ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
-      const selectedIds = Array.from(f.selectedIds);
-      if (selectedIds.length === 0) return;
-
-      const sacrificed = [];
-      for (let i = 0; i < selectedIds.length; i++) {
-        const unit = consumeOneFromInventoryStack(selectedIds[i]);
-        if (unit) sacrificed.push(unit);
-      }
-      f.selectedIds.clear();
-      if (sacrificed.length === 0) return;
-
-      const successChance = Math.min(1, sacrificed.length / maxReq);
-      if (Math.random() < successChance) {
-        const crafted = craftMutatedGemFromList(sacrificed, isGoldMode ? 'GOLD' : 'RAINBOW');
-        addGemToInventory(crafted, 1);
-        applyInventoryCheckboxSort();
-        showBanner(`🔥 Forged ${isGoldMode ? '🪙 Golden' : '🌈 Rainbow'} ${GEM_DEF_MAP[crafted.typeId].name} (Tier ${crafted.tier})!`);
-      } else {
-        showBanner(`💨 Mutation Forge failed (${Math.round(successChance * 100)}% chance) — sacrificed gemstones were consumed.`);
-      }
-      renderAll(false);
-    }
-
-    function sortGemsLowestValueFirst(gems) {
-      return gems.slice().sort((a, b) => {
-        const aSpecial = (isGemShiny(a) || isGemNegative(a)) ? 1 : 0;
-        const bSpecial = (isGemShiny(b) || isGemNegative(b)) ? 1 : 0;
-        if (aSpecial !== bSpecial) return aSpecial - bSpecial;
-        const aMut = a.mutation === 'RAINBOW' ? 2 : (a.mutation === 'GOLD' ? 1 : 0);
-        const bMut = b.mutation === 'RAINBOW' ? 2 : (b.mutation === 'GOLD' ? 1 : 0);
-        if (aMut !== bMut) return aMut - bMut;
-        const rankDiff = GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank;
-        if (rankDiff !== 0) return rankDiff;
-        return (GEM_TIER_INDEX[a.tier] || 0) - (GEM_TIER_INDEX[b.tier] || 0);
-      });
-    }
-
-    function mergeAllGoldInventoryGems() {
-      const req = getGoldCraftRequiredCount();
-      const normals = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'NORMAL'));
-      let totalNormalUnits = 0;
-      for (let i = 0; i < normals.length; i++) totalNormalUnits += (normals[i].count || 1);
-
-      const batches = Math.floor(totalNormalUnits / req);
-      if (batches <= 0) {
-        showBanner(`Need at least ${req} Normal stored gemstones to bulk-craft Golden.`);
-        return;
-      }
-
-      const totalUnits = batches * req;
-      const samples = consumeUnitsFromOrderedStacks(normals, totalUnits);
-      const craftedBatch = [];
-      for (let i = 0; i < batches; i++) {
-        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'GOLD'), quantity: 1 });
-      }
-      addGemsBatchToInventory(craftedBatch);
-      showBanner(`🪙 Bulk-forged ${formatDisplayNumber(batches)} Golden gemstone(s) from lowest-rarity materials!`);
-      renderAll(false);
-    }
-
-    function mergeAllRainbowInventoryGems() {
-      const req = getRainbowCraftRequiredCount();
-      const golds = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'GOLD'));
-      let totalGoldUnits = 0;
-      for (let i = 0; i < golds.length; i++) totalGoldUnits += (golds[i].count || 1);
-
-      const batches = Math.floor(totalGoldUnits / req);
-      if (batches <= 0) {
-        showBanner(`Need at least ${req} Golden stored gemstones to bulk-craft Rainbow.`);
-        return;
-      }
-
-      const totalUnits = batches * req;
-      const samples = consumeUnitsFromOrderedStacks(golds, totalUnits);
-      const craftedBatch = [];
-      for (let i = 0; i < batches; i++) {
-        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'RAINBOW'), quantity: 1 });
-      }
-      addGemsBatchToInventory(craftedBatch);
-      showBanner(`🌈 Bulk-forged ${formatDisplayNumber(batches)} Rainbow gemstone(s) from lowest-rarity materials!`);
-      renderAll(false);
-    }
-
-    // ==================== UPGRADE SHOP & HAND LEVELS ====================
-    function getShopPrices() {
-      const clsLvl = state.purchases.classUnlockLevel;
-      return {
-        hands: Math.round(2500 * Math.pow(2.2, state.purchases.hands)),
-        discards: Math.round(1200 * Math.pow(2.0, state.purchases.discards)),
-        handSize: Math.round(1800 * Math.pow(2.2, state.purchases.handSize)),
-        randomCard: 500,
-        classUnlock: clsLvl < CLASS_UNLOCK_COSTS.length ? CLASS_UNLOCK_COSTS[clsLvl] : null,
-        shinyChance: Math.round(6000 * Math.pow(3.6, state.purchases.shinyChance)),
-        negativeChance: 1000000000,
-        goldChance: Math.round(20000 * Math.pow(4.2, state.purchases.goldChance)),
-        rainbowChance: Math.round(75000 * Math.pow(5.0, state.purchases.rainbowChance)),
-        goldCraftReq: Math.round(15000 * Math.pow(4.0, state.purchases.goldCraftReq)),
-        rainbowCraftReq: Math.round(50000 * Math.pow(4.8, state.purchases.rainbowCraftReq))
-      };
-    }
-
-    function buyShopUpgrade(key) {
-      if (state.isRoundActive) return;
-      const p = getShopPrices();
-      const cost = p[key];
-      if (!cost || state.points < cost) return;
-
-      if (key === 'classUnlock' && state.purchases.classUnlockLevel < LOCKABLE_CLASS_SEQUENCE.length) {
-        state.points -= cost;
-        const unlockedClass = LOCKABLE_CLASS_SEQUENCE[state.purchases.classUnlockLevel];
-        state.purchases.classUnlockLevel += 1;
-        state.discovery.classes.add(unlockedClass);
-        GEM_DROP_TABLE_CACHE.clear();
-        showBanner(`Unlocked ${GEM_CLASS_META[unlockedClass].label} Gemstones!`);
-      } else if (key === 'hands' && state.maxHandsPerRound < MAX_HANDS_CAP) {
-        state.points -= cost;
-        state.purchases.hands += 1;
-        state.maxHandsPerRound = Math.min(MAX_HANDS_CAP, state.maxHandsPerRound + 1);
-        state.activeHandsPerRound = Math.min(MAX_HANDS_CAP, state.activeHandsPerRound + 1);
-        state.handsRemaining = Math.min(MAX_HANDS_CAP, state.handsRemaining + 1);
-        showBanner(`Upgraded Max Hands to ${state.maxHandsPerRound} / ${MAX_HANDS_CAP}!`);
-      } else if (key === 'discards' && state.maxDiscardsPerHand < MAX_DISCARDS_CAP) {
-        state.points -= cost;
-        state.purchases.discards += 1;
-        state.maxDiscardsPerHand = Math.min(MAX_DISCARDS_CAP, state.maxDiscardsPerHand + 1);
-        state.activeDiscardsPerHand = Math.min(MAX_DISCARDS_CAP, state.activeDiscardsPerHand + 1);
-        state.discardsRemaining = Math.min(MAX_DISCARDS_CAP, state.discardsRemaining + 1);
-        showBanner(`Upgraded Max Discards to ${state.maxDiscardsPerHand} / ${MAX_DISCARDS_CAP}!`);
-      } else if (key === 'handSize' && state.handSize < 10) {
-        state.points -= cost;
-        state.purchases.handSize += 1;
-        state.handSize += 1;
-        drawCardsToFillHand();
-        showBanner(`Upgraded Hand Size to ${state.handSize} cards!`);
-      } else if (key === 'randomCard') {
-        state.points -= cost;
-        const offer = state.shopRandomCardOffer || rollShopRandomCardOffer();
-        const newCard = {
-          id: `card_${uidCounter++}`,
-          rankCode: offer.rankCode,
-          rankName: offer.rankName,
-          value: offer.value,
-          suit: offer.suit,
-          symbol: offer.symbol,
-          isWild: Boolean(offer.isWild),
-          isCrystal: Boolean(offer.isCrystal),
-          enhancements: Array.isArray(offer.enhancements) ? offer.enhancements.slice() : [],
-          editions: Array.isArray(offer.editions) ? offer.editions.slice() : []
-        };
-        if (newCard.isWild) state.discovery.cardModifiers.add('WILD');
-        if (newCard.isCrystal) state.discovery.cardModifiers.add('CRYSTAL');
-        newCard.enhancements.forEach(e => state.discovery.cardModifiers.add(e));
-        newCard.editions.forEach(ed => state.discovery.cardModifiers.add(ed));
-        newCard.image = createCardSvg(newCard);
-        state.fullDeck.push(newCard);
-        state.drawShoe = shuffle([...state.drawShoe, newCard]);
-        state.shopRandomCardOffer = rollShopRandomCardOffer(offer.rankCode, offer.suit);
-        showBanner(`Added ${getCardTitle(newCard)} to your deck!`);
-      } else if (key === 'shinyChance' && state.purchases.shinyChance < 9) {
-        state.points -= cost;
-        state.purchases.shinyChance += 1;
-        showBanner(`Upgraded Shiny Effect rate to ${formatGemNumber(getShinyChance() * 100)}%!`);
-      } else if (key === 'negativeChance' && state.purchases.negativeChance < 1) {
-        state.points -= cost;
-        state.purchases.negativeChance = 1;
-        showBanner(`Upgraded Negative Effect creation rate to ${state.rebirth.upgrades.doubleNegative ? '1/500' : '1/1000'}!`);
-      } else if (key === 'goldChance' && state.purchases.goldChance < 9) {
-        state.points -= cost;
-        state.purchases.goldChance += 1;
-        showBanner(`Upgraded Golden Mutation rate to ${Math.round(getGoldMutationChance() * 100)}%!`);
-      } else if (key === 'rainbowChance' && state.purchases.rainbowChance < 4) {
-        state.points -= cost;
-        state.purchases.rainbowChance += 1;
-        showBanner(`Upgraded Rainbow Mutation rate to ${Math.round(getRainbowMutationChance() * 100)}%!`);
-      } else if (key === 'goldCraftReq' && state.purchases.goldCraftReq < 6) {
-        state.points -= cost;
-        state.purchases.goldCraftReq += 1;
-        showBanner(`Reduced Golden Craft requirement to ${getGoldCraftRequiredCount()} gemstones!`);
-      } else if (key === 'rainbowCraftReq' && state.purchases.rainbowCraftReq < 6) {
-        state.points -= cost;
-        state.purchases.rainbowCraftReq += 1;
-        showBanner(`Reduced Rainbow Craft requirement to ${getRainbowCraftRequiredCount()} gemstones!`);
-      }
-      renderAll(false);
+    function loadMoreRosterCards() {
+      state.ui.rosterRenderLimit = (state.ui.rosterRenderLimit || DECK_GRID_RENDER_LIMIT) + DECK_GRID_RENDER_LIMIT;
+      renderRosterTab();
     }
 
     function toggleCardBulkSelectMode() {
       state.ui.cardBulkSelectMode = !state.ui.cardBulkSelectMode;
-      if (!state.ui.cardBulkSelectMode) state.ui.cardBulkSelectedIds.clear();
+      state.ui.cardBulkSelectedIds.clear();
       renderRosterTab();
     }
 
@@ -3684,7 +2803,6 @@
         if (count > 0) showBanner(`Changed suit to ${sMeta.name} on ${count} card(s)!`);
       } else if (action === 'DELETE') {
         let count = 0;
-        let handModified = false;
         const deletedIds = new Set();
         for (const card of selectedCards) {
           if (state.fullDeck.length - deletedIds.size <= 1 || state.points < 200) break;
@@ -3701,13 +2819,646 @@
           state.discardPile = state.discardPile.filter(c => !deletedIds.has(c.id));
           const prevHandLen = state.hand.length;
           state.hand = state.hand.filter(c => !deletedIds.has(c.id));
-          if (state.hand.length !== prevHandLen) handModified = true;
+          if (state.hand.length !== prevHandLen) {
+            state.selectedIndices.clear();
+            drawCardsToFillHand();
+          }
+          showBanner(`Destroyed ${count} card(s) from your deck!`);
         }
-        if (handModified) {
-          state.selectedIndices.clear();
-          drawCardsToFillHand();
+      }
+      renderAll(false);
+    }
+
+    function switchGemSubTab(sub) {
+      state.ui.gemSubTab = sub;
+      renderGemstonesTab();
+    }
+
+    function onInventorySortCheckboxChange(mode, checked) {
+      if (mode === 'RARITY') state.ui.invSort.byRarity = checked;
+      else if (mode === 'TIER') state.ui.invSort.byTier = checked;
+      applyInventoryCheckboxSort();
+      renderGemstonesTab();
+    }
+
+    function applyInventoryCheckboxSort() {
+      const { byRarity, byTier } = state.ui.invSort;
+      if (!byRarity && !byTier) return;
+      state.gemInventory.sort((a, b) => {
+        if (byRarity) {
+          const rDiff = GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
+          if (rDiff !== 0) return rDiff;
         }
-        if (count > 0) showBanner(`Destroyed ${count} card(s) from your deck!`);
+        if (byTier) {
+          const tDiff = (GEM_TIER_INDEX[b.tier] || 0) - (GEM_TIER_INDEX[a.tier] || 0);
+          if (tDiff !== 0) return tDiff;
+        }
+        return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
+      });
+    }
+
+    function getNextGemClass(gemClass) {
+      const idx = GEM_CLASS_ORDER.indexOf(gemClass);
+      return idx >= 0 && idx < GEM_CLASS_ORDER.length - 1 ? GEM_CLASS_ORDER[idx + 1] : null;
+    }
+
+    function getClassTotalAvailableCount(gemClass) {
+      let total = 0;
+      for (const g of state.gemInventory) {
+        if (GEM_DEF_MAP[g.typeId].gemClass === gemClass) total += (g.count || 1);
+      }
+      return total;
+    }
+
+    function sortGemsLowestValueFirst(list) {
+      return list.slice().sort((a, b) => {
+        const specA = (isGemShiny(a) ? 2 : 0) + (isGemNegative(a) ? 4 : 0) + (a.mutation !== 'NORMAL' ? 8 : 0);
+        const specB = (isGemShiny(b) ? 2 : 0) + (isGemNegative(b) ? 4 : 0) + (b.mutation !== 'NORMAL' ? 8 : 0);
+        if (specA !== specB) return specA - specB;
+        const rDiff = GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank;
+        if (rDiff !== 0) return rDiff;
+        return (GEM_TIER_INDEX[a.tier] || 0) - (GEM_TIER_INDEX[b.tier] || 0);
+      });
+    }
+
+    function getClassSacrificeCandidates(gemClass) {
+      return sortGemsLowestValueFirst(state.gemInventory.filter(g => GEM_DEF_MAP[g.typeId].gemClass === gemClass));
+    }
+
+    function forgeNextClassGemFromSamples(samples, totalUnits, nextClass) {
+      const pool = GEMS_BY_CLASS[nextClass] || GEMS_BY_CLASS.COMMON;
+      const chosenDef = pool[Math.floor(Math.random() * pool.length)];
+      let shinyWeight = 0;
+      let negWeight = 0;
+      let goldWeight = 0;
+      let rainbowWeight = 0;
+      for (const s of samples) {
+        if (isGemShiny(s.stack)) shinyWeight += s.take;
+        if (isGemNegative(s.stack)) negWeight += s.take;
+        if (s.stack.mutation === 'GOLD') goldWeight += s.take;
+        if (s.stack.mutation === 'RAINBOW') rainbowWeight += s.take;
+      }
+      const effects = [];
+      if (Math.random() < (shinyWeight / Math.max(1, totalUnits))) effects.push('SHINY');
+      if (Math.random() < (negWeight / Math.max(1, totalUnits))) effects.push('NEGATIVE');
+      let mutation = 'NORMAL';
+      if (Math.random() < (rainbowWeight / Math.max(1, totalUnits))) mutation = 'RAINBOW';
+      else if (Math.random() < (goldWeight / Math.max(1, totalUnits))) mutation = 'GOLD';
+      return { id: `gem_${uidCounter++}`, typeId: chosenDef.id, tier: 'F', effects, mutation, count: 1 };
+    }
+
+    function sacrificeOneBatchOfClass(gemClass) {
+      const nextClass = getNextGemClass(gemClass);
+      if (!nextClass) return;
+      if (getClassTotalAvailableCount(gemClass) < CLASS_SACRIFICE_REQ) return;
+      const candidates = getClassSacrificeCandidates(gemClass);
+      const samples = consumeUnitsFromOrderedStacks(candidates, CLASS_SACRIFICE_REQ);
+      const crafted = forgeNextClassGemFromSamples(samples, CLASS_SACRIFICE_REQ, nextClass);
+      addGemToInventory(crafted, 1);
+      applyInventoryCheckboxSort();
+      showBanner(`🔥 Sacrificed 5 ${GEM_CLASS_META[gemClass].label} gemstones → Forged [${GEM_CLASS_META[nextClass].label}] ${GEM_DEF_MAP[crafted.typeId].name}!`);
+      renderAll(false);
+    }
+
+    function sacrificeAllOfClass(gemClass) {
+      const nextClass = getNextGemClass(gemClass);
+      if (!nextClass) return;
+      const totalAvail = getClassTotalAvailableCount(gemClass);
+      const batches = Math.floor(totalAvail / CLASS_SACRIFICE_REQ);
+      if (batches <= 0) return;
+      const candidates = getClassSacrificeCandidates(gemClass);
+      const totalUnits = batches * CLASS_SACRIFICE_REQ;
+      const samples = consumeUnitsFromOrderedStacks(candidates, totalUnits);
+      const craftedBatch = [];
+      for (let i = 0; i < batches; i++) {
+        craftedBatch.push({ gem: forgeNextClassGemFromSamples(samples, totalUnits, nextClass), quantity: 1 });
+      }
+      addGemsBatchToInventory(craftedBatch, true);
+      applyInventoryCheckboxSort();
+      showBanner(`🔥 Sacrificed ${formatDisplayNumber(totalUnits)} ${GEM_CLASS_META[gemClass].label} → Forged ${formatDisplayNumber(batches)} ${GEM_CLASS_META[nextClass].label} gemstone(s)!`);
+      renderAll(false);
+    }
+
+    function getTotalAvailableClassSacrificeBatches() {
+      let total = 0;
+      for (let i = 0; i < GEM_CLASS_ORDER.length - 1; i++) {
+        total += Math.floor(getClassTotalAvailableCount(GEM_CLASS_ORDER[i]) / CLASS_SACRIFICE_REQ);
+      }
+      return total;
+    }
+
+    function sacrificeAllClasses() {
+      let totalCrafted = 0;
+      const summaryParts = [];
+      const craftedBatch = [];
+      for (let i = 0; i < GEM_CLASS_ORDER.length - 1; i++) {
+        const cls = GEM_CLASS_ORDER[i];
+        const nextCls = GEM_CLASS_ORDER[i + 1];
+        const batches = Math.floor(getClassTotalAvailableCount(cls) / CLASS_SACRIFICE_REQ);
+        if (batches > 0) {
+          const candidates = getClassSacrificeCandidates(cls);
+          const totalUnits = batches * CLASS_SACRIFICE_REQ;
+          const samples = consumeUnitsFromOrderedStacks(candidates, totalUnits);
+          for (let b = 0; b < batches; b++) {
+            craftedBatch.push({ gem: forgeNextClassGemFromSamples(samples, totalUnits, nextCls), quantity: 1 });
+          }
+          totalCrafted += batches;
+          summaryParts.push(`${formatDisplayNumber(batches)} ${GEM_CLASS_META[nextCls].label}`);
+        }
+      }
+      if (totalCrafted === 0) return;
+      addGemsBatchToInventory(craftedBatch, true);
+      applyInventoryCheckboxSort();
+      showBanner(`🔥 Sacrificed all eligible classes → Forged ${summaryParts.join(', ')}!`);
+      renderAll(false);
+    }
+
+    function craftMutatedGemFromSamples(samples, totalUnits, targetMutation) {
+      let roll = Math.random() * Math.max(1, totalUnits);
+      let picked = samples[0].stack;
+      for (const s of samples) {
+        roll -= s.take;
+        if (roll <= 0) {
+          picked = s.stack;
+          break;
+        }
+      }
+      return {
+        id: `gem_${uidCounter++}`,
+        typeId: picked.typeId,
+        tier: picked.tier,
+        effects: picked.effects.slice(),
+        mutation: targetMutation,
+        count: 1
+      };
+    }
+
+    function mergeAllFreeInventoryGems() {
+      let mergesDone = 0;
+      let progress = true;
+      while (progress) {
+        progress = false;
+        for (let i = 0; i < state.gemInventory.length; i++) {
+          const stack = state.gemInventory[i];
+          const tierIdx = GEM_TIER_INDEX[stack.tier];
+          if (tierIdx === undefined || tierIdx >= GEM_TIERS.length - 1) continue;
+          const cfg = TIER_CONFIG[stack.tier];
+          const req = cfg.reqCopies || 2;
+          const cost = cfg.mergeCost || 0;
+          const avail = stack.count || 1;
+          const maxByCopies = Math.floor(avail / req);
+          const maxByPts = cost > 0 ? Math.floor(state.points / cost) : maxByCopies;
+          const batches = Math.min(maxByCopies, maxByPts);
+          if (batches > 0) {
+            state.points -= batches * cost;
+            stack.count = avail - batches * req;
+            if (stack.count <= 0) state.gemInventory.splice(i, 1);
+            const nextTier = GEM_TIERS[tierIdx + 1];
+            addGemToInventory({
+              id: `gem_${uidCounter++}`,
+              typeId: stack.typeId,
+              tier: nextTier,
+              effects: stack.effects.slice(),
+              mutation: stack.mutation,
+              count: batches
+            }, batches);
+            mergesDone += batches;
+            progress = true;
+            break;
+          }
+        }
+      }
+      applyInventoryCheckboxSort();
+      showBanner(mergesDone > 0 ? `⚡ Merged ${formatDisplayNumber(mergesDone)} gemstone tier(s)!` : 'No affordable compatible gemstone stacks to merge.');
+      renderAll(false);
+    }
+
+    function mergeAllGoldInventoryGems() {
+      const req = getGoldCraftRequiredCount();
+      const normals = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'NORMAL'));
+      const totalNormalUnits = normals.reduce((sum, g) => sum + (g.count || 1), 0);
+      const batches = Math.floor(totalNormalUnits / req);
+      if (batches <= 0) {
+        showBanner(`Need at least ${req} Normal stored gemstones to bulk-craft Golden.`);
+        return;
+      }
+      const totalUnits = batches * req;
+      const samples = consumeUnitsFromOrderedStacks(normals, totalUnits);
+      const craftedBatch = [];
+      for (let i = 0; i < batches; i++) {
+        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'GOLD'), quantity: 1 });
+      }
+      addGemsBatchToInventory(craftedBatch, true);
+      applyInventoryCheckboxSort();
+      showBanner(`🪙 Bulk-forged ${formatDisplayNumber(batches)} Golden gemstone(s)!`);
+      renderAll(false);
+    }
+
+    function mergeAllRainbowInventoryGems() {
+      const req = getRainbowCraftRequiredCount();
+      const golds = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'GOLD'));
+      const totalGoldUnits = golds.reduce((sum, g) => sum + (g.count || 1), 0);
+      const batches = Math.floor(totalGoldUnits / req);
+      if (batches <= 0) {
+        showBanner(`Need at least ${req} Golden stored gemstones to bulk-craft Rainbow.`);
+        return;
+      }
+      const totalUnits = batches * req;
+      const samples = consumeUnitsFromOrderedStacks(golds, totalUnits);
+      const craftedBatch = [];
+      for (let i = 0; i < batches; i++) {
+        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'RAINBOW'), quantity: 1 });
+      }
+      addGemsBatchToInventory(craftedBatch, true);
+      applyInventoryCheckboxSort();
+      showBanner(`🌈 Bulk-forged ${formatDisplayNumber(batches)} Rainbow gemstone(s)!`);
+      renderAll(false);
+    }
+
+    function setMutationCraftMode(mode) {
+      state.ui.forge.mode = mode;
+      state.ui.forge.selectedIds.clear();
+      renderSacrificeAltarView();
+    }
+
+    function updateForgeFilters() {
+      state.ui.forge.classFilter = document.getElementById('forgeFilterClass').value;
+      state.ui.forge.typeFilter = document.getElementById('forgeFilterType').value;
+      state.ui.forge.tierFilter = document.getElementById('forgeFilterTier').value;
+      const eff = new Set();
+      if (document.getElementById('chkForgeEffectShiny')?.checked) eff.add('SHINY');
+      if (document.getElementById('chkForgeEffectNegative')?.checked) eff.add('NEGATIVE');
+      if (document.getElementById('chkForgeEffectNone')?.checked) eff.add('NONE');
+      state.ui.forge.effects = eff;
+      state.ui.forge.sortBy = document.getElementById('forgeSortBy').value;
+      renderSacrificeAltarView();
+    }
+
+    function resetForgeFilters() {
+      state.ui.forge.classFilter = 'ALL';
+      state.ui.forge.typeFilter = 'ALL';
+      state.ui.forge.tierFilter = 'ALL';
+      state.ui.forge.effects = new Set();
+      state.ui.forge.sortBy = 'RARITY';
+      renderSacrificeAltarView();
+    }
+
+    function getFilteredForgeCandidates() {
+      const f = state.ui.forge;
+      const reqMut = f.mode === 'GOLD' ? 'NORMAL' : 'GOLD';
+      return state.gemInventory
+        .filter(g => {
+          if (g.mutation !== reqMut) return false;
+          if (f.classFilter !== 'ALL' && GEM_DEF_MAP[g.typeId].gemClass !== f.classFilter) return false;
+          if (f.typeFilter !== 'ALL' && g.typeId !== f.typeFilter) return false;
+          if (f.tierFilter !== 'ALL' && g.tier !== f.tierFilter) return false;
+          if (f.effects.size > 0) {
+            if (f.effects.has('SHINY') && !isGemShiny(g)) return false;
+            if (f.effects.has('NEGATIVE') && !isGemNegative(g)) return false;
+            if (f.effects.has('NONE') && (isGemShiny(g) || isGemNegative(g))) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (f.sortBy === 'TIER') return (GEM_TIER_INDEX[b.tier] || 0) - (GEM_TIER_INDEX[a.tier] || 0);
+          if (f.sortBy === 'TYPE') return GEM_DEF_MAP[a.typeId].name.localeCompare(GEM_DEF_MAP[b.typeId].name);
+          return GEM_CLASS_META[GEM_DEF_MAP[b.typeId].gemClass].rank - GEM_CLASS_META[GEM_DEF_MAP[a.typeId].gemClass].rank;
+        });
+    }
+
+    function toggleForgeCandidate(gemId) {
+      const req = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      if (state.ui.forge.selectedIds.has(gemId)) {
+        state.ui.forge.selectedIds.delete(gemId);
+      } else if (state.ui.forge.selectedIds.size < req) {
+        state.ui.forge.selectedIds.add(gemId);
+      }
+      renderSacrificeAltarView();
+    }
+
+    function autoFillMutationCraft() {
+      const req = state.ui.forge.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      const candidates = getFilteredForgeCandidates();
+      state.ui.forge.selectedIds.clear();
+      for (const g of candidates) {
+        if (state.ui.forge.selectedIds.size >= req) break;
+        state.ui.forge.selectedIds.add(g.id);
+      }
+      renderSacrificeAltarView();
+    }
+
+    function clearMutationCraftSelection() {
+      state.ui.forge.selectedIds.clear();
+      renderSacrificeAltarView();
+    }
+
+    function executeMutationCraft() {
+      const mode = state.ui.forge.mode;
+      const req = mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      const selectedStacks = state.gemInventory.filter(g => state.ui.forge.selectedIds.has(g.id));
+      if (selectedStacks.length === 0) return;
+      const samples = [];
+      for (const st of selectedStacks) {
+        const one = consumeOneFromInventoryStack(st.id);
+        if (one) samples.push({ stack: one, take: 1 });
+      }
+      state.ui.forge.selectedIds.clear();
+      const chance = Math.min(1, samples.length / req);
+      if (Math.random() < chance) {
+        const crafted = craftMutatedGemFromSamples(samples, samples.length, mode);
+        addGemToInventory(crafted, 1);
+        applyInventoryCheckboxSort();
+        showBanner(`🔥 Forged ${mode === 'GOLD' ? '🪙 Golden' : '🌈 Rainbow'} ${GEM_DEF_MAP[crafted.typeId].name}!`);
+      } else {
+        showBanner(`💨 Mutation forge failed (${Math.round(chance * 100)}% chance). Materials consumed.`);
+      }
+      renderAll(false);
+    }
+
+    function renderSacrificeAltarView() {
+      const totalBatches = getTotalAvailableClassSacrificeBatches();
+      const sacAllBtn = document.getElementById('btnSacrificeAllClasses');
+      if (sacAllBtn) {
+        sacAllBtn.textContent = `🔥 Sacrifice All Classes (${formatDisplayNumber(totalBatches)})`;
+        sacAllBtn.disabled = totalBatches === 0;
+      }
+
+      const classGrid = document.getElementById('classSacrificeGrid');
+      if (classGrid) {
+        classGrid.innerHTML = GEM_CLASS_ORDER.slice(0, -1).map(cls => {
+          const nextCls = getNextGemClass(cls);
+          const avail = getClassTotalAvailableCount(cls);
+          const batches = Math.floor(avail / CLASS_SACRIFICE_REQ);
+          return `
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${GEM_CLASS_META[cls].badgeClass}">${GEM_CLASS_META[cls].label}</span>
+                <span class="text-xs text-slate-400">→</span>
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${GEM_CLASS_META[nextCls].badgeClass}">${GEM_CLASS_META[nextCls].label}</span>
+              </div>
+              <div class="text-xs text-slate-300">Stored: <strong class="text-white">${formatDisplayNumber(avail)}</strong> / ${CLASS_SACRIFICE_REQ} (${formatDisplayNumber(batches)} batch)</div>
+              <div class="flex gap-2">
+                <button onclick="sacrificeOneBatchOfClass('${cls}')" ${batches <= 0 ? 'disabled' : ''} class="flex-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                  Forge ×1
+                </button>
+                <button onclick="sacrificeAllOfClass('${cls}')" ${batches <= 0 ? 'disabled' : ''} class="flex-1 py-2 px-2.5 rounded-xl bg-orange-500/25 hover:bg-orange-500/35 border border-orange-400/40 text-orange-200 font-bold text-xs cursor-pointer disabled:opacity-40">
+                  All (${formatDisplayNumber(batches)})
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const f = state.ui.forge;
+      const req = f.mode === 'GOLD' ? getGoldCraftRequiredCount() : getRainbowCraftRequiredCount();
+      document.getElementById('forgeTabGoldBtn').className = f.mode === 'GOLD'
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+      document.getElementById('forgeTabRainbowBtn').className = f.mode === 'RAINBOW'
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-fuchsia-500 text-white cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+
+      const ownedTypes = Array.from(new Set(state.gemInventory.map(g => g.typeId)));
+      document.getElementById('forgeFilterType').innerHTML = `<option value="ALL">All Owned Types</option>` + ownedTypes.map(tid =>
+        `<option value="${tid}" ${f.typeFilter === tid ? 'selected' : ''}>${GEM_DEF_MAP[tid].name}</option>`
+      ).join('');
+      const fTierSel = document.getElementById('forgeFilterTier');
+      fTierSel.innerHTML = `<option value="ALL">All Tiers</option>` + getVisibleTiers().map(t => `<option value="${t}">Tier ${t}</option>`).join('');
+      fTierSel.value = f.tierFilter;
+
+      const candidates = getFilteredForgeCandidates();
+      const validIds = new Set(candidates.map(c => c.id));
+      for (const id of Array.from(f.selectedIds)) {
+        if (!validIds.has(id)) f.selectedIds.delete(id);
+      }
+
+      const selCount = f.selectedIds.size;
+      const pct = Math.min(100, Math.round((selCount / req) * 100));
+      document.getElementById('forgeSuccessPercent').textContent = `${pct}%`;
+      document.getElementById('forgeSelectedCount').textContent = selCount;
+      document.getElementById('forgeReqCount').textContent = req;
+      document.getElementById('btnExecuteForge').disabled = selCount === 0;
+
+      const candGrid = document.getElementById('forgeCandidatesGrid');
+      if (candidates.length === 0) {
+        candGrid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-6">No eligible gemstones for ${f.mode === 'GOLD' ? 'Golden' : 'Rainbow'} forging.</div>`;
+      } else {
+        candGrid.innerHTML = candidates.slice(0, 80).map(g => {
+          const def = GEM_DEF_MAP[g.typeId];
+          const isSel = f.selectedIds.has(g.id);
+          return `
+            <button onclick="toggleForgeCandidate('${g.id}')" class="rounded-xl p-2.5 border text-left transition cursor-pointer ${isSel ? 'border-amber-400 bg-amber-500/20' : 'border-slate-800 bg-slate-900/85 hover:border-slate-600'}">
+              <div class="font-bold text-xs text-white truncate">${def.icon} ${def.name} (T-${g.tier})</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${GEM_CLASS_META[def.gemClass].label} • ×${formatDisplayNumber(g.count || 1)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function openRefineModal(gemId) {
+      const all = [...state.equippedGems.filter(Boolean), ...state.gemInventory];
+      const target = all.find(g => g.id === gemId);
+      if (!target) return;
+      state.ui.refineTargetGemId = gemId;
+      const tierIdx = GEM_TIER_INDEX[target.tier];
+      const isMax = tierIdx >= GEM_TIERS.length - 1;
+      const cfg = TIER_CONFIG[target.tier];
+      const req = cfg.reqCopies || 2;
+      const cost = cfg.mergeCost || 0;
+      const nextTier = isMax ? null : GEM_TIERS[tierIdx + 1];
+      const key = getGemStackKey(target);
+
+      let totalOwnedMatching = 0;
+      for (const g of state.equippedGems) {
+        if (g && getGemStackKey(g) === key) totalOwnedMatching += 1;
+      }
+      for (const g of state.gemInventory) {
+        if (getGemStackKey(g) === key) totalOwnedMatching += (g.count || 1);
+      }
+
+      const canFuse = !isMax && totalOwnedMatching >= req && state.points >= cost;
+      const def = GEM_DEF_MAP[target.typeId];
+      document.getElementById('refineModalBody').innerHTML = `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+          <div class="font-display text-base font-bold text-white">${def.icon} ${def.name} — Current Tier ${target.tier}</div>
+          <div class="text-xs text-slate-300">${getGemDescription(target)}</div>
+          <div class="text-xs text-slate-400">Matching Copies Owned: <strong class="text-amber-300">${formatDisplayNumber(totalOwnedMatching)}</strong> / ${req} required</div>
+        </div>
+        ${isMax ? `<div class="text-xs font-bold text-amber-300">Maximum Tier (ω) Reached!</div>` : `
+          <div class="flex items-center justify-between gap-3">
+            <div class="text-xs text-slate-300">Upgrade to <strong class="text-emerald-300">Tier ${nextTier}</strong> • Cost: <strong class="text-amber-300">${formatDisplayNumber(cost)} pts</strong></div>
+            <button onclick="executeSingleGemRefine('${gemId}')" ${canFuse ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+              ⚡ Fuse to Tier ${nextTier}
+            </button>
+          </div>
+        `}
+      `;
+      document.getElementById('refineModal').classList.remove('hidden');
+    }
+
+    function closeRefineModal() {
+      state.ui.refineTargetGemId = null;
+      document.getElementById('refineModal').classList.add('hidden');
+    }
+
+    function executeSingleGemRefine(gemId) {
+      const equippedIdx = state.equippedGems.findIndex(g => g && g.id === gemId);
+      const target = equippedIdx !== -1 ? state.equippedGems[equippedIdx] : state.gemInventory.find(g => g.id === gemId);
+      if (!target) return;
+      const tierIdx = GEM_TIER_INDEX[target.tier];
+      if (tierIdx >= GEM_TIERS.length - 1) return;
+      const cfg = TIER_CONFIG[target.tier];
+      const req = cfg.reqCopies || 2;
+      const cost = cfg.mergeCost || 0;
+      if (state.points < cost) return;
+
+      const key = getGemStackKey(target);
+      let remainingToConsume = req;
+      const consumedPedestalSlots = [];
+      if (equippedIdx !== -1) {
+        consumedPedestalSlots.push(equippedIdx);
+        remainingToConsume -= 1;
+      }
+
+      for (let i = 0; i < state.gemInventory.length && remainingToConsume > 0; i++) {
+        const st = state.gemInventory[i];
+        if (getGemStackKey(st) === key) {
+          const take = Math.min(st.count || 1, remainingToConsume);
+          st.count = (st.count || 1) - take;
+          remainingToConsume -= take;
+          if (st.count <= 0) {
+            state.gemInventory.splice(i, 1);
+            i--;
+          }
+        }
+      }
+
+      for (let s = 0; s < state.equippedGems.length && remainingToConsume > 0; s++) {
+        if (s === equippedIdx) continue;
+        const g = state.equippedGems[s];
+        if (g && getGemStackKey(g) === key) {
+          consumedPedestalSlots.push(s);
+          remainingToConsume -= 1;
+        }
+      }
+
+      if (remainingToConsume > 0) return;
+      state.points -= cost;
+      for (const s of consumedPedestalSlots) state.equippedGems[s] = null;
+
+      const nextTier = GEM_TIERS[tierIdx + 1];
+      const upgraded = {
+        id: `gem_${uidCounter++}`,
+        typeId: target.typeId,
+        tier: nextTier,
+        effects: target.effects.slice(),
+        mutation: target.mutation,
+        count: 1
+      };
+      recordGemDiscovery(upgraded);
+
+      if (equippedIdx !== -1) {
+        state.equippedGems[equippedIdx] = upgraded;
+        reconcilePedestalSlots();
+      } else {
+        addGemToInventory(upgraded, 1);
+        applyInventoryCheckboxSort();
+      }
+
+      closeRefineModal();
+      showBanner(`⚡ Fused ${GEM_DEF_MAP[upgraded.typeId].name} into Tier ${nextTier}!`);
+      renderAll(false);
+    }
+
+    function getShopPrices() {
+      const p = state.purchases;
+      return {
+        hands: Math.round(1200 * Math.pow(3.2, p.hands)),
+        discards: Math.round(900 * Math.pow(3.0, p.discards)),
+        handSize: Math.round(1500 * Math.pow(3.5, p.handSize)),
+        randomCard: 600 + state.roundNumber * 120,
+        classUnlock: p.classUnlockLevel < CLASS_UNLOCK_COSTS.length ? CLASS_UNLOCK_COSTS[p.classUnlockLevel] : Infinity,
+        shinyChance: Math.round(5000 * Math.pow(4.5, p.shinyChance)),
+        negativeChance: 150000,
+        goldChance: Math.round(8000 * Math.pow(4.2, p.goldChance)),
+        rainbowChance: Math.round(25000 * Math.pow(5.0, p.rainbowChance)),
+        goldCraftReq: Math.round(12000 * Math.pow(5.5, p.goldCraftReq)),
+        rainbowCraftReq: Math.round(40000 * Math.pow(6.0, p.rainbowCraftReq))
+      };
+    }
+
+    function buyShopUpgrade(key) {
+      if (state.isRoundActive) return;
+      const prices = getShopPrices();
+      const cost = prices[key];
+      if (!Number.isFinite(cost) || state.points < cost) return;
+
+      if (key === 'hands' && state.maxHandsPerRound < MAX_HANDS_CAP) {
+        state.points -= cost;
+        state.purchases.hands += 1;
+        state.maxHandsPerRound += 1;
+        state.activeHandsPerRound = state.maxHandsPerRound;
+        state.handsRemaining = state.activeHandsPerRound;
+      } else if (key === 'discards' && state.maxDiscardsPerHand < MAX_DISCARDS_CAP) {
+        state.points -= cost;
+        state.purchases.discards += 1;
+        state.maxDiscardsPerHand += 1;
+        state.activeDiscardsPerHand = state.maxDiscardsPerHand;
+        state.discardsRemaining = state.activeDiscardsPerHand;
+      } else if (key === 'handSize' && state.handSize < 10) {
+        state.points -= cost;
+        state.purchases.handSize += 1;
+        state.handSize += 1;
+        drawCardsToFillHand();
+      } else if (key === 'randomCard' && state.shopRandomCardOffer) {
+        state.points -= cost;
+        const offer = state.shopRandomCardOffer;
+        const newCard = {
+          id: `card_${uidCounter++}`,
+          rankCode: offer.rankCode,
+          rankName: offer.rankName,
+          value: offer.value,
+          suit: offer.suit,
+          symbol: offer.symbol,
+          isWild: offer.isWild,
+          isCrystal: offer.isCrystal,
+          enhancements: offer.enhancements.slice(),
+          editions: offer.editions.slice(),
+          image: offer.image
+        };
+        state.fullDeck.push(newCard);
+        state.drawShoe = shuffle([...state.drawShoe, newCard]);
+        state.shopRandomCardOffer = rollShopRandomCardOffer(offer.rankCode, offer.suit);
+        showBanner(`Added ${getCardTitle(newCard)} to your deck!`);
+      } else if (key === 'classUnlock' && state.purchases.classUnlockLevel < LOCKABLE_CLASS_SEQUENCE.length) {
+        state.points -= cost;
+        const unlockedKey = LOCKABLE_CLASS_SEQUENCE[state.purchases.classUnlockLevel];
+        state.purchases.classUnlockLevel += 1;
+        state.discovery.classes.add(unlockedKey);
+        GEM_DROP_TABLE_CACHE.clear();
+        showBanner(`Unlocked ${GEM_CLASS_META[unlockedKey].label} Gemstones!`);
+      } else if (key === 'shinyChance' && state.purchases.shinyChance < 9) {
+        state.points -= cost;
+        state.purchases.shinyChance += 1;
+      } else if (key === 'negativeChance' && state.purchases.negativeChance < 1) {
+        state.points -= cost;
+        state.purchases.negativeChance += 1;
+      } else if (key === 'goldChance' && state.purchases.goldChance < 9) {
+        state.points -= cost;
+        state.purchases.goldChance += 1;
+      } else if (key === 'rainbowChance' && state.purchases.rainbowChance < 4) {
+        state.points -= cost;
+        state.purchases.rainbowChance += 1;
+      } else if (key === 'goldCraftReq' && state.purchases.goldCraftReq < MAX_CRAFT_REQ_REDUCTIONS) {
+        state.points -= cost;
+        state.purchases.goldCraftReq += 1;
+        showBanner(`Reduced Golden Craft requirement to ${getGoldCraftRequiredCount()} gemstones!`);
+      } else if (key === 'rainbowCraftReq' && state.purchases.rainbowCraftReq < MAX_CRAFT_REQ_REDUCTIONS) {
+        state.points -= cost;
+        state.purchases.rainbowCraftReq += 1;
+        showBanner(`Reduced Rainbow Craft requirement to ${getRainbowCraftRequiredCount()} gemstones!`);
       }
       renderAll(false);
     }
@@ -4217,6 +3968,8 @@
 
       if (tabName === 'minesweeper') {
         msUpdateResponsiveCellSize();
+      } else {
+        renderActiveTabOnly(false);
       }
     }
 
@@ -4448,7 +4201,7 @@
 
       const customGemInput = document.getElementById('customGemBuyInput');
       if (customGemInput) {
-        const qty = Math.max(1, Math.min(50000, Math.floor(Number(customGemInput.value) || state.ui.customGemBuyQty || 50)));
+        const qty = Math.max(1, Math.min(MAX_CUSTOM_GEM_BUY, Math.floor(Number(customGemInput.value) || state.ui.customGemBuyQty || 50)));
         state.ui.customGemBuyQty = qty;
         const customBtn = document.getElementById('btnSummonGemCustom');
         const maxBtn = document.getElementById('btnSummonGemMax');
@@ -4458,7 +4211,7 @@
           customBtn.disabled = state.points < totalCustomCost;
         }
         if (maxBtn) {
-          const maxAffordable = Math.min(50000, Math.floor(state.points / getSummonCost()));
+          const maxAffordable = Math.min(MAX_CUSTOM_GEM_BUY, Math.floor(state.points / getSummonCost()));
           maxBtn.disabled = maxAffordable <= 0;
           maxBtn.textContent = maxAffordable > 0 ? `Max (${formatDisplayNumber(maxAffordable)})` : 'Max';
         }
@@ -4499,7 +4252,16 @@
       if (filtered.length === 0) {
         invGrid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-8">No stored gemstones match your current filter criteria.</div>`;
       } else {
-        invGrid.innerHTML = filtered.map(gem => renderGemCardHtml(gem, 'INVENTORY')).join('');
+        const limit = state.ui.invRenderLimit || GEM_INVENTORY_RENDER_LIMIT;
+        const visibleStacks = filtered.slice(0, limit);
+        const remainingStacks = filtered.length - visibleStacks.length;
+        invGrid.innerHTML = visibleStacks.map(gem => renderGemCardHtml(gem, 'INVENTORY')).join('') + (remainingStacks > 0 ? `
+          <div class="col-span-full flex justify-center pt-2">
+            <button onclick="loadMoreInventoryGems()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-xs font-bold text-amber-300 cursor-pointer">
+              Load More Stacks (${formatDisplayNumber(remainingStacks)} more hidden for smooth performance)
+            </button>
+          </div>
+        ` : '');
       }
     }
 
@@ -4593,32 +4355,38 @@
         },
         {
           title: 'Golden Craft Req (-1 Gem)',
-          desc: `Current: ${getGoldCraftRequiredCount()} gems (Min 4)`,
+          desc: `Current: ${getGoldCraftRequiredCount()} gems (Min 6 • ${Math.min(MAX_CRAFT_REQ_REDUCTIONS, state.purchases.goldCraftReq)}/${MAX_CRAFT_REQ_REDUCTIONS})`,
           cost: p.goldCraftReq,
-          maxed: state.purchases.goldCraftReq >= 6,
+          maxed: state.purchases.goldCraftReq >= MAX_CRAFT_REQ_REDUCTIONS,
           key: 'goldCraftReq'
         },
         {
           title: 'Rainbow Craft Req (-1 Gem)',
-          desc: `Current: ${getRainbowCraftRequiredCount()} gems (Min 4)`,
+          desc: `Current: ${getRainbowCraftRequiredCount()} gems (Min 6 • ${Math.min(MAX_CRAFT_REQ_REDUCTIONS, state.purchases.rainbowCraftReq)}/${MAX_CRAFT_REQ_REDUCTIONS})`,
           cost: p.rainbowCraftReq,
-          maxed: state.purchases.rainbowCraftReq >= 6,
+          maxed: state.purchases.rainbowCraftReq >= MAX_CRAFT_REQ_REDUCTIONS,
           key: 'rainbowCraftReq'
         }
       ];
+      const labLimit = state.ui.labRenderLimit || DECK_GRID_RENDER_LIMIT;
+      const visibleLabCards = state.fullDeck.slice(0, labLimit);
+      const hiddenLabCards = state.fullDeck.length - visibleLabCards.length;
 
-      document.getElementById('gemShopGrid').innerHTML = gemCards.map(item => `
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
-          <div>
-            <div class="font-display text-sm font-bold text-amber-200">${item.title}</div>
-            <div class="text-xs text-slate-400 mt-1">${item.desc}</div>
-          </div>
-          <button onclick="buyShopUpgrade('${item.key}')" ${locked || item.maxed || state.points < item.cost ? 'disabled' : ''}
-            class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
-            ${item.maxed ? 'MAXED' : `Upgrade • ${formatDisplayNumber(item.cost)} pts`}
+      document.getElementById('labCardsGrid').innerHTML = visibleLabCards.map(c => {
+        const isSel = card && c.id === card.id;
+        return `
+          <button onclick="selectLabCard('${c.id}')" class="rounded-xl p-1 border transition cursor-pointer ${isSel ? 'border-fuchsia-400 ring-2 ring-fuchsia-400/60 bg-fuchsia-500/15' : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'}">
+            <img src="${c.image}" alt="${getCardTitle(c)}" class="w-full rounded-lg" />
+            <div class="text-[10px] font-bold text-slate-200 truncate mt-1">${getCardShort(c)}</div>
+          </button>
+        `;
+      }).join('') + (hiddenLabCards > 0 ? `
+        <div class="col-span-full flex justify-center pt-2">
+          <button onclick="loadMoreLabCards()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-300 cursor-pointer">
+            Load More Cards (${formatDisplayNumber(hiddenLabCards)} more in deck)
           </button>
         </div>
-      `).join('');
+      ` : '');
     }
 
     function selectLabCard(cardId) {
@@ -4800,7 +4568,11 @@
         ? state.fullDeck
         : state.fullDeck.filter(c => c.suit === state.ui.rosterSuitFilter || c.isWild);
 
-      document.getElementById('rosterCardsGrid').innerHTML = filteredCards.map(c => {
+      const rosterLimit = state.ui.rosterRenderLimit || DECK_GRID_RENDER_LIMIT;
+      const visibleRosterCards = filteredCards.slice(0, rosterLimit);
+      const hiddenRosterCards = filteredCards.length - visibleRosterCards.length;
+
+      document.getElementById('rosterCardsGrid').innerHTML = visibleRosterCards.map(c => {
         const isSel = bulkMode ? state.ui.cardBulkSelectedIds.has(c.id) : (selCard && c.id === selCard.id);
         return `
           <button onclick="selectRosterCard('${c.id}')" class="rounded-xl p-1 border transition cursor-pointer ${isSel ? 'border-amber-400 ring-2 ring-amber-400/60 bg-amber-500/15' : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'}">
@@ -4808,7 +4580,13 @@
             <div class="text-[10px] font-bold text-slate-200 truncate mt-1">${getCardShort(c)}</div>
           </button>
         `;
-      }).join('');
+      }).join('') + (hiddenRosterCards > 0 ? `
+        <div class="col-span-full flex justify-center pt-2">
+          <button onclick="loadMoreRosterCards()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-xs font-bold text-amber-300 cursor-pointer">
+            Load More Cards (${formatDisplayNumber(hiddenRosterCards)} more in deck)
+          </button>
+        </div>
+      ` : '');
     }
 
     function renderHandsTab() {
@@ -4824,37 +4602,65 @@
       document.getElementById('handGuideGrid').innerHTML = HAND_DEFINITIONS.map(def => {
         const lvl = state.handLevels[def.id] || 0;
         const played = state.handPlayCounts[def.id] || 0;
-        const curBase = Math.round(def.basePoints * (1 + 0.5 * lvl));
-        const curMult = def.cardMult + 0.5 * lvl;
+        const basePts = Math.round(def.basePoints * (1 + 0.5 * lvl));
+        const cardMult = def.cardMult + 0.5 * lvl;
         const cost = getHandUpgradeCost(def.id);
-        const maxK = computeMaxSingleHandLevels(def.id, lvl, state.points);
-        const maxCost = maxK > 0 ? getHandBulkUpgradeCost(def.id, lvl, maxK) : cost;
-
+        const maxLevels = computeMaxSingleHandLevels(def.id, lvl, state.points);
+        const maxCost = maxLevels > 0 ? getHandBulkUpgradeCost(def.id, lvl, maxLevels) : cost;
         return `
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-display text-sm font-bold text-white">${def.name}</span>
-                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-extrabold">Lv.${lvl}</span>
-                <span class="text-[11px] text-slate-500">Played: ${played}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-bold">Lv.${lvl}</span>
+                <span class="text-[11px] text-slate-400">Played: ${played}</span>
               </div>
-              <div class="text-xs text-slate-300 mt-1">
-                Base: <strong class="text-emerald-400">${formatDisplayNumber(curBase)} pts</strong> • Card Mult: <strong class="text-sky-400">×${formatGemNumber(curMult)}</strong>
-              </div>
+              <div class="text-xs text-slate-300 mt-1">Base: <strong class="text-emerald-400">${formatDisplayNumber(basePts)} pts</strong> • Card Mult: <strong class="text-sky-300">×${formatGemNumber(cardMult)}</strong></div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="upgradeSingleHand('${def.id}')" ${locked || state.points < cost ? 'disabled' : ''}
-                class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="upgradeSingleHand('${def.id}')" ${locked || state.points < cost ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
                 +1 • ${formatDisplayNumber(cost)}
               </button>
-              <button onclick="buyMaxSingleHand('${def.id}')" ${locked || maxK <= 0 ? 'disabled' : ''}
-                class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-xs cursor-pointer disabled:opacity-40">
-                +${formatDisplayNumber(maxK)} • ${formatDisplayNumber(maxCost)}
+              <button onclick="buyMaxSingleHand('${def.id}')" ${locked || maxLevels <= 0 ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-xs cursor-pointer disabled:opacity-40">
+                Max (+${formatDisplayNumber(maxLevels)})
               </button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function renderActiveTabOnly(animateCards = false) {
+      const tab = state.ui.activeTab;
+      if (tab === 'table') renderTableTab(animateCards);
+      else if (tab === 'gems') renderGemstonesTab();
+      else if (tab === 'shop') renderShopTab();
+      else if (tab === 'lab') renderLabTab();
+      else if (tab === 'roster') renderRosterTab();
+      else if (tab === 'hands') renderHandsTab();
+      else if (tab === 'index') renderIndexTab();
+      else if (tab === 'rebirth') renderRebirthModal();
+      else if (tab === 'settings') renderSettingsTab();
+    }
+
+    function renderAll(animateCards = false) {
+      const target = getRoundScoreTarget(state.roundNumber);
+      document.getElementById('headerRoundBadge').textContent = `Round ${state.roundNumber}`;
+      const lockBadge = document.getElementById('headerShopLockText');
+      lockBadge.textContent = state.isRoundActive ? 'Shop Locked (Mid-Round)' : 'Shop Unlocked';
+      lockBadge.className = state.isRoundActive ? 'text-rose-400 font-bold' : 'text-emerald-300';
+
+      document.getElementById('headerPoints').textContent = formatDisplayNumber(state.points);
+      document.getElementById('headerRoundProgress').textContent = `${formatDisplayNumber(state.roundScore)} / ${formatDisplayNumber(target)}`;
+      document.getElementById('headerHands').textContent = `${state.handsRemaining} / ${state.activeHandsPerRound}`;
+      document.getElementById('headerDiscards').textContent = `${state.discardsRemaining} / ${state.activeDiscardsPerHand}`;
+      document.getElementById('headerDeckCount').textContent = `${state.drawShoe.length} / ${state.fullDeck.length}`;
+
+      document.getElementById('navGemCount').textContent = formatDisplayNumber(getTotalStoredGemCount());
+      document.getElementById('navDeckCount').textContent = formatDisplayNumber(state.fullDeck.length);
+      document.getElementById('navRebirthCoins').textContent = formatDisplayNumber(state.rebirth.coins);
+
+      renderActiveTabOnly(animateCards);
     }
 
     function renderIndexTab() {
@@ -5006,34 +4812,6 @@
       discardsSlider.disabled = locked;
       document.getElementById('settingsActiveDiscardsValue').textContent = `${state.activeDiscardsPerHand} / ${maxDiscards}`;
       document.getElementById('settingsDiscardsLockBadge').classList.toggle('hidden', !locked);
-    }
-
-    function renderAll(animateCards = false) {
-      const target = getRoundScoreTarget(state.roundNumber);
-      document.getElementById('headerRoundBadge').textContent = `Round ${state.roundNumber}`;
-      const lockBadge = document.getElementById('headerShopLockText');
-      lockBadge.textContent = state.isRoundActive ? 'Shop Locked (Mid-Round)' : 'Shop Unlocked';
-      lockBadge.className = state.isRoundActive ? 'text-rose-400 font-bold' : 'text-emerald-300';
-
-      document.getElementById('headerPoints').textContent = formatDisplayNumber(state.points);
-      document.getElementById('headerRoundProgress').textContent = `${formatDisplayNumber(state.roundScore)} / ${formatDisplayNumber(target)}`;
-      document.getElementById('headerHands').textContent = `${state.handsRemaining} / ${state.activeHandsPerRound}`;
-      document.getElementById('headerDiscards').textContent = `${state.discardsRemaining} / ${state.activeDiscardsPerHand}`;
-      document.getElementById('headerDeckCount').textContent = `${state.drawShoe.length} / ${state.fullDeck.length}`;
-
-      document.getElementById('navGemCount').textContent = formatDisplayNumber(getTotalStoredGemCount());
-      document.getElementById('navDeckCount').textContent = formatDisplayNumber(state.fullDeck.length);
-      document.getElementById('navRebirthCoins').textContent = formatDisplayNumber(state.rebirth.coins);
-
-      renderTableTab(animateCards);
-      renderGemstonesTab();
-      renderShopTab();
-      renderLabTab();
-      renderRosterTab();
-      renderHandsTab();
-      renderIndexTab();
-      renderRebirthModal();
-      renderSettingsTab();
     }
 
     // ==================== MEADOW MINESWEEPER ENGINE ====================
