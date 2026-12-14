@@ -1403,11 +1403,19 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     function computeBase52Checksum(seedStr, bodyStr) {
       const mod = BASE * BASE;
       let acc = 0;
-      for (let i = 0; i < seedStr.length; i++) {
-        acc = (acc * 31 + BASE52_ALPHABET.indexOf(seedStr[i])) % mod;
+      const B52_MAP = new Int8Array(128).fill(-1);
+      for (let i = 0; i < BASE52_ALPHABET.length; i++) {
+        B52_MAP[BASE52_ALPHABET.charCodeAt(i)] = i;
       }
-      for (let i = 0; i < bodyStr.length; i += BLOCK_LEN) {
-        const blockVal = base52ToInt(bodyStr.slice(i, i + BLOCK_LEN));
+      for (let i = 0; i < seedStr.length; i++) {
+        acc = (acc * 31 + B52_MAP[seedStr.charCodeAt(i)]) % mod;
+      }
+      const len = bodyStr.length;
+      for (let i = 0; i < len; i += BLOCK_LEN) {
+        let blockVal = 0;
+        for (let j = 0; j < BLOCK_LEN; j++) {
+            blockVal = blockVal * BASE + B52_MAP[bodyStr.charCodeAt(i + j)];
+        }
         const pos = (i / BLOCK_LEN) + 1;
         acc = (acc + (blockVal % mod) * pos) % mod;
       }
@@ -1582,23 +1590,26 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       showToast(`Swapped output into ${nextMode.toUpperCase()} input.`);
     }
 
-    function encodeToBase52(str, seedStr, passphrase, useChecksum) {
+    function encodeToBase52(str, seedStr, passphrase, useChecksum, skipTokens = false) {
       const roundKeys = deriveRoundKeys(seedStr, passphrase);
       const tokens = [];
-      let encodedBody = "";
+      const blocks = [];
 
-      for (const ch of Array.from(str)) {
+      for (const ch of str) {
         const cp = ch.codePointAt(0);
         const permuted = permuteForward(cp, roundKeys);
         const block = intToBase52(permuted, BLOCK_LEN);
-        encodedBody += block;
-        tokens.push({
-          char: ch,
-          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
-          block
-        });
+        blocks.push(block);
+        if (!skipTokens) {
+          tokens.push({
+            char: ch,
+            codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+            block
+          });
+        }
       }
 
+      const encodedBody = blocks.join('');
       const checksumBlock = useChecksum ? computeBase52Checksum(seedStr, encodedBody) : "";
       return {
         seed: seedStr,
@@ -1609,7 +1620,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       };
     }
 
-    function decodeFromBase52(b52Str, passphrase) {
+    function decodeFromBase52(b52Str, passphrase, skipTokens = false) {
       const cleaned = b52Str.replace(/\s+/g, '');
       if (!/^[A-Za-z]+$/.test(cleaned)) {
         throw new Error("Base-52 cipher input must contain only letters A–Z and a–z (plus optional spaces).");
@@ -1623,6 +1634,11 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
       let hasChecksum = false;
       let checksumStatus = 'Not present';
+      
+      const B52_MAP = new Int8Array(128).fill(-1);
+      for (let i = 0; i < BASE52_ALPHABET.length; i++) {
+        B52_MAP[BASE52_ALPHABET.charCodeAt(i)] = i;
+      }
 
       if (payload.length % BLOCK_LEN === CHECKSUM_LEN && payload.length >= CHECKSUM_LEN) {
         hasChecksum = true;
@@ -1639,31 +1655,36 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
       const roundKeys = deriveRoundKeys(seedStr, passphrase);
       const tokens = [];
-      let decodedStr = "";
+      const decodedChars = [];
 
       for (let i = 0; i < payload.length; i += BLOCK_LEN) {
-        const block = payload.slice(i, i + BLOCK_LEN);
-        const permutedVal = base52ToInt(block);
+        let permutedVal = 0;
+        for (let j = 0; j < BLOCK_LEN; j++) {
+            const idx = B52_MAP[payload.charCodeAt(i + j)];
+            permutedVal = permutedVal * BASE + idx;
+        }
         const cp = permuteInverse(permutedVal, roundKeys);
 
         if (cp < 0 || cp >= MAX_UNICODE || (cp >= 0xD800 && cp <= 0xDFFF)) {
-          throw new Error(`Decoded invalid Unicode scalar (0x${cp.toString(16).toUpperCase()}) at block "${block}". Check passphrase or seed.`);
+          throw new Error(`Decoded invalid Unicode scalar (0x${cp.toString(16).toUpperCase()}) at block "${payload.slice(i, i + BLOCK_LEN)}". Check passphrase or seed.`);
         }
 
         const ch = String.fromCodePoint(cp);
-        decodedStr += ch;
-        tokens.push({
-          char: ch,
-          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
-          block
-        });
+        decodedChars.push(ch);
+        if (!skipTokens) {
+          tokens.push({
+            char: ch,
+            codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+            block: payload.slice(i, i + BLOCK_LEN)
+          });
+        }
       }
 
       return {
         seed: seedStr,
         hasChecksum,
         checksumStatus,
-        output: decodedStr,
+        output: decodedChars.join(''),
         tokens
       };
     }
@@ -2000,22 +2021,37 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     // ==================== SAVE / LOAD SERIALIZATION SYSTEM ====================
     function serializeCardData(c) {
       if (!c) return null;
-      return {
-        id: c.id,
-        rankCode: c.rankCode,
-        rankName: c.rankName,
-        value: c.value,
-        suit: c.suit,
-        symbol: c.symbol,
-        isWild: Boolean(c.isWild),
-        isCrystal: Boolean(c.isCrystal),
-        enhancements: Array.isArray(c.enhancements) ? c.enhancements.slice() : [],
-        editions: Array.isArray(c.editions) ? c.editions.slice() : []
-      };
+      return [
+        c.id,
+        c.rankCode,
+        c.suit,
+        c.isWild ? 1 : 0,
+        c.isCrystal ? 1 : 0,
+        (c.enhancements || []).join(','),
+        (c.editions || []).join(',')
+      ];
     }
 
     function hydrateCardData(raw) {
       if (!raw) return null;
+      if (Array.isArray(raw)) {
+        const rankObj = RANK_META.find(r => r.code === raw[1]) || RANK_META[0];
+        const suitObj = SUIT_META.find(s => s.name === raw[2]) || SUIT_META[0];
+        const card = {
+          id: raw[0],
+          rankCode: rankObj.code,
+          rankName: rankObj.name,
+          value: rankObj.value,
+          suit: suitObj.name,
+          symbol: suitObj.symbol,
+          isWild: Boolean(raw[3]),
+          isCrystal: Boolean(raw[4]),
+          enhancements: raw[5] ? raw[5].split(',') : [],
+          editions: raw[6] ? raw[6].split(',') : []
+        };
+        card.image = createCardSvg(card);
+        return card;
+      }
       const card = {
         id: raw.id || `card_${uidCounter++}`,
         rankCode: raw.rankCode,
@@ -2207,7 +2243,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       try {
         const serialized = serializeGameState();
         const seed = generateRandomBase52Seed();
-        const encoded = encodeToBase52(serialized, seed, "", true).output;
+        const encoded = encodeToBase52(serialized, seed, "", true, true).output;
         localStorage.setItem(SAVE_STORAGE_KEY, encoded);
         lastSavedTimestamp = new Date();
         updateSaveTimestampLabel();
@@ -2224,7 +2260,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         let decoded = raw;
         if (!raw.startsWith('{')) {
           try {
-            decoded = decodeFromBase52(raw, "").output;
+            decoded = decodeFromBase52(raw, "", true).output;
           } catch(e) {
             decoded = raw; // fallback
           }
@@ -2257,7 +2293,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       try {
         const jsonStr = serializeGameState();
         const seed = generateRandomBase52Seed();
-        const encoded = encodeToBase52(jsonStr, seed, "", true).output;
+        const encoded = encodeToBase52(jsonStr, seed, "", true, true).output;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(encoded).then(() => {
             showBanner('📋 Save code copied to clipboard!');
@@ -2288,7 +2324,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         let decoded = rawInput;
         if (!rawInput.startsWith('{')) {
           try {
-            decoded = decodeFromBase52(rawInput, "").output;
+            decoded = decodeFromBase52(rawInput, "", true).output;
           } catch (e) {
             try {
               decoded = decodeURIComponent(escape(atob(rawInput)));
