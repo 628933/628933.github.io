@@ -5573,6 +5573,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         const clones = [];
         const baseEnh = Array.from(new Set(card.enhancements));
         const baseEd = Array.from(new Set(card.editions));
+        
+        const templateClone = {
+          rankCode: card.rankCode,
+          suit: card.suit,
+          isWild: Boolean(card.isWild),
+          isCrystal: Boolean(card.isCrystal),
+          enhancements: baseEnh,
+          editions: baseEd
+        };
+        const sharedSvgImage = createCardSvg(templateClone);
+
         for (let i = 0; i < qty; i++) {
           const clone = {
             id: `card_${uidCounter++}`,
@@ -5584,9 +5595,9 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
             isWild: Boolean(card.isWild),
             isCrystal: Boolean(card.isCrystal),
             enhancements: baseEnh.slice(),
-            editions: baseEd.slice()
+            editions: baseEd.slice(),
+            image: sharedSvgImage
           };
-          clone.image = createCardSvg(clone);
           clones.push(clone);
         }
         state.fullDeck.push(...clones);
