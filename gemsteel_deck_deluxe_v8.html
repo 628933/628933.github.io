@@ -1118,6 +1118,17 @@
             </label>
           </div>
 
+          <div id="settingsAutoSetActiveHandsOneRow" class="hidden rounded-2xl bg-slate-900/80 border border-amber-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-amber-200">1️⃣ Auto-Set Active Hands to 1</div>
+              <div class="text-xs text-slate-400">Automatically sets Active Hands Per Round to 1 at the start of every round.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoSetActiveHandsOneToggle" type="checkbox" onchange="toggleAutoSetActiveHandsOne(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+            </label>
+          </div>
+
           <div id="settingsAutoPlayBestRow" class="hidden rounded-2xl bg-slate-900/80 border border-emerald-500/35 p-4 flex items-center justify-between gap-4">
             <div>
               <div class="text-sm font-bold text-emerald-200">🤖 Auto-Play Best Hand (<span id="settingsAutoPlayIntervalLabel">5.0s</span>)</div>
@@ -1908,9 +1919,14 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     const REBIRTH_AUTO_BUY_SHOP_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1];
     const REBIRTH_AUTO_EQUIP_COSTS = [
       D(250), D(500), D(1250), D(6500), D(15000),
-      D(45000), D(100000), D(320000), D(1200000), D(3500000), D(31500000)
+      D(45000), D(100000), D(320000), D(1200000), D(3500000), D(31500000), D(187000000)
     ];
-    const REBIRTH_AUTO_EQUIP_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1];
+    const REBIRTH_AUTO_EQUIP_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1, 0.005];
+    function formatIntervalSeconds(sec) {
+      if (sec < 0.01) return `${Number(sec.toFixed(3))}s`;
+      if (sec < 0.1) return `${Number(sec.toFixed(2))}s`;
+      return `${sec.toFixed(1)}s`;
+    }
     const REBIRTH_AUTO_PEDESTAL_BUY_COSTS = [D(875), D(87500)];
     const REBIRTH_AUTO_PEDESTAL_BUY_INTERVALS = [1.0, 0.1];
     const REBIRTH_AUTO_CRAFT_GOLD_COSTS = [D(1000), D(8750), D(67500), D(325000), D(1250000), D(11250000)];
@@ -2022,6 +2038,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       handSize: 5,
       scientificAboveThousand: false,
       autoSortMode: 'NONE',
+      autoSetActiveHandsOneEnabled: true,
       autoPlayBestEnabled: true,
       lastAutoPlayTime: 0,
       autoBuyShopEnabled: true,
@@ -2075,6 +2092,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         upgrades: {
           unlockTier50: false,
           unlockTier1000: false,
+          unlockTier50k: false,
+          unlockTier1m: false,
+          unlockTier10m: false,
+          unlockTier87_5m: false,
           permanentGemSlots: 0,
           coinExponentLevel: 0,
           divisorLevel: 0,
@@ -2094,6 +2115,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           autoBuyGemLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
+          unlockAutoSetActiveHandsOne: false,
           unlockBuyMaxHands: false,
           unlockBuyMaxSingleHands: false,
           unlockStartingDeck: false,
@@ -2211,14 +2233,24 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
            if (!seen.has(key)) {
                const baseData = serializeCardData(c);
                baseData[0] = "";
-               const group = { data: baseData, idNums: [] };
+               const group = { data: baseData, idNums: [], count: 0 };
                seen.set(key, group);
                grouped.push(group);
            }
-           seen.get(key).idNums.push(parseInt(c.id.replace('card_',''), 10));
+           const group = seen.get(key);
+           group.count += 1;
+           if (typeof c.id === 'string' && c.id.startsWith('card_')) {
+               const num = parseInt(c.id.slice(5), 10);
+               if (!Number.isNaN(num)) group.idNums.push(num);
+           }
       });
       return grouped.map(g => {
-           g.data[0] = compressIdArray(g.idNums);
+           const compressedIds = compressIdArray(g.idNums);
+           g.data[0] = compressedIds;
+           const expandedIdCount = compressedIds ? decompressIdArray(compressedIds).length : 0;
+           if (g.count > Math.max(1, expandedIdCount)) {
+               g.data[7] = g.count;
+           }
            return g.data;
       });
     }
@@ -2227,21 +2259,23 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       if (!Array.isArray(compressedDeck)) return [];
       const expanded = [];
       for (const item of compressedDeck) {
-          if (Array.isArray(item) && typeof item[0] === 'string' && (item[0].includes('-') || item[0].includes(','))) {
-              const ids = decompressIdArray(item[0]);
-              for (const id of ids) {
-                  const copy = [...item];
-                  copy[0] = id;
-                  expanded.push(copy);
-              }
-          } else if (Array.isArray(item)) {
-              const idStr = String(item[0]);
-              if (!idStr.startsWith("card_") && /^\d+$/.test(idStr)) {
-                  item[0] = "card_" + idStr;
-              }
+          if (!Array.isArray(item)) {
               expanded.push(item);
-          } else {
-              expanded.push(item);
+              continue;
+          }
+          const rawId = item[0] != null ? String(item[0]).trim() : '';
+          let ids = [];
+          if (rawId.includes('-') || rawId.includes(',')) {
+              ids = decompressIdArray(rawId);
+          } else if (rawId) {
+              ids = [!rawId.startsWith('card_') && /^\d+$/.test(rawId) ? 'card_' + rawId : rawId];
+          }
+          const explicitCount = Number(item[7]) || 0;
+          const totalCount = Math.max(1, ids.length, explicitCount);
+          for (let i = 0; i < totalCount; i++) {
+              const copy = item.slice(0, 7);
+              copy[0] = ids[i] || `card_${uidCounter++}`;
+              expanded.push(copy);
           }
       }
       return expanded;
@@ -2266,7 +2300,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         const rankObj = RANK_META.find(r => r.code === raw[1]) || RANK_META[0];
         const suitObj = SUIT_META.find(s => s.name === raw[2]) || SUIT_META[0];
         const card = {
-          id: raw[0],
+          id: raw[0] || `card_${uidCounter++}`,
           rankCode: rankObj.code,
           rankName: rankObj.name,
           value: rankObj.value,
@@ -2322,6 +2356,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         handSize: state.handSize,
         scientificAboveThousand: state.scientificAboveThousand,
         autoSortMode: state.autoSortMode,
+        autoSetActiveHandsOneEnabled: state.autoSetActiveHandsOneEnabled,
         autoPlayBestEnabled: state.autoPlayBestEnabled,
         autoBuyShopEnabled: state.autoBuyShopEnabled,
         autoEquipBestGemEnabled: state.autoEquipBestGemEnabled,
@@ -2393,6 +2428,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.handSize = Number(data.handSize) || 5;
       state.scientificAboveThousand = Boolean(data.scientificAboveThousand);
       state.autoSortMode = data.autoSortMode || 'NONE';
+      state.autoSetActiveHandsOneEnabled = data.autoSetActiveHandsOneEnabled !== undefined ? Boolean(data.autoSetActiveHandsOneEnabled) : true;
       state.autoPlayBestEnabled = data.autoPlayBestEnabled !== undefined ? Boolean(data.autoPlayBestEnabled) : true;
       state.autoBuyShopEnabled = data.autoBuyShopEnabled !== undefined ? Boolean(data.autoBuyShopEnabled) : true;
       state.autoEquipBestGemEnabled = data.autoEquipBestGemEnabled !== undefined ? Boolean(data.autoEquipBestGemEnabled) : true;
@@ -2638,6 +2674,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.handSize = 5;
       state.scientificAboveThousand = false;
       state.autoSortMode = 'NONE';
+      state.autoSetActiveHandsOneEnabled = true;
       state.autoPlayBestEnabled = true;
       state.lastAutoPlayTime = 0;
       state.autoBuyShopEnabled = true;
@@ -2698,6 +2735,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         upgrades: {
           unlockTier50: false,
           unlockTier1000: false,
+          unlockTier50k: false,
+          unlockTier1m: false,
+          unlockTier10m: false,
+          unlockTier87_5m: false,
           permanentGemSlots: 0,
           coinExponentLevel: 0,
           divisorLevel: 0,
@@ -2717,6 +2758,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           autoBuyGemLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
+          unlockAutoSetActiveHandsOne: false,
           unlockBuyMaxHands: false,
           unlockBuyMaxSingleHands: false,
           unlockStartingDeck: false,
@@ -3102,6 +3144,16 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       renderSettingsTab();
     }
 
+    function toggleAutoSetActiveHandsOne(enabled) {
+      state.autoSetActiveHandsOneEnabled = Boolean(enabled);
+      if (state.autoSetActiveHandsOneEnabled && state.rebirth.upgrades.unlockAutoSetActiveHandsOne && !state.isRoundActive) {
+        state.activeHandsPerRound = 1;
+        state.handsRemaining = 1;
+      }
+      showBanner(`Auto-Set Active Hands to 1 ${state.autoSetActiveHandsOneEnabled ? 'enabled' : 'disabled'}.`);
+      renderAll(false);
+    }
+
     function tickAutoPlayBestHand() {
       const lvl = state.rebirth.upgrades.autoPlayBestLevel || 0;
       if (lvl <= 0 || !state.autoPlayBestEnabled) return;
@@ -3151,7 +3203,6 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       if (state.maxHandsPerRound < MAX_HANDS_CAP) candidates.push({ key: 'hands', cost: p.hands });
       if (state.maxDiscardsPerHand < MAX_DISCARDS_CAP) candidates.push({ key: 'discards', cost: p.discards });
       if (state.handSize < 10) candidates.push({ key: 'handSize', cost: p.handSize });
-      candidates.push({ key: 'randomCard', cost: p.randomCard });
       if (p.classUnlock && state.purchases.classUnlockLevel < LOCKABLE_CLASS_SEQUENCE.length) {
         candidates.push({ key: 'classUnlock', cost: p.classUnlock });
       }
@@ -3641,6 +3692,9 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     function startRound() {
       state.isRoundActive = false;
       state.roundScore = D(0);
+      if (state.rebirth.upgrades.unlockAutoSetActiveHandsOne && state.autoSetActiveHandsOneEnabled) {
+        state.activeHandsPerRound = 1;
+      }
       state.handsRemaining = state.activeHandsPerRound;
       state.discardsRemaining = state.activeDiscardsPerHand;
       state.discardPile = [];
@@ -5664,8 +5718,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.points = D(state.points).sub(cost);
         state.purchases.hands += 1;
         state.maxHandsPerRound = Math.min(MAX_HANDS_CAP, state.maxHandsPerRound + 1);
-        state.activeHandsPerRound = Math.min(MAX_HANDS_CAP, state.activeHandsPerRound + 1);
-        state.handsRemaining = Math.min(MAX_HANDS_CAP, state.handsRemaining + 1);
+        if (state.rebirth.upgrades.unlockAutoSetActiveHandsOne && state.autoSetActiveHandsOneEnabled) {
+          state.activeHandsPerRound = 1;
+          if (!state.isRoundActive) state.handsRemaining = 1;
+        } else {
+          state.activeHandsPerRound = Math.min(MAX_HANDS_CAP, state.activeHandsPerRound + 1);
+          state.handsRemaining = Math.min(MAX_HANDS_CAP, state.handsRemaining + 1);
+        }
         showBanner(`Upgraded Max Hands to ${state.maxHandsPerRound} / ${MAX_HANDS_CAP}!`);
       } else if (key === 'discards' && state.maxDiscardsPerHand < MAX_DISCARDS_CAP) {
         state.points = D(state.points).sub(cost);
@@ -6165,8 +6224,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.runStartTime = Date.now();
       state.isRoundActive = false;
       state.maxHandsPerRound = 3;
-      state.activeHandsPerRound = 3;
-      state.handsRemaining = 3;
+      state.activeHandsPerRound = (state.rebirth.upgrades.unlockAutoSetActiveHandsOne && state.autoSetActiveHandsOneEnabled) ? 1 : 3;
+      state.handsRemaining = state.activeHandsPerRound;
       state.maxDiscardsPerHand = 2;
       state.activeDiscardsPerHand = 2;
       state.discardsRemaining = 2;
@@ -6517,6 +6576,18 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       summonGemstonesBatch(qty, true);
     }
 
+    function isRebirthCostUnlocked(cost, upg = state.rebirth.upgrades) {
+      if (!cost) return true;
+      const c = D(cost);
+      if (c.gte(50) && !upg.unlockTier50) return false;
+      if (c.gte(1000) && !upg.unlockTier1000) return false;
+      if (c.gte(50000) && !upg.unlockTier50k) return false;
+      if (c.gte(1000000) && !upg.unlockTier1m) return false;
+      if (c.gte(10000000) && !upg.unlockTier10m) return false;
+      if (c.gte(87500000) && !upg.unlockTier87_5m) return false;
+      return true;
+    }
+
     function buyRebirthUpgrade(key) {
       const upg = state.rebirth.upgrades;
       let coins = D(state.rebirth.coins);
@@ -6532,50 +6603,70 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.unlockTier1000 = true;
-        showBanner(`Unlocked Tier III Rebirth Upgrades (costing 1,000+ Rebirth Coins)!`);
+        showBanner(`Unlocked Tier III Rebirth Upgrades (costing 1,000–49,999 Rebirth Coins)!`);
+      } else if (key === 'unlockTier50k' && upg.unlockTier1000 && !upg.unlockTier50k) {
+        const cost = D(1000);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockTier50k = true;
+        showBanner(`Unlocked Tier IV Rebirth Upgrades (costing 50,000+ Rebirth Coins)!`);
+      } else if (key === 'unlockTier1m' && upg.unlockTier50k && !upg.unlockTier1m) {
+        const cost = D(75000);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockTier1m = true;
+        showBanner(`Unlocked Tier V Rebirth Upgrades (costing 1,000,000+ Rebirth Coins)!`);
+      } else if (key === 'unlockTier10m' && upg.unlockTier1m && !upg.unlockTier10m) {
+        const cost = D(1500000);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockTier10m = true;
+        showBanner(`Unlocked Tier VI Rebirth Upgrades (costing 10,000,000+ Rebirth Coins)!`);
+      } else if (key === 'unlockTier87_5m' && upg.unlockTier10m && !upg.unlockTier87_5m) {
+        const cost = D(15000000);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockTier87_5m = true;
+        showBanner(`Unlocked Tier VII Rebirth Upgrades (costing 87,500,000+ Rebirth Coins)!`);
       } else if (key === 'permanentGem' && upg.unlockTier1000 && (upg.permanentGemSlots || 0) < REBIRTH_PERM_GEM_COSTS.length) {
         const lvl = upg.permanentGemSlots || 0;
         const cost = REBIRTH_PERM_GEM_COSTS[lvl];
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.permanentGemSlots = lvl + 1;
         showBanner(`Unlocked Permanent Gemstone Vault Slot ${upg.permanentGemSlots} / 5!`);
       } else if (key === 'coinExponent' && upg.coinExponentLevel < 9) {
         const cost = D(10).mul(Decimal.pow(10, upg.coinExponentLevel));
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.coinExponentLevel += 1;
         showBanner(`Upgraded Rebirth Coin Exponent to ${getRebirthCoinExponent().toFixed(2)}!`);
       } else if (key === 'divisor' && upg.divisorLevel < 4) {
         const cost = REBIRTH_DIVISOR_COSTS[upg.divisorLevel];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.divisorLevel += 1;
         showBanner(`Reduced Rebirth Coin formula divisor to ${getRebirthDivisor().toFixed(2)}!`);
       } else if (key === 'coinMult' && upg.coinMultLevel < 10) {
         const cost = REBIRTH_COIN_MULT_COSTS[upg.coinMultLevel];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.coinMultLevel += 1;
         showBanner(`Upgraded Rebirth Coins Multiplier to ×${getRebirthCoinMultiplier().toFixed(1)}!`);
       } else if (key === 'luck' && upg.luckLevel < REBIRTH_LUCK_TIERS.length) {
         const cost = REBIRTH_LUCK_TIERS[upg.luckLevel].cost;
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.luckLevel += 1;
         showBanner(`Upgraded Permanent Luck Multiplier to ×${getRebirthLuckMultiplier().toFixed(1)}!`);
       } else if (key === 'minesweeperLevel' && upg.minesweeperLevel < REBIRTH_MS_LEVEL_COSTS.length) {
         const cost = REBIRTH_MS_LEVEL_COSTS[upg.minesweeperLevel];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.minesweeperLevel += 1;
@@ -6597,8 +6688,20 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.autoSortMode = 'SUIT';
         applyAutoSortIfEnabled();
         showBanner(`Unlocked Auto-Sort by Suit (enabled & configurable in Settings)!`);
+      } else if (key === 'unlockAutoSetActiveHandsOne' && !upg.unlockAutoSetActiveHandsOne) {
+        const cost = D(15);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockAutoSetActiveHandsOne = true;
+        state.autoSetActiveHandsOneEnabled = true;
+        if (!state.isRoundActive) {
+          state.activeHandsPerRound = 1;
+          state.handsRemaining = 1;
+        }
+        showBanner(`Unlocked Auto-Set Active Hands to 1 (enabled & configurable in Settings)!`);
       } else if (key === 'unlockBestHand' && !upg.unlockBestHand && upg.unlockTier1000) {
         const cost = D(1250);
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.unlockBestHand = true;
@@ -6606,6 +6709,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoPlayBest' && upg.unlockBestHand && upg.unlockTier1000 && (upg.autoPlayBestLevel || 0) < REBIRTH_AUTO_PLAY_BEST_COSTS.length) {
         const lvl = upg.autoPlayBestLevel || 0;
         const cost = REBIRTH_AUTO_PLAY_BEST_COSTS[lvl];
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoPlayBestLevel = lvl + 1;
@@ -6615,6 +6719,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoBuyShop' && upg.unlockTier1000 && (upg.autoBuyShopLevel || 0) < REBIRTH_AUTO_BUY_SHOP_COSTS.length) {
         const lvl = upg.autoBuyShopLevel || 0;
         const cost = REBIRTH_AUTO_BUY_SHOP_COSTS[lvl];
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoBuyShopLevel = lvl + 1;
@@ -6624,19 +6729,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoEquipGem' && (upg.autoEquipGemLevel || 0) < REBIRTH_AUTO_EQUIP_COSTS.length) {
         const lvl = upg.autoEquipGemLevel || 0;
         const cost = REBIRTH_AUTO_EQUIP_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoEquipGemLevel = lvl + 1;
         state.autoEquipBestGemEnabled = true;
         state.lastAutoEquipGemTime = Date.now();
-        showBanner(`Upgraded Auto-Equip Best Gemstone to Lv.${upg.autoEquipGemLevel} (${getAutoEquipGemIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+        showBanner(`Upgraded Auto-Equip Best Gemstone to Lv.${upg.autoEquipGemLevel} (${formatIntervalSeconds(getAutoEquipGemIntervalSeconds())} interval — toggle in Settings)!`);
       } else if (key === 'autoPedestalBuy' && (upg.autoPedestalBuyLevel || 0) < REBIRTH_AUTO_PEDESTAL_BUY_COSTS.length) {
         const lvl = upg.autoPedestalBuyLevel || 0;
         const cost = REBIRTH_AUTO_PEDESTAL_BUY_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoPedestalBuyLevel = lvl + 1;
@@ -6647,8 +6750,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoCraftGold' && upg.unlockCraftAllGold && (upg.autoCraftGoldLevel || 0) < REBIRTH_AUTO_CRAFT_GOLD_COSTS.length) {
         const lvl = upg.autoCraftGoldLevel || 0;
         const cost = REBIRTH_AUTO_CRAFT_GOLD_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoCraftGoldLevel = lvl + 1;
@@ -6658,8 +6760,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoSacrificeClasses' && upg.unlockSacrificeAllClasses && (upg.autoSacrificeClassesLevel || 0) < REBIRTH_AUTO_SACRIFICE_COSTS.length) {
         const lvl = upg.autoSacrificeClassesLevel || 0;
         const cost = REBIRTH_AUTO_SACRIFICE_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoSacrificeClassesLevel = lvl + 1;
@@ -6669,8 +6770,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoCraftRainbow' && upg.unlockCraftAllRainbow && (upg.autoCraftRainbowLevel || 0) < REBIRTH_AUTO_CRAFT_RAINBOW_COSTS.length) {
         const lvl = upg.autoCraftRainbowLevel || 0;
         const cost = REBIRTH_AUTO_CRAFT_RAINBOW_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoCraftRainbowLevel = lvl + 1;
@@ -6680,8 +6780,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoMergeAll' && (upg.autoMergeAllLevel || 0) < REBIRTH_AUTO_MERGE_ALL_COSTS.length) {
         const lvl = upg.autoMergeAllLevel || 0;
         const cost = REBIRTH_AUTO_MERGE_ALL_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoMergeAllLevel = lvl + 1;
@@ -6691,8 +6790,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       } else if (key === 'autoBuyGem' && (upg.autoBuyGemLevel || 0) < REBIRTH_AUTO_BUY_GEM_COSTS.length) {
         const lvl = upg.autoBuyGemLevel || 0;
         const cost = REBIRTH_AUTO_BUY_GEM_COSTS[lvl];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.autoBuyGemLevel = lvl + 1;
@@ -6719,6 +6817,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         showBanner(`Unlocked the Starting Deck Architect!`);
       } else if (key === 'unlockAutoRebirth' && !upg.unlockAutoRebirth && upg.unlockTier1000) {
         const cost = D(5000000);
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.unlockAutoRebirth = true;
@@ -6767,8 +6866,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         showBanner(`Permanently doubled Shiny gemstone odds!`);
       } else if (key === 'startingGem' && upg.startingGemLevel < STARTING_GEM_CLASS_COSTS.length) {
         const cost = STARTING_GEM_CLASS_COSTS[upg.startingGemLevel];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.startingGemLevel += 1;
@@ -6776,8 +6874,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         showBanner(`Upgraded Rebirth Starter Gemstone to ${clsName}!`);
       } else if (key === 'extraPedestals' && upg.extraPedestals < REBIRTH_PEDESTAL_COSTS.length) {
         const cost = REBIRTH_PEDESTAL_COSTS[upg.extraPedestals];
-        if (cost.gte(50) && !upg.unlockTier50) return;
-        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (!isRebirthCostUnlocked(cost, upg)) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
         upg.extraPedestals += 1;
@@ -6794,10 +6891,92 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     function renderRebirthFeaturedGateHtml() {
       const upg = state.rebirth.upgrades;
       const coins = D(state.rebirth.coins);
-      const t2Unlocked = Boolean(upg.unlockTier50);
-      const t3Unlocked = Boolean(upg.unlockTier1000);
+      const gates = [
+        {
+          key: 'unlockTier50',
+          tierName: 'Tier II',
+          unlocked: Boolean(upg.unlockTier50),
+          prereqMet: true,
+          prereqLabel: '',
+          cost: D(10),
+          costLabel: '10 Coins',
+          rangeLabel: '50–999 Coins',
+          desc: 'Unlocks Rebirth upgrades & upgrade tiers costing 50–999 Rebirth Coins (Double Shiny/Gold/Negative/Rainbow odds, Luck, Minesweeper & more)!',
+          grad: 'from-fuchsia-500 via-purple-500 to-indigo-500',
+          badgeText: 'text-fuchsia-300'
+        },
+        {
+          key: 'unlockTier1000',
+          tierName: 'Tier III',
+          unlocked: Boolean(upg.unlockTier1000),
+          prereqMet: Boolean(upg.unlockTier50),
+          prereqLabel: 'Requires Tier II',
+          cost: D(200),
+          costLabel: '200 Coins',
+          rangeLabel: '1,000–49,999 Coins',
+          desc: 'Unlocks Best Hand Auto-Selector, Auto-Play Best Hand, Permanent Soulbound Gemstones & mid-game automation tiers!',
+          grad: 'from-amber-400 via-orange-500 to-rose-500',
+          badgeText: 'text-amber-300'
+        },
+        {
+          key: 'unlockTier50k',
+          tierName: 'Tier IV',
+          unlocked: Boolean(upg.unlockTier50k),
+          prereqMet: Boolean(upg.unlockTier1000),
+          prereqLabel: 'Requires Tier III',
+          cost: D(1000),
+          costLabel: '1,000 Coins',
+          rangeLabel: '50k+ Coins',
+          desc: 'Unlocks Tier IV Rebirth upgrades and automation tiers costing 50,000 (50k) Rebirth Coins or more!',
+          grad: 'from-cyan-400 via-sky-500 to-blue-600',
+          badgeText: 'text-cyan-300'
+        },
+        {
+          key: 'unlockTier1m',
+          tierName: 'Tier V',
+          unlocked: Boolean(upg.unlockTier1m),
+          prereqMet: Boolean(upg.unlockTier50k),
+          prereqLabel: 'Requires Tier IV',
+          cost: D(75000),
+          costLabel: '75,000 Coins',
+          rangeLabel: '1M+ Coins',
+          desc: 'Unlocks Tier V Rebirth upgrades, Auto-Rebirth automation & high-speed upgrades costing 1,000,000 (1M) Rebirth Coins or more!',
+          grad: 'from-emerald-400 via-teal-500 to-cyan-600',
+          badgeText: 'text-emerald-300'
+        },
+        {
+          key: 'unlockTier10m',
+          tierName: 'Tier VI',
+          unlocked: Boolean(upg.unlockTier10m),
+          prereqMet: Boolean(upg.unlockTier1m),
+          prereqLabel: 'Requires Tier V',
+          cost: D(1500000),
+          costLabel: '1.5M Coins',
+          rangeLabel: '10M+ Coins',
+          desc: 'Unlocks Tier VI Rebirth upgrades and 0.1s hyper-automation tiers costing 10,000,000 (10M) Rebirth Coins or more!',
+          grad: 'from-violet-400 via-fuchsia-500 to-pink-600',
+          badgeText: 'text-violet-300'
+        },
+        {
+          key: 'unlockTier87_5m',
+          tierName: 'Tier VII',
+          unlocked: Boolean(upg.unlockTier87_5m),
+          prereqMet: Boolean(upg.unlockTier10m),
+          prereqLabel: 'Requires Tier VI',
+          cost: D(15000000),
+          costLabel: '15M Coins',
+          rangeLabel: '87.5M+ Coins',
+          desc: 'Unlocks Tier VII transcendent Rebirth upgrades costing 87,500,000 (87.5M) Rebirth Coins or more (including 0.005s Auto-Equip)!',
+          grad: 'from-rose-400 via-amber-400 to-yellow-300',
+          badgeText: 'text-rose-300'
+        }
+      ];
 
-      if (t2Unlocked && t3Unlocked) return '';
+      if (gates.every(g => g.unlocked)) return '';
+
+      // Show unlocked gates + the next 2 upcoming gates so the banner stays compact and actionable
+      const firstLockedIdx = gates.findIndex(g => !g.unlocked);
+      const visibleGates = gates.filter((g, idx) => g.unlocked || idx <= firstLockedIdx + 1);
 
       return `
         <div class="rounded-3xl bg-gradient-to-r from-fuchsia-950/75 via-purple-950/75 to-amber-950/60 border-2 border-fuchsia-400/60 p-5 sm:p-6 shadow-2xl space-y-4">
@@ -6810,55 +6989,28 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${!t2Unlocked ? `
-              <button onclick="buyRebirthUpgrade('unlockTier50')" ${coins.lt(10) ? 'disabled' : ''}
-                class="w-full p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 hover:opacity-95 text-left text-slate-950 shadow-xl transition-transform active:scale-[0.99] cursor-pointer disabled:opacity-45 flex flex-col justify-between gap-3">
+            ${visibleGates.map(g => !g.unlocked ? `
+              <button onclick="buyRebirthUpgrade('${g.key}')" ${!g.prereqMet || coins.lt(g.cost) ? 'disabled' : ''}
+                class="w-full p-5 sm:p-6 rounded-2xl bg-gradient-to-r ${g.grad} hover:opacity-95 text-left text-slate-950 shadow-xl transition-transform active:scale-[0.99] cursor-pointer disabled:opacity-45 flex flex-col justify-between gap-3">
                 <div>
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-display text-lg sm:text-xl font-black">🔓 Unlock Tier II Upgrades</span>
-                    <span class="px-3 py-1 rounded-xl bg-slate-950 text-fuchsia-300 font-display text-sm font-extrabold">10 Coins</span>
+                    <span class="font-display text-lg sm:text-xl font-black">${g.prereqMet ? `🔓 Unlock ${g.tierName} Upgrades` : `🔒 Unlock ${g.tierName} Upgrades`}</span>
+                    <span class="px-3 py-1 rounded-xl bg-slate-950 ${g.badgeText} font-display text-sm font-extrabold">${g.prereqMet ? g.costLabel : g.prereqLabel}</span>
                   </div>
-                  <p class="text-xs sm:text-sm font-semibold text-slate-900 mt-1.5">
-                    Unlocks Rebirth upgrades &amp; upgrade tiers costing 50–999 Rebirth Coins (Double Shiny/Gold/Negative/Rainbow odds, Luck, Minesweeper &amp; more)!
-                  </p>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-900 mt-1.5">${g.desc}</p>
                 </div>
                 <div class="text-xs font-black uppercase tracking-wider text-slate-950/90">
-                  ${coins.gte(10) ? '✦ Click to Unlock Tier II Now →' : `Need ${formatDisplayNumber(D(10).sub(coins))} more Rebirth Coin(s)`}
+                  ${!g.prereqMet ? `🔒 ${g.prereqLabel} First` : (coins.gte(g.cost) ? `✦ Click to Unlock ${g.tierName} Now →` : `Need ${formatDisplayNumber(g.cost.sub(coins))} more Rebirth Coin(s)`)}
                 </div>
               </button>
             ` : `
               <div class="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-between">
                 <div>
-                  <div class="font-display text-base font-bold text-emerald-300">✓ Tier II Upgrades Unlocked</div>
-                  <div class="text-xs text-slate-300 mt-0.5">All Tier II upgrades (50–999 Coins) are active below.</div>
+                  <div class="font-display text-base font-bold text-emerald-300">✓ ${g.tierName} Upgrades Unlocked</div>
+                  <div class="text-xs text-slate-300 mt-0.5">All ${g.tierName} upgrades (${g.rangeLabel}) are active below.</div>
                 </div>
               </div>
-            `}
-
-            ${!t3Unlocked ? `
-              <button onclick="buyRebirthUpgrade('unlockTier1000')" ${!t2Unlocked || coins.lt(200) ? 'disabled' : ''}
-                class="w-full p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:opacity-95 text-left text-slate-950 shadow-xl transition-transform active:scale-[0.99] cursor-pointer disabled:opacity-45 flex flex-col justify-between gap-3">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-display text-lg sm:text-xl font-black">${t2Unlocked ? '🔓 Unlock Tier III Upgrades' : '🔒 Unlock Tier III Upgrades'}</span>
-                    <span class="px-3 py-1 rounded-xl bg-slate-950 text-amber-300 font-display text-sm font-extrabold">${t2Unlocked ? '200 Coins' : 'Requires Tier II'}</span>
-                  </div>
-                  <p class="text-xs sm:text-sm font-semibold text-slate-900 mt-1.5">
-                    Unlocks Best Hand Auto-Selector, Auto-Play Best Hand automation, Permanent Soulbound Gemstones, Auto-Rebirth &amp; endgame scaling!
-                  </p>
-                </div>
-                <div class="text-xs font-black uppercase tracking-wider text-slate-950/90">
-                  ${!t2Unlocked ? '🔒 Unlock Tier II Upgrades First' : (coins.gte(200) ? '✦ Click to Unlock Tier III Now →' : `Need ${formatDisplayNumber(D(200).sub(coins))} more Rebirth Coin(s)`)}
-                </div>
-              </button>
-            ` : `
-              <div class="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-between">
-                <div>
-                  <div class="font-display text-base font-bold text-emerald-300">✓ Tier III Upgrades Unlocked</div>
-                  <div class="text-xs text-slate-300 mt-0.5">All Tier III automation &amp; endgame upgrades are active below.</div>
-                </div>
-              </div>
-            `}
+            `).join('')}
           </div>
         </div>
       `;
@@ -6869,6 +7021,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       const upg = state.rebirth.upgrades;
       const tier50Unlocked = Boolean(upg.unlockTier50);
       const tier1000Unlocked = Boolean(upg.unlockTier1000);
+      const tier50kUnlocked = Boolean(upg.unlockTier50k);
+      const tier1mUnlocked = Boolean(upg.unlockTier1m);
+      const tier10mUnlocked = Boolean(upg.unlockTier10m);
+      const tier87_5mUnlocked = Boolean(upg.unlockTier87_5m);
       const cards = [];
 
       // Gate 1: Unlock Upgrades Costing >= 50 Rebirth Coins (10 Coins)
@@ -6887,11 +7043,68 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           ? '🔓 Unlock Tier III Upgrades (≥1,000 Coins)'
           : '🔒 Unlock Tier III Upgrades (Requires Tier II)',
         badge: tier1000Unlocked ? 'UNLOCKED' : (tier50Unlocked ? '200 Coins' : 'LOCKED'),
-        desc: 'Unlocks all high-tier Rebirth upgrades and upgrade tiers costing 1,000 or more Rebirth Coins. Requires Tier II Rebirth Upgrades first.',
+        desc: 'Unlocks all Rebirth upgrades and upgrade tiers costing 1,000 or more Rebirth Coins. Requires Tier II Rebirth Upgrades first.',
         cost: D(200),
         maxed: tier1000Unlocked,
         locked: !tier50Unlocked,
+        lockLabel: '🔒 Requires Tier II',
         key: 'unlockTier1000'
+      });
+
+      // Gate 3: Unlock Upgrades Costing >= 50,000 Rebirth Coins (1,000 Coins, locked behind Tier III)
+      cards.push({
+        title: tier1000Unlocked
+          ? '🔓 Unlock Tier IV Upgrades (≥50k Coins)'
+          : '🔒 Unlock Tier IV Upgrades (Requires Tier III)',
+        badge: tier50kUnlocked ? 'UNLOCKED' : (tier1000Unlocked ? '1,000 Coins' : 'LOCKED'),
+        desc: 'Unlocks all Rebirth upgrades and upgrade tiers costing 50,000 (50k) or more Rebirth Coins. Requires Tier III Rebirth Upgrades first.',
+        cost: D(1000),
+        maxed: tier50kUnlocked,
+        locked: !tier1000Unlocked,
+        lockLabel: '🔒 Requires Tier III',
+        key: 'unlockTier50k'
+      });
+
+      // Gate 4: Unlock Upgrades Costing >= 1,000,000 Rebirth Coins (75,000 Coins, locked behind Tier IV)
+      cards.push({
+        title: tier50kUnlocked
+          ? '🔓 Unlock Tier V Upgrades (≥1M Coins)'
+          : '🔒 Unlock Tier V Upgrades (Requires Tier IV)',
+        badge: tier1mUnlocked ? 'UNLOCKED' : (tier50kUnlocked ? '75,000 Coins' : 'LOCKED'),
+        desc: 'Unlocks all Rebirth upgrades and upgrade tiers costing 1,000,000 (1M) or more Rebirth Coins. Requires Tier IV Rebirth Upgrades first.',
+        cost: D(75000),
+        maxed: tier1mUnlocked,
+        locked: !tier50kUnlocked,
+        lockLabel: '🔒 Requires Tier IV',
+        key: 'unlockTier1m'
+      });
+
+      // Gate 5: Unlock Upgrades Costing >= 10,000,000 Rebirth Coins (1.5M Coins, locked behind Tier V)
+      cards.push({
+        title: tier1mUnlocked
+          ? '🔓 Unlock Tier VI Upgrades (≥10M Coins)'
+          : '🔒 Unlock Tier VI Upgrades (Requires Tier V)',
+        badge: tier10mUnlocked ? 'UNLOCKED' : (tier1mUnlocked ? '1.5M Coins' : 'LOCKED'),
+        desc: 'Unlocks all Rebirth upgrades and upgrade tiers costing 10,000,000 (10M) or more Rebirth Coins. Requires Tier V Rebirth Upgrades first.',
+        cost: D(1500000),
+        maxed: tier10mUnlocked,
+        locked: !tier1mUnlocked,
+        lockLabel: '🔒 Requires Tier V',
+        key: 'unlockTier10m'
+      });
+
+      // Gate 6: Unlock Upgrades Costing >= 87,500,000 Rebirth Coins (15M Coins, locked behind Tier VI)
+      cards.push({
+        title: tier10mUnlocked
+          ? '🔓 Unlock Tier VII Upgrades (≥87.5M Coins)'
+          : '🔒 Unlock Tier VII Upgrades (Requires Tier VI)',
+        badge: tier87_5mUnlocked ? 'UNLOCKED' : (tier10mUnlocked ? '15M Coins' : 'LOCKED'),
+        desc: 'Unlocks all Rebirth upgrades and upgrade tiers costing 87,500,000 (87.5M) or more Rebirth Coins. Requires Tier VI Rebirth Upgrades first.',
+        cost: D(15000000),
+        maxed: tier87_5mUnlocked,
+        locked: !tier10mUnlocked,
+        lockLabel: '🔒 Requires Tier VI',
+        key: 'unlockTier87_5m'
       });
 
       // Auto-Sort by Rank (2 Coins)
@@ -6912,6 +7125,16 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         cost: D(2),
         maxed: upg.unlockAutoSortSuit,
         key: 'unlockAutoSortSuit'
+      });
+
+      // Auto-Set Active Hands to 1 (15 Coins)
+      cards.push({
+        title: '1️⃣ Auto-Set Active Hands to 1',
+        badge: upg.unlockAutoSetActiveHandsOne ? 'UNLOCKED' : '15 Coins',
+        desc: 'Automatically sets Active Hands Per Round to 1 at the start of every round (toggleable in Settings).',
+        cost: D(15),
+        maxed: upg.unlockAutoSetActiveHandsOne,
+        key: 'unlockAutoSetActiveHandsOne'
       });
 
       // Permanent Gemstone Vault (1,000 -> 5,000 -> 15,000 -> 50,000 -> 150,000)
@@ -6972,17 +7195,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         key: 'autoBuyShop'
       });
 
-      // Auto-Equip Best Gemstone (5.0s -> 0.1s)
+      // Auto-Equip Best Gemstone (5.0s -> 0.005s)
       const aeLvl = upg.autoEquipGemLevel || 0;
       const aeMaxed = aeLvl >= REBIRTH_AUTO_EQUIP_COSTS.length;
       const aeCost = aeMaxed ? null : REBIRTH_AUTO_EQUIP_COSTS[aeLvl];
-      const aeCurSec = aeLvl === 0 ? 'Off' : `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
-      const aeNextSec = aeMaxed ? '0.1s' : `${REBIRTH_AUTO_EQUIP_INTERVALS[aeLvl].toFixed(1)}s`;
+      const aeCurSec = aeLvl === 0 ? 'Off' : formatIntervalSeconds(getAutoEquipGemIntervalSeconds());
+      const aeNextSec = aeMaxed ? '0.005s' : formatIntervalSeconds(REBIRTH_AUTO_EQUIP_INTERVALS[aeLvl]);
       cards.push({
         title: '💎 Auto-Equip Best Gemstone',
         badge: `Lv.${aeLvl} / ${REBIRTH_AUTO_EQUIP_COSTS.length} (${aeCurSec})`,
         desc: aeMaxed
-          ? 'Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every 0.1 seconds (toggleable in Settings).'
+          ? 'Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every 0.005 seconds (toggleable in Settings).'
           : `Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every ${aeNextSec} (toggleable in Settings).`,
         cost: aeCost,
         maxed: aeMaxed,
@@ -7138,7 +7361,6 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         key: 'unlockAutoRebirth'
       });
 
-      
       // Sacrifice All Classes (15 coins)
       cards.push({
         title: '🔥 Sacrifice All Classes',
@@ -7167,9 +7389,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         cost: D(30),
         maxed: upg.unlockCraftAllRainbow,
         locked: !upg.unlockCraftAllGold,
+        lockLabel: '🔒 Requires Sacrifice All Gold',
         key: 'unlockCraftAllRainbow'
       });
-      
+
       // Rebirth Coin Formula Divisor (-0.25 per tier: 1, 10, 150, 2500)
       const divLvl = upg.divisorLevel || 0;
       const divMaxed = divLvl >= 4;
@@ -7307,9 +7530,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       const visibleCards = cards.filter(u => {
         if (u.maxed) return true;
         if (!u.cost) return true;
-        if (u.cost.gte(50) && !tier50Unlocked) return false;
-        if (u.cost.gte(1000) && !tier1000Unlocked) return false;
-        return true;
+        return isRebirthCostUnlocked(u.cost, upg);
       });
 
       visibleCards.sort((a, b) => {
@@ -7326,7 +7547,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         const canBuy = !u.maxed && !isLocked && u.cost && coins.gte(u.cost);
         const buttonLabel = u.maxed
           ? '✓ Maxed Out'
-          : (isLocked ? '🔒 Requires Tier II' : `Buy • ${formatDisplayNumber(u.cost)} Rebirth Coins`);
+          : (isLocked ? (u.lockLabel || '🔒 Locked') : `Buy • ${formatDisplayNumber(u.cost)} Rebirth Coins`);
 
         return `
           <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
@@ -9182,6 +9403,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         if (suitChk) suitChk.checked = state.autoSortMode === 'SUIT';
       }
 
+      const autoHandsOneRow = document.getElementById('settingsAutoSetActiveHandsOneRow');
+      if (autoHandsOneRow) {
+        autoHandsOneRow.classList.toggle('hidden', !upg.unlockAutoSetActiveHandsOne);
+        const autoHandsOneChk = document.getElementById('settingsAutoSetActiveHandsOneToggle');
+        if (autoHandsOneChk) autoHandsOneChk.checked = Boolean(state.autoSetActiveHandsOneEnabled);
+      }
+
       const autoPlayRow = document.getElementById('settingsAutoPlayBestRow');
       if (autoPlayRow) {
         const unlocked = (upg.autoPlayBestLevel || 0) > 0;
@@ -9209,7 +9437,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         const unlocked = (upg.autoEquipGemLevel || 0) > 0;
         autoEquipGemRow.classList.toggle('hidden', !unlocked);
         if (unlocked) {
-          document.getElementById('settingsAutoEquipGemIntervalLabel').textContent = `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
+          document.getElementById('settingsAutoEquipGemIntervalLabel').textContent = formatIntervalSeconds(getAutoEquipGemIntervalSeconds());
           const aeChk = document.getElementById('settingsAutoEquipGemToggle');
           if (aeChk) aeChk.checked = Boolean(state.autoEquipBestGemEnabled);
         }
@@ -10112,6 +10340,11 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         tickAutoMergeAll();
         tickAutoBuyGem();
       }, 50);
+      setInterval(() => {
+        if (getAutoEquipGemIntervalSeconds() < 0.05) {
+          tickAutoEquipBestGem();
+        }
+      }, 5);
       setInterval(() => {
         if (!document.getElementById('autoRebirthModal').classList.contains('hidden')) {
           updateAutoRebirthPreview();
