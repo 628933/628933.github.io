@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minesweeper</title>
+    <!-- Tailwind CSS for layout and responsive utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter for clean, friendly modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --grass-light: #aad751;
+            --grass-dark: #a2d149;
+            --grass-hover-light: #bfe17d;
+            --grass-hover-dark: #b9dd77;
+            --dirt-light: #e5c29f;
+            --dirt-dark: #d7b899;
+            --grass-lip: #87af3a;
+            --header-bg: #4a752c;
+            --cell-size: 34px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2d4c1e 0%, #1d3313 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        .font-nunito {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* Unrevealed Grass Checkerboard Tiles */
+        .tile-grass-light {
+            background-color: var(--grass-light);
+        }
+        .tile-grass-dark {
+            background-color: var(--grass-dark);
+        }
+
+        .tile-grass {
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.12s ease, transform 0.08s ease;
+        }
+
+        .tile-grass-light:hover:not(.game-over) {
+            background-color: var(--grass-hover-light);
+        }
+        .tile-grass-dark:hover:not(.game-over) {
+            background-color: var(--grass-hover-dark);
+        }
+
+        /* Subtle 3D grass edge where unrevealed grass borders revealed dirt */
+        .grass-border-top {
+            box-shadow: inset 0 3px 0 0 var(--grass-lip);
+        }
+        .grass-border-bottom {
+            box-shadow: inset 0 -3px 0 0 var(--grass-lip);
+        }
+        .grass-border-left {
+            box-shadow: inset 3px 0 0 0 var(--grass-lip);
+        }
+        .grass-border-right {
+            box-shadow: inset -3px 0 0 0 var(--grass-lip);
+        }
+
+        /* Pressed state for chording / clicking */
+        .tile-pressed {
+            filter: brightness(0.92);
+            transform: scale(0.96);
+        }
+
+        /* Revealed Earth / Dirt Checkerboard Tiles */
+        .tile-dirt-light {
+            background-color: var(--dirt-light);
+        }
+        .tile-dirt-dark {
+            background-color: var(--dirt-dark);
+        }
+
+        .tile-revealed {
+            cursor: default;
+            animation: revealFade 0.18s ease-out;
+        }
+
+        /* Modern Number Colors (Google Minesweeper Palette) */
+        .num-1 { color: #1976d2; }
+        .num-2 { color: #388e3c; }
+        .num-3 { color: #d32f2f; }
+        .num-4 { color: #7b1fa2; }
+        .num-5 { color: #ff8f00; }
+        .num-6 { color: #0097a7; }
+        .num-7 { color: #424242; }
+        .num-8 { color: #9e9e9e; }
+
+        /* Grid Cell Sizing */
+        .mine-cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: calc(var(--cell-size) * 0.62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        /* Animations */
+        @keyframes revealFade {
+            0% { transform: scale(0.88); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes flagBounce {
+            0% { transform: translateY(-10px) scale(0.5); opacity: 0; }
+            60% { transform: translateY(2px) scale(1.12); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .flag-anim {
+            animation: flagBounce 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shakeBoard {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .board-shake {
+            animation: shakeBoard 0.4s ease-in-out;
+        }
+
+        /* Flying Grass Tuft Particles */
+        .grass-particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 3px;
+            z-index: 50;
+            animation: flyTuft 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes flyTuft {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        /* Custom Scrollbar for Hard mode on narrow screens */
+        .board-scroll-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .board-scroll-container::-webkit-scrollbar-track {
+            background: #2d4c1e;
+        }
+        .board-scroll-container::-webkit-scrollbar-thumb {
+            background: #87af3a;
+            border-radius: 4px;
+        }
+
+        /* Custom Range Slider Styling */
+        input[type="range"].grass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #2d4c1e;
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"].grass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #aad751;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"].grass-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"].grass-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #aad751;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 text-white">
+
+    <!-- Main Game Card Container -->
+    <div id="game-card" class="relative rounded-2xl overflow-hidden shadow-2xl bg-[#4a752c] border-4 border-[#3c6123] max-w-full flex flex-col items-center transition-transform">
+        
+        <!-- Sleek Forest Green Top Header Bar -->
+        <header class="w-full bg-[#4a752c] px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#3c6123]">
+            
+            <!-- Left: Difficulty Selector Dropdown -->
+            <div class="flex items-center gap-1.5">
+                <div class="relative">
+                    <select id="difficulty-select" onchange="setDifficulty(this.value)" aria-label="Select Difficulty"
+                        class="appearance-none bg-[#3c6123] hover:bg-[#32521d] text-white font-bold text-sm sm:text-base pl-3.5 pr-8 py-1.5 rounded-xl cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#aad751] shadow-inner">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                    <!-- Custom Dropdown Chevron -->
+                    <svg class="w-4 h-4 text-[#aad751] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+
+                <!-- Quick Toggle Button for Custom Settings Panel -->
+                <button id="custom-toggle-btn" onclick="toggleCustomPanel()"
+                    class="hidden p-2 rounded-xl bg-[#3c6123] hover:bg-[#32521d] text-[#aad751] transition-colors"
+                    aria-label="Configure Custom Board" title="Configure Custom Board">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <line x1="4" y1="21" x2="4" y2="14"/>
+                        <line x1="4" y1="10" x2="4" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12" y2="3"/>
+                        <line x1="20" y1="21" x2="20" y2="16"/>
+                        <line x1="20" y1="12" x2="20" y2="3"/>
+                        <line x1="1" y1="14" x2="7" y2="14"/>
+                        <line x1="9" y1="8" x2="15" y2="8"/>
+                        <line x1="17" y1="16" x2="23" y2="16"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Center: Flag Counter & Stopwatch Timer -->
+            <div class="flex items-center gap-4 sm:gap-6 font-nunito font-extrabold text-lg sm:text-xl tracking-wide">
+                <!-- Flag Counter -->
+                <div class="flex items-center gap-1.5 bg-[#3c6123]/70 px-3 py-1 rounded-xl" title="Flags Remaining">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 drop-shadow-sm" viewBox="0 0 24 24">
+                        <path d="M6 3v18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M7 4l12 4.5L7 13z" fill="#ef4444"/>
+                    </svg>
+                    <span id="mine-counter" class="min-w-[2ch] text-center">10</span>
+                </div>
+
+                <!-- Stopwatch Timer -->
+                <div class="flex items-center gap-1.5 bg-[#3c6123]/70 px-3 py-1 rounded-xl" title="Elapsed Time">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300 drop-shadow-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="13" r="8"/>
+                        <path d="M12 9v4l2.5 1.5"/>
+                        <path d="M10 2h4"/>
+                    </svg>
+                    <span id="timer-display" class="min-w-[3ch] text-center">000</span>
+                </div>
+            </div>
+
+            <!-- Right: Touch Dig/Flag Toggle, Sound Mute & Reset Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Mobile/Touch Dig vs Flag Toggle Pill -->
+                <button id="flag-mode-btn" onclick="toggleFlagMode()"
+                    class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#3c6123] hover:bg-[#32521d] text-white transition-all shadow-sm"
+                    title="Toggle Tap Mode between Dig and Flag">
+                    <span id="flag-mode-icon">⛏️</span>
+                    <span id="flag-mode-text" class="hidden sm:inline">Dig</span>
+                </button>
+
+                <!-- Background Music Toggle Button -->
+                <button id="music-btn" onclick="toggleMusic()"
+                    class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#3c6123] hover:bg-[#32521d] text-white transition-all shadow-sm"
+                    aria-label="Toggle Background Music" title="Toggle Background Music">
+                    <svg id="icon-music" class="w-4 h-4 sm:w-5 sm:h-5 text-[#aad751]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <span id="music-text" class="hidden md:inline">Music</span>
+                </button>
+
+                <!-- Sound Toggle Button -->
+                <button id="sound-btn" onclick="toggleMute()"
+                    class="p-2 rounded-xl bg-[#3c6123] hover:bg-[#32521d] text-white transition-colors"
+                    aria-label="Toggle Sound" title="Toggle Sound Effects">
+                    <!-- Sound On Icon -->
+                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <!-- Sound Off Icon (hidden by default) -->
+                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+
+                <!-- Restart Button -->
+                <button onclick="initGame()"
+                    class="p-2 rounded-xl bg-[#3c6123] hover:bg-[#32521d] text-white transition-transform active:rotate-[-45deg]"
+                    aria-label="Restart Game" title="Restart Game">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Collapsible Custom Board Configuration Panel -->
+        <section id="custom-panel" class="hidden w-full bg-[#3c6123] px-4 py-3.5 border-b-2 border-[#2d4c1e] text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end max-w-2xl mx-auto">
+                <!-- Width (Columns) -->
+                <div class="bg-[#2d4c1e]/75 p-2.5 rounded-xl border border-[#4a752c]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="custom-cols" class="text-xs font-bold uppercase tracking-wider text-[#bfe17d]">Width (Cols)</label>
+                        <input id="custom-cols" type="number" min="5" max="40" value="12"
+                            oninput="syncCustomInputs('cols', this.value)"
+                            class="w-16 bg-[#1d3313] text-white font-nunito font-extrabold text-center rounded-lg py-0.5 px-1.5 border border-[#4a752c] focus:outline-none focus:ring-2 focus:ring-[#aad751]">
+                    </div>
+                    <input id="custom-cols-slider" type="range" min="5" max="40" value="12"
+                        oninput="syncCustomInputs('cols', this.value)"
+                        class="w-full grass-slider">
+                </div>
+
+                <!-- Height (Rows) -->
+                <div class="bg-[#2d4c1e]/75 p-2.5 rounded-xl border border-[#4a752c]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="custom-rows" class="text-xs font-bold uppercase tracking-wider text-[#bfe17d]">Height (Rows)</label>
+                        <input id="custom-rows" type="number" min="5" max="30" value="12"
+                            oninput="syncCustomInputs('rows', this.value)"
+                            class="w-16 bg-[#1d3313] text-white font-nunito font-extrabold text-center rounded-lg py-0.5 px-1.5 border border-[#4a752c] focus:outline-none focus:ring-2 focus:ring-[#aad751]">
+                    </div>
+                    <input id="custom-rows-slider" type="range" min="5" max="30" value="12"
+                        oninput="syncCustomInputs('rows', this.value)"
+                        class="w-full grass-slider">
+                </div>
+
+                <!-- Mine Percentage (1% - 99%) -->
+                <div class="bg-[#2d4c1e]/75 p-2.5 rounded-xl border border-[#4a752c]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="custom-percent" class="text-xs font-bold uppercase tracking-wider text-[#bfe17d]">Mines (%)</label>
+                        <div class="flex items-center gap-1">
+                            <input id="custom-percent" type="number" min="1" max="99" value="18"
+                                oninput="syncCustomInputs('percent', this.value)"
+                                class="w-14 bg-[#1d3313] text-white font-nunito font-extrabold text-center rounded-lg py-0.5 px-1 border border-[#4a752c] focus:outline-none focus:ring-2 focus:ring-[#aad751]">
+                            <span class="text-xs font-bold text-[#aad751]">%</span>
+                        </div>
+                    </div>
+                    <input id="custom-percent-slider" type="range" min="1" max="99" value="18"
+                        oninput="syncCustomInputs('percent', this.value)"
+                        class="w-full grass-slider">
+                </div>
+            </div>
+
+            <!-- Live Mine Count Readout & Apply Button -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 max-w-2xl mx-auto">
+                <div id="custom-summary" class="text-xs sm:text-sm font-semibold text-[#e5f5c8]">
+                    12 &times; 12 board &bull; <span class="font-nunito font-extrabold text-amber-300">26 mines</span> (18%)
+                </div>
+                <button onclick="applyCustomSettings()"
+                    class="px-4 py-1.5 rounded-xl bg-[#aad751] hover:bg-[#bfe17d] active:scale-[0.98] text-[#1d3313] font-nunito font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+                    Start Custom Board
+                </button>
+            </div>
+        </section>
+
+        <!-- Grassy Minefield Board Container -->
+        <div class="board-scroll-container overflow-auto max-w-[94vw] max-h-[76vh] bg-[#a2d149] flex items-center justify-center">
+            <div id="minefield" class="grid shrink-0" role="grid" aria-label="Minesweeper Grid">
+                <!-- Checkerboard cells generated dynamically -->
+            </div>
+        </div>
+
+        <!-- Victory / Game Over Modal Overlay -->
+        <div id="end-modal" class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-30 transition-opacity">
+            <div class="bg-white text-slate-800 rounded-2xl p-6 max-w-xs w-full shadow-2xl text-center transform transition-all scale-100 border-4 border-[#aad751]">
+                <div id="modal-emoji" class="text-5xl mb-2">🏆</div>
+                <h2 id="modal-title" class="font-nunito font-black text-2xl text-slate-900 mb-1">You Won!</h2>
+                <p id="modal-subtitle" class="text-sm text-slate-500 font-medium mb-4">All mines cleared safely.</p>
+                
+                <!-- Stats Box -->
+                <div class="bg-[#f4f8ec] rounded-xl p-3 mb-5 flex justify-around border border-[#dcebc2]">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Time</div>
+                        <div id="modal-time" class="font-nunito font-extrabold text-xl text-[#4a752c]">000s</div>
+                    </div>
+                    <div class="w-px bg-[#dcebc2]"></div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Difficulty</div>
+                        <div id="modal-diff" class="font-nunito font-extrabold text-xl text-[#4a752c] capitalize">Easy</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <button onclick="initGame()"
+                        class="w-full py-3 px-5 rounded-xl bg-[#4a752c] hover:bg-[#3c6123] active:scale-[0.98] text-white font-nunito font-extrabold text-base shadow-lg shadow-[#4a752c]/30 transition-all cursor-pointer">
+                        Play Again
+                    </button>
+                    <button id="modal-customize-btn" onclick="openCustomFromModal()"
+                        class="hidden w-full py-2 px-4 rounded-xl bg-[#f4f8ec] hover:bg-[#e5f0d3] text-[#4a752c] font-nunito font-extrabold text-sm border border-[#cde0aa] transition-colors cursor-pointer">
+                        Customize Board
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Controls Helper Footer -->
+    <p class="mt-4 text-xs sm:text-sm text-[#bfe17d]/80 text-center max-w-md px-3 font-medium">
+        Left-click or tap to dig &bull; Right-click or long-press to plant a flag &bull; Tap a revealed number to chord
+    </p>
+
+    <script>
+        /**
+         * GOOGLE-MINESWEEPER-INSPIRED GRASSY MINESWEEPER
+         * Includes procedural Web Audio API sound effects, grass-to-earth edge bevels,
+         * flying grass tuft particles, safe first click, BFS flood fill, and chording.
+         */
+
+        const DIFFICULTIES = {
+            easy:   { rows: 9,  cols: 9,  mines: 10 },
+            medium: { rows: 16, cols: 16, mines: 40 },
+            hard:   { rows: 16, cols: 30, mines: 99 }
+        };
+
+        // Custom Mode Configuration State
+        let customConfig = {
+            cols: 12,
+            rows: 12,
+            percent: 18
+        };
+
+        // Distinct vibrant colors for revealed bombs (Google Minesweeper style)
+        const BOMB_PALETTES = [
+            { bg: '#db3236', dot: '#7a1618' }, // Red
+            { bg: '#f4c20d', dot: '#8a6d04' }, // Yellow
+            { bg: '#4885ed', dot: '#1d4487' }, // Blue
+            { bg: '#3cba54', dot: '#1b6329' }, // Green
+            { bg: '#aa46bb', dot: '#591e63' }, // Purple
+            { bg: '#f57c00', dot: '#854200' }  // Orange
+        ];
+
+        // Game State
+        let currentDiff = 'easy';
+        let rows = 9;
+        let cols = 9;
+        let totalMines = 10;
+
+        let board = [];
+        let gameState = 'idle'; // 'idle' | 'playing' | 'won' | 'lost'
+        let flagsPlaced = 0;
+        let revealedCount = 0;
+        let timerValue = 0;
+        let timerInterval = null;
+        let flagMode = false;
+        let isMuted = false;
+        let isMusicPlaying = false;
+        let bgmSchedulerId = null;
+        let bgmStep = 0;
+
+        // Web Audio API Context (initialized lazily on first user gesture)
+        let audioCtx = null;
+        let bgmMasterGain = null;
+        let noiseBuffer = null;
+
+        // DOM References
+        const minefieldEl = document.getElementById('minefield');
+        const mineCounterEl = document.getElementById('mine-counter');
+        const timerDisplayEl = document.getElementById('timer-display');
+        const gameCardEl = document.getElementById('game-card');
+        const endModalEl = document.getElementById('end-modal');
+        const customPanelEl = document.getElementById('custom-panel');
+        const customToggleBtn = document.getElementById('custom-toggle-btn');
+        const flagModeBtn = document.getElementById('flag-mode-btn');
+        const flagModeIcon = document.getElementById('flag-mode-icon');
+        const flagModeText = document.getElementById('flag-mode-text');
+
+        // Crisp SVG Icons
+        const SVG_FLAG = `
+            <svg class="w-[65%] h-[65%] flag-anim pointer-events-none drop-shadow-sm" viewBox="0 0 24 24">
+                <path d="M6 3v18" stroke="#d32f2f" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M7 3.5l12 4.5L7 12.5z" fill="#ef4444"/>
+                <path d="M4 21h6" stroke="#d32f2f" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>`;
+
+        const SVG_WRONG_FLAG = `
+            <div class="relative w-full h-full flex items-center justify-center pointer-events-none">
+                <svg class="w-[60%] h-[60%] opacity-50" viewBox="0 0 24 24">
+                    <path d="M6 3v18" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M7 3.5l12 4.5L7 12.5z" fill="#ef4444"/>
+                </svg>
+                <svg class="absolute inset-0 w-[75%] h-[75%] m-auto text-red-600" viewBox="0 0 24 24">
+                    <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>`;
+
+        /**
+         * Calculates exact mine count for Custom Mode from grid dimensions and 1-99% density
+         */
+        function calculateCustomMines(c, r, pct) {
+            const totalCells = c * r;
+            const rawMines = Math.round(totalCells * (pct / 100));
+            return Math.max(1, Math.min(totalCells - 1, rawMines));
+        }
+
+        /**
+         * Synchronizes Custom Mode numeric inputs, sliders, and live preview text
+         */
+        function syncCustomInputs(field, rawValue) {
+            let val = parseInt(rawValue, 10);
+            if (isNaN(val)) return;
+
+            if (field === 'cols') {
+                val = Math.max(5, Math.min(40, val));
+                customConfig.cols = val;
+                document.getElementById('custom-cols').value = val;
+                document.getElementById('custom-cols-slider').value = val;
+            } else if (field === 'rows') {
+                val = Math.max(5, Math.min(30, val));
+                customConfig.rows = val;
+                document.getElementById('custom-rows').value = val;
+                document.getElementById('custom-rows-slider').value = val;
+            } else if (field === 'percent') {
+                val = Math.max(1, Math.min(99, val));
+                customConfig.percent = val;
+                document.getElementById('custom-percent').value = val;
+                document.getElementById('custom-percent-slider').value = val;
+            }
+
+            updateCustomSummary();
+        }
+
+        function updateCustomSummary() {
+            const { cols: c, rows: r, percent: pct } = customConfig;
+            const mines = calculateCustomMines(c, r, pct);
+            const total = c * r;
+            const actualPct = Math.round((mines / total) * 100);
+            document.getElementById('custom-summary').innerHTML =
+                `${c} &times; ${r} board (${total} tiles) &bull; <span class="font-nunito font-extrabold text-amber-300">${mines} ${mines === 1 ? 'mine' : 'mines'}</span> (${actualPct}%)`;
+        }
+
+        function toggleCustomPanel(forceState) {
+            const shouldShow = typeof forceState === 'boolean'
+                ? forceState
+                : customPanelEl.classList.contains('hidden');
+            customPanelEl.classList.toggle('hidden', !shouldShow);
+        }
+
+        function applyCustomSettings() {
+            // Clamp values in case user typed out-of-bounds digits
+            syncCustomInputs('cols', document.getElementById('custom-cols').value);
+            syncCustomInputs('rows', document.getElementById('custom-rows').value);
+            syncCustomInputs('percent', document.getElementById('custom-percent').value);
+            currentDiff = 'custom';
+            document.getElementById('difficulty-select').value = 'custom';
+            initGame();
+        }
+
+        function openCustomFromModal() {
+            endModalEl.classList.add('hidden');
+            toggleCustomPanel(true);
+        }
+
+        /**
+         * Dynamic responsive square cell sizing so every difficulty & custom board
+         * maintains a strict 1:1 square cell ratio and fits cleanly on screen.
+         */
+        function updateResponsiveCellSize() {
+            const availW = Math.min(window.innerWidth * 0.92, 1120);
+            const availH = Math.max(260, window.innerHeight * 0.66);
+
+            // Compute ideal cell side length that fits both width and height cleanly
+            const fitW = Math.floor(availW / cols);
+            const fitH = Math.floor(availH / rows);
+
+            // Cap maximum tile size so Easy 9x9 looks crisp and proportional without stretching
+            const maxTile = currentDiff === 'easy' ? 42 : (cols <= 14 && rows <= 14 ? 40 : 34);
+            const minTile = 24;
+
+            const size = Math.max(minTile, Math.min(maxTile, fitW, fitH));
+            document.documentElement.style.setProperty('--cell-size', `${size}px`);
+        }
+
+        function setDifficulty(diff) {
+            if (diff !== 'custom' && !DIFFICULTIES[diff]) return;
+            currentDiff = diff;
+            document.getElementById('difficulty-select').value = diff;
+
+            if (diff === 'custom') {
+                customToggleBtn.classList.remove('hidden');
+                updateCustomSummary();
+                toggleCustomPanel(true);
+            } else {
+                customToggleBtn.classList.add('hidden');
+                toggleCustomPanel(false);
+            }
+
+            initGame();
+        }
+
+        function toggleFlagMode() {
+            flagMode = !flagMode;
+            if (flagMode) {
+                flagModeBtn.classList.remove('bg-[#3c6123]', 'text-white');
+                flagModeBtn.classList.add('bg-amber-500', 'text-slate-900');
+                flagModeIcon.textContent = '🚩';
+                flagModeText.textContent = 'Flag';
+            } else {
+                flagModeBtn.classList.remove('bg-amber-500', 'text-slate-900');
+                flagModeBtn.classList.add('bg-[#3c6123]', 'text-white');
+                flagModeIcon.textContent = '⛏️';
+                flagModeText.textContent = 'Dig';
+            }
+        }
+
+        /**
+         * Initialize / Reset Game
+         */
+        function initGame() {
+            if (currentDiff === 'custom') {
+                cols = customConfig.cols;
+                rows = customConfig.rows;
+                totalMines = calculateCustomMines(cols, rows, customConfig.percent);
+            } else {
+                const config = DIFFICULTIES[currentDiff];
+                rows = config.rows;
+                cols = config.cols;
+                totalMines = config.mines;
+            }
+
+            stopTimer();
+            timerValue = 0;
+            flagsPlaced = 0;
+            revealedCount = 0;
+            gameState = 'idle';
+
+            updateResponsiveCellSize();
+            updateMineCounter();
+            updateTimerDisplay();
+            endModalEl.classList.add('hidden');
+            gameCardEl.classList.remove('board-shake');
+
+            board = Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) => ({
+                    r,
+                    c,
+                    isLight: (r + c) % 2 === 0,
+                    isMine: false,
+                    isRevealed: false,
+                    isFlagged: false,
+                    neighborMines: 0,
+                    el: null
+                }))
+            );
+
+            renderGridDOM();
+        }
+
+        /**
+         * Render Checkerboard Grass Grid with explicit square pixel dimensions
+         */
+        function renderGridDOM() {
+            minefieldEl.innerHTML = '';
+            minefieldEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`;
+            minefieldEl.style.gridTemplateRows = `repeat(${rows}, var(--cell-size))`;
+            minefieldEl.style.width = `calc(${cols} * var(--cell-size))`;
+            minefieldEl.style.height = `calc(${rows} * var(--cell-size))`;
+
+            const fragment = document.createDocumentFragment();
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cell = board[r][c];
+                    const cellEl = document.createElement('div');
+                    const grassShade = cell.isLight ? 'tile-grass-light' : 'tile-grass-dark';
+                    cellEl.className = `mine-cell tile-grass ${grassShade}`;
+                    cellEl.setAttribute('role', 'gridcell');
+
+                    // Right-click to flag
+                    cellEl.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        handleRightClick(r, c);
+                    });
+
+                    // Mouse Down: Highlight chording neighbors
+                    cellEl.addEventListener('mousedown', (e) => {
+                        if (gameState === 'won' || gameState === 'lost') return;
+                        if (e.button === 0 && cell.isRevealed && cell.neighborMines > 0) {
+                            highlightNeighbors(r, c, true);
+                        }
+                    });
+
+                    // Mouse Up: Trigger dig, flag, or chord
+                    cellEl.addEventListener('mouseup', (e) => {
+                        if (gameState === 'won' || gameState === 'lost') return;
+                        clearNeighborHighlights();
+                        if (e.button === 0) {
+                            handlePrimaryAction(r, c);
+                        }
+                    });
+
+                    cellEl.addEventListener('mouseleave', () => {
+                        clearNeighborHighlights();
+                    });
+
+                    // Touch Long-Press Support for Flagging
+                    let touchTimer = null;
+                    let longPressed = false;
+
+                    cellEl.addEventListener('touchstart', () => {
+                        if (gameState === 'won' || gameState === 'lost') return;
+                        longPressed = false;
+                        touchTimer = setTimeout(() => {
+                            longPressed = true;
+                            handleRightClick(r, c);
+                            if (navigator.vibrate) navigator.vibrate(35);
+                        }, 360);
+                    }, { passive: true });
+
+                    cellEl.addEventListener('touchend', (e) => {
+                        clearTimeout(touchTimer);
+                        if (longPressed) {
+                            e.preventDefault();
+                        }
+                    });
+
+                    cellEl.addEventListener('touchmove', () => {
+                        clearTimeout(touchTimer);
+                    }, { passive: true });
+
+                    cell.el = cellEl;
+                    fragment.appendChild(cellEl);
+                }
+            }
+
+            minefieldEl.appendChild(fragment);
+        }
+
+        /**
+         * Updates subtle 3D grass edge borders where unrevealed grass touches cleared dirt
+         */
+        function updateGrassEdgeBorders() {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cell = board[r][c];
+                    const el = cell.el;
+                    el.classList.remove('grass-border-top', 'grass-border-bottom', 'grass-border-left', 'grass-border-right');
+
+                    if (!cell.isRevealed) {
+                        const shadows = [];
+                        if (r > 0 && board[r - 1][c].isRevealed) shadows.push('inset 0 3px 0 0 #87af3a');
+                        if (r < rows - 1 && board[r + 1][c].isRevealed) shadows.push('inset 0 -3px 0 0 #87af3a');
+                        if (c > 0 && board[r][c - 1].isRevealed) shadows.push('inset 3px 0 0 0 #87af3a');
+                        if (c < cols - 1 && board[r][c + 1].isRevealed) shadows.push('inset -3px 0 0 0 #87af3a');
+                        el.style.boxShadow = shadows.join(', ');
+                    } else {
+                        el.style.boxShadow = '';
+                    }
+                }
+            }
+        }
+
+        /**
+         * Guaranteed safe first click — gracefully adapts to high mine densities (up to 99%)
+         * by prioritizing the clicked tile first, then its surrounding 3x3 neighborhood.
+         */
+        function placeMinesSafely(safeR, safeC) {
+            const totalCells = rows * cols;
+            const maxSafeSlots = totalCells - totalMines;
+
+            // Build candidate pools ordered by priority for mine exclusion
+            const clickedCoord = `${safeR},${safeC}`;
+            const neighborCoords = new Set();
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const nr = safeR + dr;
+                    const nc = safeC + dc;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                        neighborCoords.add(`${nr},${nc}`);
+                    }
+                }
+            }
+
+            // Always keep the exact clicked tile safe (since max mines is totalCells - 1)
+            const protectedSet = new Set([clickedCoord]);
+
+            // Add as many 3x3 neighbors to the safe patch as available non-mine slots allow
+            const shuffledNeighbors = Array.from(neighborCoords).sort(() => Math.random() - 0.5);
+            for (const coord of shuffledNeighbors) {
+                if (protectedSet.size >= maxSafeSlots) break;
+                protectedSet.add(coord);
+            }
+
+            // Collect all eligible coordinates for mine placement and shuffle via Fisher-Yates
+            const eligibleCells = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (!protectedSet.has(`${r},${c}`)) {
+                        eligibleCells.push(board[r][c]);
+                    }
+                }
+            }
+
+            for (let i = eligibleCells.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [eligibleCells[i], eligibleCells[j]] = [eligibleCells[j], eligibleCells[i]];
+            }
+
+            for (let i = 0; i < totalMines && i < eligibleCells.length; i++) {
+                eligibleCells[i].isMine = true;
+            }
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (!board[r][c].isMine) {
+                        board[r][c].neighborMines = getNeighbors(r, c).filter(n => n.isMine).length;
+                    }
+                }
+            }
+        }
+
+        function getNeighbors(r, c) {
+            const neighbors = [];
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                        neighbors.push(board[nr][nc]);
+                    }
+                }
+            }
+            return neighbors;
+        }
+
+        function handlePrimaryAction(r, c) {
+            if (gameState === 'won' || gameState === 'lost') return;
+            const cell = board[r][c];
+
+            if (flagMode && !cell.isRevealed) {
+                toggleFlag(r, c);
+                return;
+            }
+
+            if (cell.isRevealed) {
+                attemptChord(r, c);
+                return;
+            }
+
+            if (cell.isFlagged) return;
+
+            if (gameState === 'idle') {
+                gameState = 'playing';
+                placeMinesSafely(r, c);
+                startTimer();
+                if (!isMusicPlaying && !isMuted) {
+                    startBackgroundMusic();
+                }
+            }
+
+            revealCell(r, c);
+            updateGrassEdgeBorders();
+            checkWinCondition();
+        }
+
+        function handleRightClick(r, c) {
+            if (gameState === 'won' || gameState === 'lost') return;
+            const cell = board[r][c];
+            if (cell.isRevealed) return;
+            toggleFlag(r, c);
+        }
+
+        function toggleFlag(r, c) {
+            const cell = board[r][c];
+            if (cell.isRevealed) return;
+
+            cell.isFlagged = !cell.isFlagged;
+            if (cell.isFlagged) {
+                flagsPlaced++;
+                cell.el.innerHTML = SVG_FLAG;
+                playSound('flag');
+            } else {
+                flagsPlaced--;
+                cell.el.innerHTML = '';
+                playSound('unflag');
+            }
+            updateMineCounter();
+        }
+
+        /**
+         * Iterative BFS Flood-Fill revealing sandy earth checkerboard tiles
+         */
+        function revealCell(startR, startC) {
+            const startCell = board[startR][startC];
+            if (startCell.isRevealed || startCell.isFlagged) return;
+
+            if (startCell.isMine) {
+                triggerLoss(startR, startC);
+                return;
+            }
+
+            playSound('dig');
+            spawnGrassParticles(startCell.el, 5);
+
+            const queue = [startCell];
+            startCell.isRevealed = true;
+            let particlesSpawned = 1;
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                revealedCount++;
+
+                // Switch from grass checkerboard to sandy dirt checkerboard
+                const dirtShade = curr.isLight ? 'tile-dirt-light' : 'tile-dirt-dark';
+                curr.el.className = `mine-cell tile-revealed ${dirtShade}`;
+                curr.el.innerHTML = '';
+
+                if (particlesSpawned < 14 && Math.random() < 0.35) {
+                    spawnGrassParticles(curr.el, 2);
+                    particlesSpawned++;
+                }
+
+                if (curr.neighborMines > 0) {
+                    curr.el.textContent = curr.neighborMines;
+                    curr.el.classList.add(`num-${curr.neighborMines}`);
+                } else {
+                    const neighbors = getNeighbors(curr.r, curr.c);
+                    for (const n of neighbors) {
+                        if (!n.isRevealed && !n.isFlagged && !n.isMine) {
+                            n.isRevealed = true;
+                            queue.push(n);
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * Chording: Click revealed number when adjacent flags match its count
+         */
+        function attemptChord(r, c) {
+            const cell = board[r][c];
+            if (!cell.isRevealed || cell.neighborMines === 0) return;
+
+            const neighbors = getNeighbors(r, c);
+            const flaggedCount = neighbors.filter(n => n.isFlagged).length;
+
+            if (flaggedCount === cell.neighborMines) {
+                let hitMine = false;
+                for (const n of neighbors) {
+                    if (!n.isRevealed && !n.isFlagged) {
+                        if (n.isMine) {
+                            triggerLoss(n.r, n.c);
+                            hitMine = true;
+                            break;
+                        } else {
+                            revealCell(n.r, n.c);
+                        }
+                    }
+                }
+                if (!hitMine) {
+                    updateGrassEdgeBorders();
+                    checkWinCondition();
+                }
+            }
+        }
+
+        function highlightNeighbors(r, c, active) {
+            for (const n of getNeighbors(r, c)) {
+                if (!n.isRevealed && !n.isFlagged) {
+                    n.el.classList.toggle('tile-pressed', active);
+                }
+            }
+        }
+
+        function clearNeighborHighlights() {
+            document.querySelectorAll('.tile-pressed').forEach(el => el.classList.remove('tile-pressed'));
+        }
+
+        /**
+         * Victory State & Modal
+         */
+        function checkWinCondition() {
+            if (gameState === 'lost') return;
+            const totalSafeCells = rows * cols - totalMines;
+
+            if (revealedCount === totalSafeCells) {
+                gameState = 'won';
+                stopTimer();
+                playSound('win');
+
+                // Plant flags on all remaining mines
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const cell = board[r][c];
+                        cell.el.classList.add('game-over');
+                        if (cell.isMine && !cell.isFlagged) {
+                            cell.isFlagged = true;
+                            cell.el.innerHTML = SVG_FLAG;
+                        }
+                    }
+                }
+                flagsPlaced = totalMines;
+                updateMineCounter();
+
+                setTimeout(() => {
+                    showEndModal(true);
+                }, 450);
+            }
+        }
+
+        /**
+         * Game Over State & Colorful Bomb Reveal
+         */
+        function triggerLoss(explodedR, explodedC) {
+            gameState = 'lost';
+            stopTimer();
+            playSound('boom');
+            gameCardEl.classList.add('board-shake');
+
+            let bombIdx = 0;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cell = board[r][c];
+                    cell.el.classList.add('game-over');
+
+                    if (cell.isMine && !cell.isFlagged) {
+                        const palette = (r === explodedR && c === explodedC)
+                            ? BOMB_PALETTES[0]
+                            : BOMB_PALETTES[(bombIdx++) % BOMB_PALETTES.length];
+
+                        cell.el.className = 'mine-cell tile-revealed game-over';
+                        cell.el.style.backgroundColor = palette.bg;
+                        cell.el.innerHTML = `
+                            <div class="w-[46%] h-[46%] rounded-full shadow-inner" style="background-color: ${palette.dot}"></div>
+                        `;
+                    } else if (!cell.isMine && cell.isFlagged) {
+                        const dirtShade = cell.isLight ? 'tile-dirt-light' : 'tile-dirt-dark';
+                        cell.el.className = `mine-cell tile-revealed game-over ${dirtShade}`;
+                        cell.el.innerHTML = SVG_WRONG_FLAG;
+                    }
+                }
+            }
+
+            setTimeout(() => {
+                showEndModal(false);
+            }, 650);
+        }
+
+        function showEndModal(isWin) {
+            document.getElementById('modal-emoji').textContent = isWin ? '🏆' : '💥';
+            document.getElementById('modal-title').textContent = isWin ? 'Victory!' : 'Game Over';
+            document.getElementById('modal-subtitle').textContent = isWin
+                ? 'You cleared the entire meadow!'
+                : 'Watch out for hidden mines!';
+            document.getElementById('modal-time').textContent = `${String(timerValue).padStart(3, '0')}s`;
+            document.getElementById('modal-diff').textContent = currentDiff === 'custom'
+                ? `${cols}×${rows} (${customConfig.percent}%)`
+                : currentDiff;
+            document.getElementById('modal-customize-btn').classList.toggle('hidden', currentDiff !== 'custom');
+            endModalEl.classList.remove('hidden');
+        }
+
+        /**
+         * HUD Counters & Timers
+         */
+        function updateMineCounter() {
+            const remaining = totalMines - flagsPlaced;
+            mineCounterEl.textContent = remaining;
+        }
+
+        function updateTimerDisplay() {
+            const clamped = Math.min(999, timerValue);
+            timerDisplayEl.textContent = String(clamped).padStart(3, '0');
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerInterval = setInterval(() => {
+                timerValue++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        /**
+         * Sound Effects & Mute Controls (Web Audio API)
+         */
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+
+            if (bgmMasterGain && audioCtx) {
+                bgmMasterGain.gain.setTargetAtTime(isMuted ? 0 : 0.24, audioCtx.currentTime, 0.05);
+            }
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                stopBackgroundMusic();
+            } else {
+                if (isMuted) {
+                    toggleMute();
+                }
+                startBackgroundMusic();
+            }
+        }
+
+        function updateMusicButtonUI() {
+            const btn = document.getElementById('music-btn');
+            const icon = document.getElementById('icon-music');
+            if (!btn || !icon) return;
+
+            if (isMusicPlaying) {
+                btn.classList.remove('bg-[#3c6123]', 'text-white');
+                btn.classList.add('bg-[#aad751]', 'text-[#1d3313]');
+                icon.classList.remove('text-[#aad751]');
+                icon.classList.add('text-[#1d3313]', 'animate-pulse');
+            } else {
+                btn.classList.remove('bg-[#aad751]', 'text-[#1d3313]');
+                btn.classList.add('bg-[#3c6123]', 'text-white');
+                icon.classList.remove('text-[#1d3313]', 'animate-pulse');
+                icon.classList.add('text-[#aad751]');
+            }
+        }
+
+        /**
+         * Procedural Futuristic Synthwave / Melodic Dubstep Soundtrack
+         * Features:
+         * - Bars 0-3 (Steps 0-63): Atmospheric intro arpeggio & rising tension build
+         * - Bars 4-7 (Steps 64-127): Heavy half-time dubstep drop with wobble bass, punchy kick/snare, and soaring lead
+         */
+        function startBackgroundMusic() {
+            const ctx = ensureAudioContext();
+            if (!ctx || isMusicPlaying) return;
+
+            if (!bgmMasterGain) {
+                bgmMasterGain = ctx.createGain();
+                bgmMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.24, ctx.currentTime);
+                bgmMasterGain.connect(ctx.destination);
+            }
+
+            if (!noiseBuffer) {
+                const bufferSize = ctx.sampleRate * 0.5;
+                noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+            }
+
+            isMusicPlaying = true;
+            bgmStep = 0;
+            updateMusicButtonUI();
+
+            // 140 BPM -> 16th note step = ~107.14 ms
+            const stepMs = (60 / 140 / 4) * 1000;
+            bgmSchedulerId = setInterval(() => {
+                if (!isMusicPlaying) return;
+                playMusicStep(bgmStep);
+                bgmStep = (bgmStep + 1) % 128;
+            }, stepMs);
+        }
+
+        function stopBackgroundMusic() {
+            isMusicPlaying = false;
+            if (bgmSchedulerId) {
+                clearInterval(bgmSchedulerId);
+                bgmSchedulerId = null;
+            }
+            updateMusicButtonUI();
+        }
+
+        function playMusicStep(step) {
+            if (!audioCtx || isMuted || !bgmMasterGain) return;
+            const now = audioCtx.currentTime;
+            const bar = Math.floor(step / 16);
+            const stepInBar = step % 16;
+            const isDrop = bar >= 4; // First 4 bars intro/build, next 4 bars heavy synth drop
+
+            // D Minor / F Major progression: Dm -> Bb -> F -> C
+            const chordRoots = [73.42, 58.27, 87.31, 65.41]; // D2, Bb1, F2, C2
+            const arpNotesByBar = [
+                [293.66, 349.23, 440.00, 587.33], // Dm: D4, F4, A4, D5
+                [233.08, 293.66, 349.23, 466.16], // Bb: Bb3, D4, F4, Bb4
+                [261.63, 349.23, 440.00, 523.25], // F:  C4, F4, A4, C5
+                [261.63, 329.63, 392.00, 523.25]  // C:  C4, E4, G4, C5
+            ];
+            const chordIdx = bar % 4;
+            const rootFreq = chordRoots[chordIdx];
+            const arpScale = arpNotesByBar[chordIdx];
+
+            // 1. Shimmering Synth Arpeggio (continuous across intro & drop)
+            if (step % 2 === 0) {
+                const noteFreq = arpScale[(step / 2) % arpScale.length];
+                const osc = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gain = audioCtx.createGain();
+
+                osc.type = isDrop ? 'sawtooth' : 'triangle';
+                osc.frequency.setValueAtTime(noteFreq, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(isDrop ? 2400 : 1200 + bar * 250, now);
+                filter.frequency.exponentialRampToValueAtTime(500, now + 0.18);
+
+                gain.gain.setValueAtTime(isDrop ? 0.13 : 0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(bgmMasterGain);
+
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            // 2. Pad / Sub Bass Foundation
+            if (stepInBar === 0) {
+                const padOsc = audioCtx.createOscillator();
+                const padGain = audioCtx.createGain();
+                padOsc.type = 'sine';
+                padOsc.frequency.setValueAtTime(rootFreq, now);
+
+                padGain.gain.setValueAtTime(0.001, now);
+                padGain.gain.linearRampToValueAtTime(isDrop ? 0.28 : 0.2, now + 0.08);
+                padGain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+
+                padOsc.connect(padGain);
+                padGain.connect(bgmMasterGain);
+                padOsc.start(now);
+                padOsc.stop(now + 1.7);
+            }
+
+            // 3. Intro Riser Snare Build (Bar 3)
+            if (bar === 3 && (stepInBar % 2 === 0 || stepInBar >= 12)) {
+                triggerSynthSnare(now, 0.08 + (stepInBar / 16) * 0.14);
+            }
+
+            // 4. Heavy Half-Time Dubstep Drop (Bars 4-7)
+            if (isDrop) {
+                // Punchy Kick on beat 1 (step 0) and syncopated ghost kick (step 10)
+                if (stepInBar === 0 || stepInBar === 10) {
+                    triggerSynthKick(now);
+                }
+
+                // Heavy Snare on beat 3 (step 8)
+                if (stepInBar === 8) {
+                    triggerSynthSnare(now, 0.26);
+                }
+
+                // Crisp Hi-Hats on off-beats
+                if (stepInBar % 2 === 0) {
+                    triggerSynthHat(now, stepInBar % 4 === 2 ? 0.09 : 0.04);
+                }
+
+                // Growling Wobble Bassline
+                if (stepInBar % 4 === 0) {
+                    const bassOsc = audioCtx.createOscillator();
+                    const bassFilter = audioCtx.createBiquadFilter();
+                    const bassGain = audioCtx.createGain();
+
+                    bassOsc.type = 'sawtooth';
+                    bassOsc.frequency.setValueAtTime(rootFreq, now);
+
+                    bassFilter.type = 'lowpass';
+                    bassFilter.Q.setValueAtTime(6, now);
+                    bassFilter.frequency.setValueAtTime(160, now);
+                    bassFilter.frequency.exponentialRampToValueAtTime(1400, now + 0.16);
+                    bassFilter.frequency.exponentialRampToValueAtTime(180, now + 0.38);
+
+                    bassGain.gain.setValueAtTime(0.24, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+                    bassOsc.connect(bassFilter);
+                    bassFilter.connect(bassGain);
+                    bassGain.connect(bgmMasterGain);
+
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.42);
+                }
+
+                // Soaring Anthem Lead Melody
+                const leadMap = {
+                    0: 587.33, 4: 698.46, 6: 659.25, 8: 523.25, 12: 440.00
+                };
+                if (leadMap[stepInBar]) {
+                    const leadOsc = audioCtx.createOscillator();
+                    const leadGain = audioCtx.createGain();
+                    leadOsc.type = 'sawtooth';
+                    leadOsc.frequency.setValueAtTime(leadMap[stepInBar], now);
+
+                    leadGain.gain.setValueAtTime(0.11, now);
+                    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                    leadOsc.connect(leadGain);
+                    leadGain.connect(bgmMasterGain);
+                    leadOsc.start(now);
+                    leadOsc.stop(now + 0.38);
+                }
+            }
+        }
+
+        function triggerSynthKick(now) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+
+            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            osc.connect(gain);
+            gain.connect(bgmMasterGain);
+            osc.start(now);
+            osc.stop(now + 0.17);
+        }
+
+        function triggerSynthSnare(now, volume = 0.22) {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(900, now);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(bgmMasterGain);
+            noise.start(now);
+            noise.stop(now + 0.17);
+        }
+
+        function triggerSynthHat(now, volume = 0.05) {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(6500, now);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(bgmMasterGain);
+            noise.start(now);
+            noise.stop(now + 0.05);
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'dig') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'flag') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(460, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'unflag') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.09);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'boom') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.type = 'triangle';
+                        noteOsc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        noteGain.gain.setValueAtTime(0.14, now + idx * 0.09);
+                        noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        noteOsc.start(now + idx * 0.09);
+                        noteOsc.stop(now + idx * 0.09 + 0.25);
+                    });
+                }
+            } catch (err) {
+                // Gracefully ignore audio errors if blocked by browser autoplay policy
+            }
+        }
+
+        /**
+         * Spawns flying grass tuft particles when digging grass tiles
+         */
+        function spawnGrassParticles(cellEl, count = 4) {
+            if (!cellEl) return;
+            const rect = cellEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const colors = ['#aad751', '#a2d149', '#87af3a', '#bfe17d'];
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'grass-particle';
+                const size = 4 + Math.random() * 4;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${centerY}px`;
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 18 + Math.random() * 28;
+                particle.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * dist - 12}px`);
+                particle.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 580);
+            }
+        }
+
+        window.addEventListener('resize', updateResponsiveCellSize);
+        window.onload = initGame;
+    </script>
+</body>
+</html>
