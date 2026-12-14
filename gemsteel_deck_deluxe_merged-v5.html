@@ -574,10 +574,10 @@
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="mergeAllGoldInventoryGems()" class="px-3.5 py-2.5 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/40 text-xs font-bold text-yellow-200 cursor-pointer">
+              <button id="btnSacAllGold" onclick="mergeAllGoldInventoryGems()" class="px-3.5 py-2.5 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/40 text-xs font-bold text-yellow-200 cursor-pointer">
                 🪙 Sacrifice All Gold
               </button>
-              <button onclick="mergeAllRainbowInventoryGems()" class="px-3.5 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-200 cursor-pointer">
+              <button id="btnSacAllRainbow" onclick="mergeAllRainbowInventoryGems()" class="px-3.5 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-200 cursor-pointer">
                 🌈 Sacrifice All Rainbow
               </button>
             </div>
@@ -1090,7 +1090,7 @@
 
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span class="text-slate-200">Active Discards Per Hand <span id="settingsDiscardsLockBadge" class="hidden text-rose-400 ml-1">(🔒 Locked Mid-Round)</span></span>
+              <span class="text-slate-200">Active Discards Per Round <span id="settingsDiscardsLockBadge" class="hidden text-rose-400 ml-1">(🔒 Locked Mid-Round)</span></span>
               <span id="settingsActiveDiscardsValue" class="text-amber-300">2 / 2</span>
             </div>
             <input id="settingsActiveDiscardsSlider" type="range" min="0" max="2" value="2" oninput="updateActiveDiscardsCap(this.value)" class="w-full accent-amber-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" />
@@ -1146,7 +1146,7 @@
 
   <!-- ==================== MODAL 2: POST-REBIRTH UPGRADE OVERLAY ==================== -->
   <div id="rebirthModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="steel-panel rounded-3xl max-w-4xl w-full p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto border-2 border-fuchsia-400/50">
+    <div class="steel-panel rounded-3xl max-w-6xl w-full p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto border-2 border-fuchsia-400/50">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-extrabold uppercase tracking-wider">Rebirth Complete</span>
@@ -1160,6 +1160,7 @@
       <div id="rebirthModalTelemetry" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       <div id="rebirthModalFeaturedGateContainer"></div>
       <div id="rebirthModalUpgradesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="rebirthModalStartingDeckContainer"></div>
     </div>
   </div>
 
@@ -1243,32 +1244,7 @@
         </div>
       </div>
 
-      <!-- Filter & Bulk Select Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="sdBtnToggleBulk" onclick="sdToggleBulkSelectMode()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">
-            ☑ Bulk Select
-          </button>
-          <button onclick="sdSetSuitFilter('ALL')" class="sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">All (<span id="sdTotalCount">52</span>)</button>
-          <button onclick="sdSetSuitFilter('Spades')" class="sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♠ Spades</button>
-          <button onclick="sdSetSuitFilter('Hearts')" class="sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♥ Hearts</button>
-          <button onclick="sdSetSuitFilter('Clubs')" class="sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♣ Clubs</button>
-          <button onclick="sdSetSuitFilter('Diamonds')" class="sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">♦ Diamonds</button>
-        </div>
-
-        <div id="sdBulkControls" class="hidden flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-amber-300">Selected: <span id="sdBulkCount">0</span></span>
-          <button onclick="sdBulkSelectAllFiltered()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Select All Filtered</button>
-          <button onclick="sdBulkClearSelection()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">Clear</button>
-        </div>
-      </div>
-
-      <!-- Inspector & Enhancement / Bulk Action Controls -->
-      <div id="sdInspectorBox" class="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-4"></div>
-
-      <!-- Starting Deck Cards Grid -->
-      <div id="sdCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-13 gap-2.5"></div>
-      <div id="sdCardsPagination" class="hidden flex justify-center pt-2"></div>
+      <div id="startingDeckModalBody"></div>
     </div>
   </div>
 
@@ -1312,11 +1288,387 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 7: HARD RESET CONFIRMATION ==================== -->
+  <div id="hardResetModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="steel-panel rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 border-2 border-rose-500/60">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-display text-lg font-bold text-rose-400">⚠️ Confirm Hard Reset</h3>
+        <button onclick="closeHardResetModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">✕ Close</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Are you sure you want to <strong class="text-rose-300">permanently wipe ALL progress</strong>, including your current run, Rebirth Coins, Rebirth Upgrades, Starting Deck edits, and Permanent Gemstones?
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeHardResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">Cancel</button>
+        <button onclick="executeHardResetSave()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-extrabold shadow-lg cursor-pointer">🗑 Wipe All Progress</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Tooltip -->
   <div id="gemFloatingTooltip" class="hidden fixed z-50 pointer-events-none max-w-xs rounded-2xl bg-slate-950/95 border border-amber-400/50 p-3 shadow-2xl text-xs space-y-1"></div>
 
   <script>
-    // ==================== ARBITRARY PRECISION DECIMAL HELPERS (break_eternity.js) ====================
+    
+// ==================== BASE-52 ENCODER ENGINE ====================
+const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const BASE = 52;
+    const SEED_LEN = 12;
+    const BLOCK_LEN = 4;
+    const CHECKSUM_LEN = 2;
+    const MAX_UNICODE = 0x110000;
+    const FEISTEL_HALF = 2704; // 52^2
+
+    function intToBase52(num, length) {
+      let n = num;
+      const chars = new Array(length);
+      for (let i = length - 1; i >= 0; i--) {
+        chars[i] = BASE52_ALPHABET[n % BASE];
+        n = Math.floor(n / BASE);
+      }
+      return chars.join('');
+    }
+
+    function base52ToInt(str) {
+      let val = 0;
+      for (let i = 0; i < str.length; i++) {
+        const idx = BASE52_ALPHABET.indexOf(str[i]);
+        if (idx === -1) {
+          throw new Error(`Invalid Base-52 character "${str[i]}". Only A–Z and a–z are allowed.`);
+        }
+        val = val * BASE + idx;
+      }
+      return val;
+    }
+
+    function deriveRoundKeys(seedStr, passphrase = "") {
+      const material = `${seedStr}::${passphrase}`;
+      let h1 = 0x811c9dc5, h2 = 0x1b873593, h3 = 0x85ebca6b, h4 = 0xc2b2ae35;
+      for (let i = 0; i < material.length; i++) {
+        const ch = material.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 0x01000193);
+        h2 = Math.imul(h2 ^ (ch << 5), 0x85ebca6b);
+        h3 = Math.imul(h3 ^ (ch >>> 3), 0xc2b2ae35);
+        h4 = Math.imul(h4 ^ (ch * 37), 0x27d4eb2f);
+      }
+
+      let a = h1 >>> 0, b = h2 >>> 0, c = h3 >>> 0, d = h4 >>> 0;
+      function next32() {
+        a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+        let t = (a + b) | 0;
+        a = b ^ (b >>> 9);
+        b = (c + (c << 3)) | 0;
+        c = (c << 21) | (c >>> 11);
+        d = (d + 1) | 0;
+        t = (t + d) | 0;
+        c = (c + t) | 0;
+        return t >>> 0;
+      }
+      for (let i = 0; i < 16; i++) next32();
+      return [next32(), next32(), next32(), next32(), next32(), next32()];
+    }
+
+    function feistelRound(halfVal, roundKey) {
+      let x = (halfVal ^ (roundKey & 0xFFFF)) >>> 0;
+      x = Math.imul(x ^ (x >>> 7), 0x45d9f3b) >>> 0;
+      x = (x ^ (roundKey >>> 16)) >>> 0;
+      return x % FEISTEL_HALF;
+    }
+
+    function permuteForward(codepoint, roundKeys) {
+      let L = Math.floor(codepoint / FEISTEL_HALF);
+      let R = codepoint % FEISTEL_HALF;
+      for (let r = 0; r < roundKeys.length; r++) {
+        const nextL = R;
+        const nextR = (L + feistelRound(R, roundKeys[r])) % FEISTEL_HALF;
+        L = nextL;
+        R = nextR;
+      }
+      return L * FEISTEL_HALF + R;
+    }
+
+    function permuteInverse(permutedVal, roundKeys) {
+      let L = Math.floor(permutedVal / FEISTEL_HALF);
+      let R = permutedVal % FEISTEL_HALF;
+      for (let r = roundKeys.length - 1; r >= 0; r--) {
+        const prevR = L;
+        const f = feistelRound(prevR, roundKeys[r]);
+        const prevL = (R - f + FEISTEL_HALF) % FEISTEL_HALF;
+        L = prevL;
+        R = prevR;
+      }
+      return L * FEISTEL_HALF + R;
+    }
+
+    function computeBase52Checksum(seedStr, bodyStr) {
+      const mod = BASE * BASE;
+      let acc = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        acc = (acc * 31 + BASE52_ALPHABET.indexOf(seedStr[i])) % mod;
+      }
+      for (let i = 0; i < bodyStr.length; i += BLOCK_LEN) {
+        const blockVal = base52ToInt(bodyStr.slice(i, i + BLOCK_LEN));
+        const pos = (i / BLOCK_LEN) + 1;
+        acc = (acc + (blockVal % mod) * pos) % mod;
+      }
+      return intToBase52(acc, CHECKSUM_LEN);
+    }
+
+    function generateRandomBase52Seed() {
+      const buf = new Uint8Array(SEED_LEN);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < SEED_LEN; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      let seed = "";
+      for (let i = 0; i < SEED_LEN; i++) {
+        seed += BASE52_ALPHABET[buf[i] % BASE];
+      }
+      return seed;
+    }
+
+    function rollNewSeedInput() {
+      document.getElementById('seedInput').value = generateRandomBase52Seed();
+    }
+
+    function clearSeedInput() {
+      document.getElementById('seedInput').value = '';
+    }
+
+    let isPassMasked = false;
+    function togglePassphraseMask() {
+      const input = document.getElementById('passphraseInput');
+      const icon = document.getElementById('passEyeIcon');
+      isPassMasked = !isPassMasked;
+      input.style.webkitTextSecurity = isPassMasked ? 'disc' : 'none';
+      icon.className = isPassMasked ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+
+    let activeMode = 'encode';
+    let lastResult = {
+      mode: 'encode',
+      seed: '',
+      hasChecksum: true,
+      checksumStatus: 'Verified',
+      input: '',
+      rawOutput: '',
+      tokens: []
+    };
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastText.textContent = message;
+      toastIcon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function showError(msg) {
+      const errBox = document.getElementById('errorAlert');
+      document.getElementById('errorMsg').textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function clearError() {
+      document.getElementById('errorAlert').classList.add('hidden');
+    }
+
+    function handleLiveInput(val) {
+      const count = Array.from(val).length;
+      document.getElementById('liveCharCounter').textContent = `${count.toLocaleString()} codepoints`;
+
+      const cleaned = val.replace(/\s+/g, '');
+      const banner = document.getElementById('autoDetectBanner');
+      if (
+        activeMode === 'encode' &&
+        cleaned.length >= SEED_LEN + BLOCK_LEN &&
+        /^[A-Za-z]+$/.test(cleaned) &&
+        ((cleaned.length - SEED_LEN) % BLOCK_LEN === 0 || (cleaned.length - SEED_LEN - CHECKSUM_LEN) % BLOCK_LEN === 0)
+      ) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function switchToDecodeNow() {
+      setMode('decode');
+      document.getElementById('autoDetectBanner').classList.add('hidden');
+      handleProcess();
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      clearError();
+      document.getElementById('autoDetectBanner').classList.add('hidden');
+      const tabEncode = document.getElementById('tabEncode');
+      const tabDecode = document.getElementById('tabDecode');
+      const inputLabel = document.getElementById('inputLabel');
+      const mainInput = document.getElementById('mainInput');
+      const runBtnText = document.getElementById('runBtnText');
+      const seedControlRow = document.getElementById('seedControlRow');
+
+      if (mode === 'encode') {
+        tabEncode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow transition flex items-center gap-2';
+        tabDecode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+        inputLabel.innerHTML = 'Enter Any Unicode Text to Encode <span class="text-xs font-normal text-slate-400 ml-1">(Supports every Unicode character, CJK, ancient scripts, math & ZWJ emojis)</span>';
+        mainInput.placeholder = 'e.g. Every Unicode symbol works: 👨‍👩‍👧‍👦 漢字 한글 العربية हिन्दी Ελληνικά 𓂀 𝄞 ∑∫∞!';
+        runBtnText.textContent = 'Encode to Base-52';
+        seedControlRow.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        tabDecode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow transition flex items-center gap-2';
+        tabEncode.className = 'px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+        inputLabel.innerHTML = 'Enter Base-52 Cipher String to Decode <span class="text-xs font-normal text-slate-400 ml-1">(12-char Base-52 seed followed by 4-char Base-52 blocks)</span>';
+        mainInput.placeholder = 'e.g. kLmPqRzXwVaB cDeFgHiJkLmN...';
+        runBtnText.textContent = 'Decode Base-52';
+        seedControlRow.classList.add('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function loadProjectTestText() {
+      setMode('encode');
+      const sample = "This Is α τεΣτ ομ Μυ  βαδ i was yApp!!!ngG in grεεκ anyway test g000)()R)) :0})";
+      document.getElementById('mainInput').value = sample;
+      handleLiveInput(sample);
+    }
+
+    function loadFullUnicodeSample() {
+      setMode('encode');
+      const sample = "All Unicode Planes Supported!\nCJK: 漢字テスト • 한국어 • ไทย • हिन्दी\nRTL: العربية • עברית\nAncient & Music: 𓂀 𐍈 𝄞 𝄢\nZWJ & Symbols: 👨‍👩‍👧‍👦 🏳️‍🌈 ∑∫√∞ ≠ ≈";
+      document.getElementById('mainInput').value = sample;
+      handleLiveInput(sample);
+    }
+
+    function clearInput() {
+      document.getElementById('mainInput').value = '';
+      handleLiveInput('');
+      clearError();
+    }
+
+    function getFormattedOutput() {
+      if (lastResult.mode === 'encode' && document.getElementById('spaceGroupingToggle').checked) {
+        const seedPart = lastResult.rawOutput.slice(0, SEED_LEN);
+        const rest = lastResult.rawOutput.slice(SEED_LEN);
+        const grouped = rest.match(/.{1,4}/g)?.join(' ') || '';
+        return grouped ? `${seedPart} ${grouped}` : seedPart;
+      }
+      return lastResult.rawOutput;
+    }
+
+    function refreshOutputFormatting() {
+      if (!lastResult.rawOutput) return;
+      document.getElementById('outputDisplay').textContent = getFormattedOutput();
+    }
+
+    function swapInputOutput() {
+      if (!lastResult.rawOutput) {
+        showToast('No output available to swap yet.', 'error');
+        return;
+      }
+      const nextMode = lastResult.mode === 'encode' ? 'decode' : 'encode';
+      const valToSwap = getFormattedOutput();
+      setMode(nextMode);
+      document.getElementById('mainInput').value = valToSwap;
+      handleLiveInput(valToSwap);
+      showToast(`Swapped output into ${nextMode.toUpperCase()} input.`);
+    }
+
+    function encodeToBase52(str, seedStr, passphrase, useChecksum) {
+      const roundKeys = deriveRoundKeys(seedStr, passphrase);
+      const tokens = [];
+      let encodedBody = "";
+
+      for (const ch of Array.from(str)) {
+        const cp = ch.codePointAt(0);
+        const permuted = permuteForward(cp, roundKeys);
+        const block = intToBase52(permuted, BLOCK_LEN);
+        encodedBody += block;
+        tokens.push({
+          char: ch,
+          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+          block
+        });
+      }
+
+      const checksumBlock = useChecksum ? computeBase52Checksum(seedStr, encodedBody) : "";
+      return {
+        seed: seedStr,
+        hasChecksum: useChecksum,
+        checksumStatus: useChecksum ? `Attached (${checksumBlock})` : 'Disabled',
+        output: seedStr + encodedBody + checksumBlock,
+        tokens
+      };
+    }
+
+    function decodeFromBase52(b52Str, passphrase) {
+      const cleaned = b52Str.replace(/\s+/g, '');
+      if (!/^[A-Za-z]+$/.test(cleaned)) {
+        throw new Error("Base-52 cipher input must contain only letters A–Z and a–z (plus optional spaces).");
+      }
+      if (cleaned.length < SEED_LEN) {
+        throw new Error(`Cipher input is too short: must begin with a ${SEED_LEN}-character Base-52 seed.`);
+      }
+
+      const seedStr = cleaned.slice(0, SEED_LEN);
+      let payload = cleaned.slice(SEED_LEN);
+
+      let hasChecksum = false;
+      let checksumStatus = 'Not present';
+
+      if (payload.length % BLOCK_LEN === CHECKSUM_LEN && payload.length >= CHECKSUM_LEN) {
+        hasChecksum = true;
+        const receivedGuard = payload.slice(-CHECKSUM_LEN);
+        payload = payload.slice(0, -CHECKSUM_LEN);
+        const expectedGuard = computeBase52Checksum(seedStr, payload);
+        if (receivedGuard !== expectedGuard) {
+          throw new Error(`Checksum mismatch! Expected [${expectedGuard}] but found [${receivedGuard}]. Verify passphrase or check for missing characters.`);
+        }
+        checksumStatus = `Verified (${receivedGuard})`;
+      } else if (payload.length % BLOCK_LEN !== 0) {
+        throw new Error(`Invalid Base-52 payload length (${payload.length} chars after seed). Expected multiples of ${BLOCK_LEN} (plus optional ${CHECKSUM_LEN}-char checksum).`);
+      }
+
+      const roundKeys = deriveRoundKeys(seedStr, passphrase);
+      const tokens = [];
+      let decodedStr = "";
+
+      for (let i = 0; i < payload.length; i += BLOCK_LEN) {
+        const block = payload.slice(i, i + BLOCK_LEN);
+        const permutedVal = base52ToInt(block);
+        const cp = permuteInverse(permutedVal, roundKeys);
+
+        if (cp < 0 || cp >= MAX_UNICODE || (cp >= 0xD800 && cp <= 0xDFFF)) {
+          throw new Error(`Decoded invalid Unicode scalar (0x${cp.toString(16).toUpperCase()}) at block "${block}". Check passphrase or seed.`);
+        }
+
+        const ch = String.fromCodePoint(cp);
+        decodedStr += ch;
+        tokens.push({
+          char: ch,
+          codepointHex: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
+          block
+        });
+      }
+
+      return {
+        seed: seedStr,
+        hasChecksum,
+        checksumStatus,
+        output: decodedStr,
+        tokens
+      };
+    }
+
+// ==================== ARBITRARY PRECISION DECIMAL HELPERS (break_eternity.js) ====================
     function D(val) {
       if (val instanceof Decimal) return val;
       if (val === null || val === undefined || val === '') return new Decimal(0);
@@ -1342,6 +1694,7 @@
 
     // ==================== CONSTANTS & DEFINITIONS ====================
     const SAVE_STORAGE_KEY = 'gemsteel_deck_deluxe_save_v1';
+    let isHardResetting = false;
 
     const SUIT_META = [
       { name: 'Spades', symbol: '♠', accent: '#38bdf8' },
@@ -1585,7 +1938,10 @@
           doubleShiny: false,
           startingGemLevel: 0,
           extraPedestals: 0,
-          unlockAutoRebirth: false
+          unlockAutoRebirth: false,
+          unlockSacrificeAllClasses: false,
+          unlockCraftAllGold: false,
+          unlockCraftAllRainbow: false
         },
         autoRebirth: {
           enabled: false,
@@ -1847,9 +2203,12 @@
     }
 
     function saveGameToLocal(silent = true) {
+      if (isHardResetting) return;
       try {
         const serialized = serializeGameState();
-        localStorage.setItem(SAVE_STORAGE_KEY, serialized);
+        const seed = generateRandomBase52Seed();
+        const encoded = encodeToBase52(serialized, seed, "", true).output;
+        localStorage.setItem(SAVE_STORAGE_KEY, encoded);
         lastSavedTimestamp = new Date();
         updateSaveTimestampLabel();
         if (!silent) showBanner('💾 Game progress saved locally!');
@@ -1862,7 +2221,15 @@
       try {
         const raw = localStorage.getItem(SAVE_STORAGE_KEY);
         if (!raw) return false;
-        applyLoadedGameState(raw);
+        let decoded = raw;
+        if (!raw.startsWith('{')) {
+          try {
+            decoded = decodeFromBase52(raw, "").output;
+          } catch(e) {
+            decoded = raw; // fallback
+          }
+        }
+        applyLoadedGameState(decoded);
         lastSavedTimestamp = new Date();
         updateSaveTimestampLabel();
         return true;
@@ -1889,7 +2256,8 @@
     function exportSaveString() {
       try {
         const jsonStr = serializeGameState();
-        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        const seed = generateRandomBase52Seed();
+        const encoded = encodeToBase52(jsonStr, seed, "", true).output;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(encoded).then(() => {
             showBanner('📋 Save code copied to clipboard!');
@@ -1917,9 +2285,18 @@
       const rawInput = (document.getElementById('importSaveTextarea').value || '').trim();
       if (!rawInput) return;
       try {
-        const decoded = rawInput.startsWith('{')
-          ? rawInput
-          : decodeURIComponent(escape(atob(rawInput)));
+        let decoded = rawInput;
+        if (!rawInput.startsWith('{')) {
+          try {
+            decoded = decodeFromBase52(rawInput, "").output;
+          } catch (e) {
+            try {
+              decoded = decodeURIComponent(escape(atob(rawInput)));
+            } catch (e2) {
+              throw new Error("Invalid format");
+            }
+          }
+        }
         applyLoadedGameState(decoded);
         saveGameToLocal(true);
         closeImportSaveModal();
@@ -1930,11 +2307,176 @@
     }
 
     function confirmHardResetSave() {
-      if (!confirm('Are you sure you want to permanently wipe ALL progress, including Rebirth Coins and Permanent Gemstones?')) {
-        return;
+      const modal = document.getElementById('hardResetModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeHardResetModal() {
+      const modal = document.getElementById('hardResetModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function executeHardResetSave() {
+      isHardResetting = true;
+      closeHardResetModal();
+      try {
+        localStorage.removeItem(SAVE_STORAGE_KEY);
+      } catch (_) {}
+
+      // Reset all in-memory state cleanly so reset works immediately even in sandboxed iframes
+      uidCounter = 1;
+      lastSavedTimestamp = null;
+      GEM_DROP_TABLE_CACHE.clear();
+
+      state.roundNumber = 1;
+      state.roundRampMult = D(1);
+      state.roundScore = D(0);
+      state.points = D(0);
+      state.totalRunPoints = D(0);
+      state.highestHandScore = D(0);
+      state.runStartTime = Date.now();
+      state.isRoundActive = false;
+      state.maxHandsPerRound = 3;
+      state.activeHandsPerRound = 3;
+      state.handsRemaining = 3;
+      state.maxDiscardsPerHand = 2;
+      state.activeDiscardsPerHand = 2;
+      state.discardsRemaining = 2;
+      state.handSize = 5;
+      state.scientificAboveThousand = false;
+      state.autoSortMode = 'NONE';
+      state.autoPlayBestEnabled = true;
+      state.lastAutoPlayTime = 0;
+      state.unlockedSecretTiers = false;
+
+      state.startingDeckTemplate = buildInitialDeck();
+      state.fullDeck = buildDeckFromStartingTemplate();
+      state.drawShoe = [];
+      state.hand = [];
+      state.discardPile = [];
+      state.selectedIndices.clear();
+      state.shopRandomCardOffer = rollShopRandomCardOffer();
+
+      HAND_DEFINITIONS.forEach(h => {
+        state.handLevels[h.id] = D(0);
+        state.handPlayCounts[h.id] = 0;
+      });
+      state.recentHands = [];
+
+      state.pedestalSlots = 1;
+      state.equippedGems = [null];
+      state.gemInventory = [];
+
+      state.purchases = {
+        hands: 0,
+        discards: 0,
+        handSize: 0,
+        classUnlockLevel: 0,
+        shinyChance: 0,
+        negativeChance: 0,
+        goldChance: 0,
+        rainbowChance: 0,
+        goldCraftReq: 0,
+        rainbowCraftReq: 0
+      };
+
+      state.rebirth = {
+        coins: D(0),
+        count: 0,
+        pendingReset: false,
+        permanentGems: [],
+        upgrades: {
+          unlockTier50: false,
+          unlockTier1000: false,
+          permanentGemSlots: 0,
+          coinExponentLevel: 0,
+          divisorLevel: 0,
+          coinMultLevel: 0,
+          luckLevel: 0,
+          minesweeperLevel: 0,
+          unlockBestHand: false,
+          autoPlayBestLevel: 0,
+          unlockAutoSortRank: false,
+          unlockAutoSortSuit: false,
+          unlockBuyMaxHands: false,
+          unlockBuyMaxSingleHands: false,
+          unlockStartingDeck: false,
+          sdDestroyPurchases: 0,
+          sdCopyPurchases: 0,
+          doubleGolden: false,
+          doubleRainbow: false,
+          doubleNegative: false,
+          doubleShiny: false,
+          startingGemLevel: 0,
+          extraPedestals: 0,
+          unlockAutoRebirth: false,
+          unlockSacrificeAllClasses: false,
+          unlockCraftAllGold: false,
+          unlockCraftAllRainbow: false
+        },
+        autoRebirth: {
+          enabled: false,
+          timeEnabled: false,
+          seconds: 60,
+          pointsEnabled: false,
+          pointsSciMode: true,
+          pointsExp: 22,
+          pointsThresholdStr: '1e22'
+        }
+      };
+
+      state.discovery = {
+        gems: new Set(),
+        classes: new Set(['COMMON']),
+        tiers: new Set(['F', 'E', 'D', 'C', 'B', 'A']),
+        effects: new Set(),
+        mutations: new Set(['NORMAL']),
+        cardModifiers: new Set(),
+        hands: new Set()
+      };
+
+      state.ui.gemSubTab = 'sanctum';
+      state.ui.rosterSuitFilter = 'ALL';
+      state.ui.selectedRosterCardId = null;
+      state.ui.selectedLabCardId = null;
+      state.ui.refineTargetGemId = null;
+      state.ui.cardBulkSelectMode = false;
+      state.ui.cardBulkSelectedIds.clear();
+      state.ui.invSort = { byRarity: false, byTier: false };
+      state.ui.invFilters = { gemClass: 'ALL', type: 'ALL', tier: 'ALL', effects: new Set(), mutation: 'ALL' };
+      state.ui.forge = {
+        mode: 'GOLD',
+        selectedIds: new Set(),
+        classFilter: 'ALL',
+        typeFilter: 'ALL',
+        tierFilter: 'ALL',
+        effects: new Set(),
+        sortBy: 'RARITY'
+      };
+      state.ui.sd = {
+        suitFilter: 'ALL',
+        selectedCardId: null,
+        bulkMode: false,
+        bulkSelectedIds: new Set(),
+        renderLimit: DECK_GRID_RENDER_LIMIT
+      };
+
+      // Grant initial Common starter gemstone
+      const commonPool = GEMS_BY_CLASS['COMMON'] || GEMSTONE_DEFINITIONS.filter(g => g.gemClass === 'COMMON');
+      if (commonPool.length > 0) {
+        const chosenStarterDef = commonPool[Math.floor(Math.random() * commonPool.length)];
+        const starterCommonGem = createNewlyGeneratedGemstone(chosenStarterDef.id, 'F', ['COMMON']);
+        state.equippedGems[0] = starterCommonGem;
+        reconcilePedestalSlots();
       }
-      localStorage.removeItem(SAVE_STORAGE_KEY);
-      location.reload();
+
+      isHardResetting = false;
+      if (typeof msUpdateHeaderDisplay === 'function') msUpdateHeaderDisplay();
+      if (typeof msInitGame === 'function') msInitGame();
+      startRound();
+      saveGameToLocal(true);
+      switchTab('table');
+      showBanner('🗑 All progress wiped! Started a brand-new run.');
     }
 
     // ==================== NUMBER FORMATTING (ARBITRARY PRECISION) ====================
@@ -3282,7 +3824,6 @@
         return;
       }
 
-      state.discardsRemaining = state.activeDiscardsPerHand;
       drawCardsToFillHand();
 
       showBanner(`Played ${res.name} for +${formatDisplayNumber(res.totalPoints)} pts! ${extraLogs.join(' ')}`);
@@ -3882,6 +4423,7 @@
     }
 
     function sacrificeAllClasses() {
+      if (!state.rebirth.upgrades.unlockSacrificeAllClasses) return;
       let totalCrafted = 0;
       const producedCounts = {};
       let highestClassReached = null;
@@ -4351,8 +4893,41 @@
       const totalBatches = getTotalAvailableClassSacrificeBatches();
       const sacAllBtn = document.getElementById('btnSacrificeAllClasses');
       if (sacAllBtn) {
-        sacAllBtn.textContent = `🔥 Sacrifice All Classes (${formatDisplayNumber(totalBatches)})`;
-        sacAllBtn.disabled = totalBatches === 0;
+        if (state.rebirth.upgrades.unlockSacrificeAllClasses) {
+            sacAllBtn.textContent = `🔥 Sacrifice All Classes (${formatDisplayNumber(totalBatches)})`;
+            sacAllBtn.disabled = totalBatches === 0;
+            sacAllBtn.style.opacity = "1";
+        } else {
+            sacAllBtn.textContent = `🔒 Sacrifice All Classes (15 Coins)`;
+            sacAllBtn.disabled = true;
+            sacAllBtn.style.opacity = "0.5";
+        }
+      }
+
+      const btnSacAllGold = document.getElementById('btnSacAllGold');
+      if (btnSacAllGold) {
+        if (state.rebirth.upgrades.unlockCraftAllGold) {
+            btnSacAllGold.innerHTML = `🪙 Sacrifice All Gold`;
+            btnSacAllGold.disabled = false;
+            btnSacAllGold.style.opacity = "1";
+        } else {
+            btnSacAllGold.innerHTML = `🔒 Sacrifice All Gold (25 Coins)`;
+            btnSacAllGold.disabled = true;
+            btnSacAllGold.style.opacity = "0.5";
+        }
+      }
+      
+      const btnSacAllRainbow = document.getElementById('btnSacAllRainbow');
+      if (btnSacAllRainbow) {
+        if (state.rebirth.upgrades.unlockCraftAllRainbow) {
+            btnSacAllRainbow.innerHTML = `🌈 Sacrifice All Rainbow`;
+            btnSacAllRainbow.disabled = false;
+            btnSacAllRainbow.style.opacity = "1";
+        } else {
+            btnSacAllRainbow.innerHTML = `🔒 Sacrifice All Rainbow (30 Coins)`;
+            btnSacAllRainbow.disabled = true;
+            btnSacAllRainbow.style.opacity = "0.5";
+        }
       }
 
       const classGrid = document.getElementById('classSacrificeGrid');
@@ -4528,7 +5103,106 @@
       });
     }
 
+    
+
+    
+    function forgeMutatedGemsBatched(samples, totalUnits, targetMutation, batches) {
+        if (batches <= 0) return [];
+        let highestTierIdx = 0;
+        let shinyUnits = 0;
+        let negUnits = 0;
+        
+        for (let i = 0; i < samples.length; i++) {
+            const stack = samples[i].stack;
+            const take = samples[i].take;
+            const tIdx = GEM_TIER_INDEX[stack.tier] || 0;
+            if (tIdx > highestTierIdx) highestTierIdx = tIdx;
+            if (isGemShiny(stack)) shinyUnits += take;
+            if (isGemNegative(stack)) negUnits += take;
+        }
+        
+        const outTier = GEM_TIERS[Math.max(0, highestTierIdx)];
+        const pShiny = shinyUnits / totalUnits;
+        const pNeg = negUnits / totalUnits;
+        
+        if (batches <= 64) {
+            const out = [];
+            for (let b = 0; b < batches; b++) {
+                let rPick = Math.random() * totalUnits;
+                let pickedType = samples[0].stack.typeId;
+                let runAcc = 0;
+                for (let s = 0; s < samples.length; s++) {
+                    runAcc += samples[s].take;
+                    if (rPick <= runAcc) {
+                        pickedType = samples[s].stack.typeId;
+                        break;
+                    }
+                }
+                const effects = [];
+                if (Math.random() < pShiny) effects.push('SHINY');
+                if (Math.random() < pNeg) effects.push('NEGATIVE');
+                out.push({
+                    gem: {
+                        id: `gem_${uidCounter++}`,
+                        typeId: pickedType,
+                        tier: outTier,
+                        effects,
+                        mutation: targetMutation,
+                        count: 1
+                    },
+                    quantity: 1
+                });
+            }
+            return out;
+        }
+        
+        const stackMap = new Map();
+        let rem = batches;
+        
+        for (let sIdx = 0; sIdx < samples.length && rem > 0; sIdx++) {
+            const sample = samples[sIdx];
+            const typeWeight = sample.take;
+            let remWeight = 0;
+            for(let j = sIdx; j < samples.length; j++) remWeight += samples[j].take;
+            
+            const defCount = (sIdx === samples.length - 1) ? rem : sampleBinomialFast(rem, typeWeight / Math.max(1e-9, remWeight));
+            rem -= defCount;
+            if (defCount <= 0) continue;
+            
+            const sCnt = sampleBinomialFast(defCount, pShiny);
+            const nCnt = defCount - sCnt;
+            const shinyBuckets = [
+                { isShiny: true, cnt: sCnt },
+                { isShiny: false, cnt: nCnt }
+            ];
+            
+            for (let sb = 0; sb < shinyBuckets.length; sb++) {
+                const isShiny = shinyBuckets[sb].isShiny;
+                const cnt = shinyBuckets[sb].cnt;
+                if (cnt <= 0) continue;
+                
+                const negCnt = sampleBinomialFast(cnt, pNeg);
+                const regCnt = cnt - negCnt;
+                const negBuckets = [
+                    { isNeg: true, mCnt: negCnt },
+                    { isNeg: false, mCnt: regCnt }
+                ];
+                
+                for (let nb = 0; nb < negBuckets.length; nb++) {
+                    const isNeg = negBuckets[nb].isNeg;
+                    const mCnt = negBuckets[nb].mCnt;
+                    if (mCnt <= 0) continue;
+                    
+                    const key = `${sample.stack.typeId}|${outTier}|${isShiny ? 'S' : ''}${isNeg ? 'N' : ''}|${targetMutation}`;
+                    stackMapGetOrInit(stackMap, key, sample.stack.typeId, outTier, isShiny, isNeg, targetMutation, mCnt);
+                }
+            }
+        }
+        return Array.from(stackMap.values());
+    }
+
     function mergeAllGoldInventoryGems() {
+      if (!state.rebirth.upgrades.unlockCraftAllGold) return;
       const req = getGoldCraftRequiredCount();
       const normals = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'NORMAL'));
       let totalNormalUnits = 0;
@@ -4542,10 +5216,8 @@
 
       const totalUnits = batches * req;
       const samples = consumeUnitsFromOrderedStacks(normals, totalUnits);
-      const craftedBatch = [];
-      for (let i = 0; i < batches; i++) {
-        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'GOLD'), quantity: 1 });
-      }
+      const craftedBatch = forgeMutatedGemsBatched(samples, totalUnits, 'GOLD', batches);
+      
       addGemsBatchToInventory(craftedBatch, true);
       applyInventoryCheckboxSort();
       showBanner(`🪙 Bulk-forged ${formatDisplayNumber(batches)} Golden gemstone(s) from lowest-rarity materials!`);
@@ -4553,6 +5225,7 @@
     }
 
     function mergeAllRainbowInventoryGems() {
+      if (!state.rebirth.upgrades.unlockCraftAllRainbow) return;
       const req = getRainbowCraftRequiredCount();
       const golds = sortGemsLowestValueFirst(state.gemInventory.filter(g => g.mutation === 'GOLD'));
       let totalGoldUnits = 0;
@@ -4566,15 +5239,14 @@
 
       const totalUnits = batches * req;
       const samples = consumeUnitsFromOrderedStacks(golds, totalUnits);
-      const craftedBatch = [];
-      for (let i = 0; i < batches; i++) {
-        craftedBatch.push({ gem: craftMutatedGemFromSamples(samples, totalUnits, 'RAINBOW'), quantity: 1 });
-      }
+      const craftedBatch = forgeMutatedGemsBatched(samples, totalUnits, 'RAINBOW', batches);
+      
       addGemsBatchToInventory(craftedBatch, true);
       applyInventoryCheckboxSort();
       showBanner(`🌈 Bulk-forged ${formatDisplayNumber(batches)} Rainbow gemstone(s) from lowest-rarity materials!`);
       renderAll(false);
     }
+    
 
     // ==================== UPGRADE SHOP & EXPONENTIAL HAND LEVELS ====================
     const HAND_COST_GROWTH = 1.45;
@@ -5307,6 +5979,24 @@
         state.rebirth.coins = coins.sub(cost);
         upg.unlockAutoRebirth = true;
         showBanner(`Unlocked 🤖 Auto-Rebirth & Settings Menu!`);
+      } else if (key === 'unlockSacrificeAllClasses' && !upg.unlockSacrificeAllClasses) {
+        const cost = D(15);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockSacrificeAllClasses = true;
+        showBanner(`Unlocked 🔥 Sacrifice All Classes!`);
+      } else if (key === 'unlockCraftAllGold' && !upg.unlockCraftAllGold) {
+        const cost = D(25);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockCraftAllGold = true;
+        showBanner(`Unlocked 🪙 Sacrifice All Gold!`);
+      } else if (key === 'unlockCraftAllRainbow' && !upg.unlockCraftAllRainbow && upg.unlockCraftAllGold) {
+        const cost = D(30);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockCraftAllRainbow = true;
+        showBanner(`Unlocked 🌈 Sacrifice All Rainbow!`);
       } else if (key === 'doubleGolden' && !upg.doubleGolden && upg.unlockTier50) {
         const cost = D(150);
         if (coins.lt(cost)) return;
@@ -5563,6 +6253,38 @@
         key: 'unlockAutoRebirth'
       });
 
+      
+      // Sacrifice All Classes (15 coins)
+      cards.push({
+        title: '🔥 Sacrifice All Classes',
+        badge: upg.unlockSacrificeAllClasses ? 'UNLOCKED' : '15 Coins',
+        desc: 'Unlocks the ability to cascade-sacrifice all gemstone classes in a single click.',
+        cost: D(15),
+        maxed: upg.unlockSacrificeAllClasses,
+        key: 'unlockSacrificeAllClasses'
+      });
+
+      // Craft All Gold (25 coins)
+      cards.push({
+        title: '🪙 Sacrifice All Gold',
+        badge: upg.unlockCraftAllGold ? 'UNLOCKED' : '25 Coins',
+        desc: 'Unlocks the ability to bulk-craft Golden gemstones from all available normal gemstones.',
+        cost: D(25),
+        maxed: upg.unlockCraftAllGold,
+        key: 'unlockCraftAllGold'
+      });
+
+      // Craft All Rainbow (30 coins)
+      cards.push({
+        title: '🌈 Sacrifice All Rainbow',
+        badge: upg.unlockCraftAllRainbow ? 'UNLOCKED' : (upg.unlockCraftAllGold ? '30 Coins' : 'LOCKED'),
+        desc: 'Unlocks the ability to bulk-craft Rainbow gemstones from all available golden gemstones. Requires Sacrifice All Gold.',
+        cost: D(30),
+        maxed: upg.unlockCraftAllRainbow,
+        locked: !upg.unlockCraftAllGold,
+        key: 'unlockCraftAllRainbow'
+      });
+      
       // Rebirth Coin Formula Divisor (-0.25 per tier: 1, 10, 150, 2500)
       const divLvl = upg.divisorLevel || 0;
       const divMaxed = divLvl >= 4;
@@ -5759,6 +6481,29 @@
       const modalGateEl = document.getElementById('rebirthModalFeaturedGateContainer');
       if (modalGateEl) modalGateEl.innerHTML = renderRebirthFeaturedGateHtml();
       document.getElementById('rebirthModalUpgradesGrid').innerHTML = getRebirthUpgradeCardsHtml();
+
+      const sdContainer = document.getElementById('rebirthModalStartingDeckContainer');
+      if (sdContainer) {
+        if (state.rebirth.upgrades.unlockStartingDeck) {
+          sdContainer.innerHTML = `
+            <div class="pt-5 border-t border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-extrabold uppercase">Pre-Run Deck Customization</span>
+                  <h4 class="font-display text-lg sm:text-xl font-bold gold-gradient-text mt-1">🃏 Starting Deck Architect</h4>
+                  <p class="text-xs text-slate-400">Modify your deck now — all changes carry directly into your upcoming run when you click <strong class="text-emerald-300">✓ Begin New Run</strong>!</p>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-amber-400/30 text-xs font-bold text-amber-300">
+                  Deck Size: ${state.startingDeckTemplate.length} Cards
+                </span>
+              </div>
+              ${getStartingDeckEditorMarkup('rebirth')}
+            </div>
+          `;
+        } else {
+          sdContainer.innerHTML = '';
+        }
+      }
     }
 
     // ==================== PERMANENT GEMSTONE VAULT ====================
@@ -6223,35 +6968,12 @@
       renderAll(false);
     }
 
-    function renderStartingDeckModal() {
+    function getStartingDeckEditorMarkup(suffix = 'modal') {
       const sd = state.ui.sd;
       const coins = D(state.rebirth.coins);
-      document.getElementById('sdModalCoins').textContent = formatDisplayNumber(coins);
-      document.getElementById('sdTotalCount').textContent = state.startingDeckTemplate.length;
-
-      const toggleBtn = document.getElementById('sdBtnToggleBulk');
-      toggleBtn.className = sd.bulkMode
-        ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer'
-        : 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer';
-      toggleBtn.textContent = sd.bulkMode ? '✓ Bulk Select ON' : '☑ Bulk Select';
 
       const validIds = new Set(state.startingDeckTemplate.map(c => c.id));
       sd.bulkSelectedIds.forEach(id => { if (!validIds.has(id)) sd.bulkSelectedIds.delete(id); });
-
-      const bulkBar = document.getElementById('sdBulkControls');
-      if (sd.bulkMode) {
-        bulkBar.classList.remove('hidden');
-        document.getElementById('sdBulkCount').textContent = sd.bulkSelectedIds.size;
-      } else {
-        bulkBar.classList.add('hidden');
-      }
-
-      document.querySelectorAll('.sd-suit-btn').forEach(btn => {
-        const isMatch = (sd.suitFilter === 'ALL' && btn.textContent.startsWith('All')) || btn.textContent.includes(sd.suitFilter);
-        btn.className = isMatch
-          ? 'sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
-          : 'sd-suit-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
-      });
 
       if (!sd.selectedCardId && state.startingDeckTemplate.length > 0) {
         sd.selectedCardId = state.startingDeckTemplate[0].id;
@@ -6261,15 +6983,14 @@
         ? state.startingDeckTemplate.filter(c => sd.bulkSelectedIds.has(c.id))
         : state.startingDeckTemplate.filter(c => c.id === sd.selectedCardId);
 
-      const inspector = document.getElementById('sdInspectorBox');
-      if (targetCards.length === 0) {
-        inspector.innerHTML = `<div class="text-xs text-slate-400">Select one or more cards below to customize your permanent starting deck.</div>`;
-      } else {
+      let inspectorHtml = `<div class="text-xs text-slate-400">Select one or more cards below to customize your permanent starting deck.</div>`;
+      if (targetCards.length > 0) {
         const count = targetCards.length;
         const firstCard = targetCards[0];
         const destroyCost = getStartingDeckDestroyCostPerCard();
         const rankUpEligible = targetCards.filter(c => c.value < 14).length;
         const copyFirstCost = targetCards.reduce((acc, c, i) => acc.add(getStartingDeckCopyCostPerCard(c, i)), D(0));
+        const suitSelectId = `sdSuitSelect_${suffix}`;
 
         const modButtons = [
           { key: 'WILD', label: '✦ Wild', cost: 4, hasAll: targetCards.every(c => c.isWild) },
@@ -6283,7 +7004,7 @@
           { key: 'CRYSTAL', label: '💎 Crystal', cost: 25, hasAll: targetCards.every(c => c.isCrystal) }
         ];
 
-        inspector.innerHTML = `
+        inspectorHtml = `
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
               <div>
@@ -6301,13 +7022,13 @@
                   ⬆ +1 Rank (${rankUpEligible} Coin${rankUpEligible === 1 ? '' : 's'})
                 </button>
 
-                <select id="sdSuitSelect" class="rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                <select id="${suitSelectId}" class="rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
                   <option value="Spades">♠ Spades</option>
                   <option value="Hearts">♥ Hearts</option>
                   <option value="Clubs">♣ Clubs</option>
                   <option value="Diamonds">♦ Diamonds</option>
                 </select>
-                <button onclick="sdApplyAction('CHANGE_SUIT', document.getElementById('sdSuitSelect').value)" ${coins.gte(count * 2) ? '' : 'disabled'}
+                <button onclick="sdApplyAction('CHANGE_SUIT', document.getElementById('${suitSelectId}').value)" ${coins.gte(count * 2) ? '' : 'disabled'}
                   class="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs cursor-pointer disabled:opacity-40">
                   Change Suit (2/card)
                 </button>
@@ -6350,23 +7071,72 @@
         : state.startingDeckTemplate.filter(c => c.suit === sd.suitFilter);
       const visibleCards = filtered.slice(0, sd.renderLimit);
 
-      document.getElementById('sdCardsGrid').innerHTML = visibleCards.map(c => {
-        const isSel = sd.bulkMode ? sd.bulkSelectedIds.has(c.id) : (c.id === sd.selectedCardId);
-        return `
-          <button onclick="sdSelectCard('${c.id}')" class="relative rounded-xl overflow-hidden border ${isSel ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-800'} bg-slate-900 p-1 cursor-pointer">
-            ${sd.bulkMode ? `<span class="absolute top-1.5 right-1.5 z-10 w-4 h-4 rounded flex items-center justify-center text-[10px] font-extrabold ${isSel ? 'bg-amber-400 text-slate-950' : 'bg-slate-950/80 text-slate-400 border border-slate-600'}">${isSel ? '✓' : ''}</span>` : ''}
-            <img src="${c.image}" alt="${getCardTitle(c)}" class="w-full h-auto rounded-lg" />
-          </button>
-        `;
-      }).join('');
+      const suitFilters = [
+        { key: 'ALL', label: `All (${state.startingDeckTemplate.length})` },
+        { key: 'Spades', label: '♠ Spades' },
+        { key: 'Hearts', label: '♥ Hearts' },
+        { key: 'Clubs', label: '♣ Clubs' },
+        { key: 'Diamonds', label: '♦ Diamonds' }
+      ];
 
-      const pag = document.getElementById('sdCardsPagination');
-      if (filtered.length > visibleCards.length) {
-        pag.classList.remove('hidden');
-        pag.innerHTML = `<button onclick="sdLoadMoreCards()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">Load More (${visibleCards.length} / ${filtered.length})</button>`;
-      } else {
-        pag.classList.add('hidden');
-        pag.innerHTML = '';
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="sdToggleBulkSelectMode()" class="${sd.bulkMode ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer' : 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer'}">
+                ${sd.bulkMode ? '✓ Bulk Select ON' : '☑ Bulk Select'}
+              </button>
+              ${suitFilters.map(f => `
+                <button onclick="sdSetSuitFilter('${f.key}')" class="${sd.suitFilter === f.key ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer' : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer'}">
+                  ${f.label}
+                </button>
+              `).join('')}
+            </div>
+
+            ${sd.bulkMode ? `
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-amber-300">Selected: ${sd.bulkSelectedIds.size}</span>
+                <button onclick="sdBulkSelectAllFiltered()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Select All Filtered</button>
+                <button onclick="sdBulkClearSelection()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">Clear</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-4">
+            ${inspectorHtml}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-13 gap-2.5">
+            ${visibleCards.map(c => {
+              const isSel = sd.bulkMode ? sd.bulkSelectedIds.has(c.id) : (c.id === sd.selectedCardId);
+              return `
+                <button onclick="sdSelectCard('${c.id}')" class="relative rounded-xl overflow-hidden border ${isSel ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-800'} bg-slate-900 p-1 cursor-pointer">
+                  ${sd.bulkMode ? `<span class="absolute top-1.5 right-1.5 z-10 w-4 h-4 rounded flex items-center justify-center text-[10px] font-extrabold ${isSel ? 'bg-amber-400 text-slate-950' : 'bg-slate-950/80 text-slate-400 border border-slate-600'}">${isSel ? '✓' : ''}</span>` : ''}
+                  <img src="${c.image}" alt="${getCardTitle(c)}" class="w-full h-auto rounded-lg" />
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${filtered.length > visibleCards.length ? `
+            <div class="flex justify-center pt-2">
+              <button onclick="sdLoadMoreCards()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">
+                Load More (${visibleCards.length} / ${filtered.length})
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderStartingDeckModal() {
+      document.getElementById('sdModalCoins').textContent = formatDisplayNumber(D(state.rebirth.coins));
+      const bodyContainer = document.getElementById('startingDeckModalBody');
+      if (bodyContainer) {
+        bodyContainer.innerHTML = getStartingDeckEditorMarkup('modal');
+      }
+      if (state.rebirth.pendingReset) {
+        renderRebirthModal();
       }
     }
 
@@ -6788,7 +7558,7 @@
 
       const runCards = [
         { key: 'hands', title: '+1 Hand Per Round', badge: `${state.maxHandsPerRound} / ${MAX_HANDS_CAP}`, desc: 'Play an extra poker hand each round.', cost: p.hands, maxed: state.maxHandsPerRound >= MAX_HANDS_CAP },
-        { key: 'discards', title: '+1 Discard Per Hand', badge: `${state.maxDiscardsPerHand} / ${MAX_DISCARDS_CAP}`, desc: 'Gain an additional discard charge after every hand.', cost: p.discards, maxed: state.maxDiscardsPerHand >= MAX_DISCARDS_CAP },
+        { key: 'discards', title: '+1 Discard Per Round', badge: `${state.maxDiscardsPerHand} / ${MAX_DISCARDS_CAP}`, desc: 'Gain an additional discard charge at the start of every round.', cost: p.discards, maxed: state.maxDiscardsPerHand >= MAX_DISCARDS_CAP },
         { key: 'handSize', title: '+1 Hand Size', badge: `${state.handSize} / 10`, desc: 'Hold more cards simultaneously.', cost: p.handSize, maxed: state.handSize >= 10 },
         { key: 'randomCard', title: 'Add Previewed Random Card', badge: `Deck: ${formatDisplayNumber(state.fullDeck.length)}`, desc: `Adds ${getCardTitle(offer)} to your deck and refreshes offer.`, cost: p.randomCard, maxed: false, previewImg: offer.image }
       ];
