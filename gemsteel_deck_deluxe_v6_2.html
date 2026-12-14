@@ -1139,6 +1139,81 @@
               <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
             </label>
           </div>
+
+          <div id="settingsAutoEquipGemRow" class="hidden rounded-2xl bg-slate-900/80 border border-cyan-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-cyan-200">💎 Auto-Equip Best Gemstone (<span id="settingsAutoEquipGemIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically equips the strongest gemstone in storage onto an open pedestal or swaps out your weakest equipped gemstone.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoEquipGemToggle" type="checkbox" onchange="toggleAutoEquipBestGem(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+            </label>
+          </div>
+
+          <div id="settingsAutoCraftGoldRow" class="hidden rounded-2xl bg-slate-900/80 border border-yellow-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-yellow-200">🪙 Auto-Craft All Gold (<span id="settingsAutoCraftGoldIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically triggers Sacrifice All Gold at your upgraded interval when enough Normal gemstones are available.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoCraftGoldToggle" type="checkbox" onchange="toggleAutoCraftGold(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
+            </label>
+          </div>
+
+          <div id="settingsAutoSacrificeClassesRow" class="hidden rounded-2xl bg-slate-900/80 border border-orange-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-orange-200">🔥 Auto-Sacrifice All Classes (<span id="settingsAutoSacrificeClassesIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically triggers Sacrifice All Classes at your upgraded interval when class promotion batches are ready.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoSacrificeClassesToggle" type="checkbox" onchange="toggleAutoSacrificeClasses(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
+            </label>
+          </div>
+
+          <div id="settingsAutoCraftRainbowRow" class="hidden rounded-2xl bg-slate-900/80 border border-fuchsia-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-fuchsia-200">🌈 Auto-Craft All Rainbow (<span id="settingsAutoCraftRainbowIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically triggers Sacrifice All Rainbow at your upgraded interval when enough Gold gemstones are available.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoCraftRainbowToggle" type="checkbox" onchange="toggleAutoCraftRainbow(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-fuchsia-500"></div>
+            </label>
+          </div>
+
+          <div id="settingsAutoMergeAllRow" class="hidden rounded-2xl bg-slate-900/80 border border-teal-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-teal-200">🧬 Auto-Merge All Tiers (<span id="settingsAutoMergeAllIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically merges all affordable compatible gemstone tiers in storage at your upgraded interval.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoMergeAllToggle" type="checkbox" onchange="toggleAutoMergeAll(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+            </label>
+          </div>
+
+          <div id="settingsAutoBuyGemRow" class="hidden rounded-2xl bg-slate-900/80 border border-indigo-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div>
+                <div class="text-sm font-bold text-indigo-200">💠 Auto-Buy Gemstones (<span id="settingsAutoBuyGemIntervalLabel">5.0s</span>)</div>
+                <div class="text-xs text-slate-400">Automatically purchases your custom batch of gemstones at your upgraded interval (skips if you cannot afford the full batch).</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <label for="settingsAutoBuyGemCountInput" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Batch Qty (Max 1,000,000):</label>
+                <input id="settingsAutoBuyGemCountInput" type="text" inputmode="numeric" value="1"
+                  oninput="updateAutoBuyGemCount(false)" onchange="updateAutoBuyGemCount(true)" onblur="updateAutoBuyGemCount(true)"
+                  class="w-32 px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-400/40 text-xs font-bold text-white focus:outline-none focus:border-indigo-300" />
+                <span id="settingsAutoBuyGemCostLabel" class="text-[11px] font-semibold text-slate-400">Batch Cost: 100 pts</span>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0 self-end sm:self-center">
+              <input id="settingsAutoBuyGemToggle" type="checkbox" onchange="toggleAutoBuyGem(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1818,6 +1893,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       D(1500), D(5000), D(10000), D(35000), D(100000),
       D(250000), D(500000), D(1500000), D(5000000), D(15000000)
     ];
+    const REBIRTH_AUTO_EQUIP_COSTS = [
+      D(250), D(500), D(1250), D(6500), D(15000),
+      D(45000), D(100000), D(320000), D(1200000), D(3500000)
+    ];
+    const REBIRTH_AUTO_CRAFT_GOLD_COSTS = [D(1000), D(8750), D(67500), D(325000), D(1250000)];
+    const REBIRTH_AUTO_SACRIFICE_COSTS = [D(1250), D(10000), D(75000), D(425000), D(1575000)];
+    const REBIRTH_AUTO_CRAFT_RAINBOW_COSTS = [D(1875), D(12500), D(90000), D(525000), D(1900000)];
+    const REBIRTH_AUTO_MERGE_ALL_COSTS = [D(50), D(625), D(1875), D(12500), D(120000)];
+    const REBIRTH_AUTO_MERGE_ALL_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0];
+    const REBIRTH_AUTO_BUY_GEM_COSTS = [D(2500), D(21250), D(125000), D(875000), D(4000000), D(50000000)];
+    const REBIRTH_AUTO_BUY_GEM_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
     const MAX_CUSTOM_GEM_BUY = 1000000;
     const MAX_CRAFT_REQ_REDUCTIONS = 4;
     const GEM_INVENTORY_RENDER_LIMIT = 80;
@@ -1921,6 +2007,20 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       lastAutoPlayTime: 0,
       autoBuyShopEnabled: true,
       lastAutoBuyShopTime: 0,
+      autoEquipBestGemEnabled: true,
+      lastAutoEquipGemTime: 0,
+      lastAutoPedestalBuyTime: 0,
+      autoCraftGoldEnabled: true,
+      lastAutoCraftGoldTime: 0,
+      autoSacrificeClassesEnabled: true,
+      lastAutoSacrificeClassesTime: 0,
+      autoCraftRainbowEnabled: true,
+      lastAutoCraftRainbowTime: 0,
+      autoMergeAllEnabled: true,
+      lastAutoMergeAllTime: 0,
+      autoBuyGemEnabled: true,
+      lastAutoBuyGemTime: 0,
+      autoBuyGemCount: 1,
       unlockedSecretTiers: false,
       shopRandomCardOffer: null,
       startingDeckTemplate: [],
@@ -1964,6 +2064,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           unlockBestHand: false,
           autoPlayBestLevel: 0,
           autoBuyShopLevel: 0,
+          autoEquipGemLevel: 0,
+          unlockAutoPedestalBuy: false,
+          autoCraftGoldLevel: 0,
+          autoSacrificeClassesLevel: 0,
+          autoCraftRainbowLevel: 0,
+          autoMergeAllLevel: 0,
+          autoBuyGemLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
           unlockBuyMaxHands: false,
@@ -2031,7 +2138,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           selectedCardId: null,
           bulkMode: false,
           bulkSelectedIds: new Set(),
-          renderLimit: DECK_GRID_RENDER_LIMIT
+          renderLimit: DECK_GRID_RENDER_LIMIT,
+          customCopyQty: 1
         }
       }
     };
@@ -2195,6 +2303,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         autoSortMode: state.autoSortMode,
         autoPlayBestEnabled: state.autoPlayBestEnabled,
         autoBuyShopEnabled: state.autoBuyShopEnabled,
+        autoEquipBestGemEnabled: state.autoEquipBestGemEnabled,
+        autoCraftGoldEnabled: state.autoCraftGoldEnabled,
+        autoSacrificeClassesEnabled: state.autoSacrificeClassesEnabled,
+        autoCraftRainbowEnabled: state.autoCraftRainbowEnabled,
+        autoMergeAllEnabled: state.autoMergeAllEnabled,
+        autoBuyGemEnabled: state.autoBuyGemEnabled,
+        autoBuyGemCount: state.autoBuyGemCount,
         unlockedSecretTiers: state.unlockedSecretTiers,
         shopRandomCardOffer: serializeCardData(state.shopRandomCardOffer),
         startingDeckTemplate: compressDeck(state.startingDeckTemplate),
@@ -2258,6 +2373,15 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.autoSortMode = data.autoSortMode || 'NONE';
       state.autoPlayBestEnabled = data.autoPlayBestEnabled !== undefined ? Boolean(data.autoPlayBestEnabled) : true;
       state.autoBuyShopEnabled = data.autoBuyShopEnabled !== undefined ? Boolean(data.autoBuyShopEnabled) : true;
+      state.autoEquipBestGemEnabled = data.autoEquipBestGemEnabled !== undefined ? Boolean(data.autoEquipBestGemEnabled) : true;
+      state.autoCraftGoldEnabled = data.autoCraftGoldEnabled !== undefined ? Boolean(data.autoCraftGoldEnabled) : true;
+      state.autoSacrificeClassesEnabled = data.autoSacrificeClassesEnabled !== undefined ? Boolean(data.autoSacrificeClassesEnabled) : true;
+      state.autoCraftRainbowEnabled = data.autoCraftRainbowEnabled !== undefined ? Boolean(data.autoCraftRainbowEnabled) : true;
+      state.autoMergeAllEnabled = data.autoMergeAllEnabled !== undefined ? Boolean(data.autoMergeAllEnabled) : true;
+      state.autoBuyGemEnabled = data.autoBuyGemEnabled !== undefined ? Boolean(data.autoBuyGemEnabled) : true;
+      state.autoBuyGemCount = data.autoBuyGemCount !== undefined
+        ? Math.min(MAX_CUSTOM_GEM_BUY, Math.max(1, Math.floor(Number(data.autoBuyGemCount)) || 1))
+        : 1;
       state.unlockedSecretTiers = Boolean(data.unlockedSecretTiers);
 
       state.startingDeckTemplate = Array.isArray(data.startingDeckTemplate) && data.startingDeckTemplate.length > 0
@@ -2491,6 +2615,20 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.lastAutoPlayTime = 0;
       state.autoBuyShopEnabled = true;
       state.lastAutoBuyShopTime = 0;
+      state.autoEquipBestGemEnabled = true;
+      state.lastAutoEquipGemTime = 0;
+      state.lastAutoPedestalBuyTime = 0;
+      state.autoCraftGoldEnabled = true;
+      state.lastAutoCraftGoldTime = 0;
+      state.autoSacrificeClassesEnabled = true;
+      state.lastAutoSacrificeClassesTime = 0;
+      state.autoCraftRainbowEnabled = true;
+      state.lastAutoCraftRainbowTime = 0;
+      state.autoMergeAllEnabled = true;
+      state.lastAutoMergeAllTime = 0;
+      state.autoBuyGemEnabled = true;
+      state.lastAutoBuyGemTime = 0;
+      state.autoBuyGemCount = 1;
       state.unlockedSecretTiers = false;
 
       state.startingDeckTemplate = buildInitialDeck();
@@ -2541,6 +2679,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           unlockBestHand: false,
           autoPlayBestLevel: 0,
           autoBuyShopLevel: 0,
+          autoEquipGemLevel: 0,
+          unlockAutoPedestalBuy: false,
+          autoCraftGoldLevel: 0,
+          autoSacrificeClassesLevel: 0,
+          autoCraftRainbowLevel: 0,
+          autoMergeAllLevel: 0,
+          autoBuyGemLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
           unlockBuyMaxHands: false,
@@ -4046,25 +4191,27 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       renderGemstonesTab();
     }
 
-    function summonGemstonesBatch(count = 1) {
+    function summonGemstonesBatch(count = 1, silent = false) {
       const parsedCount = Math.floor(Number(count));
-      if (!Number.isFinite(parsedCount) || parsedCount <= 0) return;
+      if (!Number.isFinite(parsedCount) || parsedCount <= 0) return false;
       const safeCount = Math.min(MAX_CUSTOM_GEM_BUY, parsedCount);
       const unitCost = getSummonCost();
       const totalCost = unitCost.mul(safeCount);
-      if (D(state.points).lt(totalCost)) return;
+      if (D(state.points).lt(totalCost)) return false;
       state.points = D(state.points).sub(totalCost);
 
       if (safeCount === 1) {
         const gem = createNewlyGeneratedGemstone();
         addGemToInventory(gem);
         applyInventoryCheckboxSort();
-        const def = GEM_DEF_MAP[gem.typeId];
-        const effTags = [];
-        if (isGemShiny(gem)) effTags.push('Shiny');
-        if (isGemNegative(gem)) effTags.push('Negative');
-        if (gem.mutation !== 'NORMAL') effTags.push(gem.mutation);
-        showBanner(`Bought [${GEM_CLASS_META[def.gemClass].label}] ${def.name} (Tier ${gem.tier}${effTags.length ? ' • ' + effTags.join(' • ') : ''})!`);
+        if (!silent) {
+          const def = GEM_DEF_MAP[gem.typeId];
+          const effTags = [];
+          if (isGemShiny(gem)) effTags.push('Shiny');
+          if (isGemNegative(gem)) effTags.push('Negative');
+          if (gem.mutation !== 'NORMAL') effTags.push(gem.mutation);
+          showBanner(`Bought [${GEM_CLASS_META[def.gemClass].label}] ${def.name} (Tier ${gem.tier}${effTags.length ? ' • ' + effTags.join(' • ') : ''})!`);
+        }
       } else {
         const dist = getGemDropDistribution(null);
         const rates = {
@@ -4206,9 +4353,12 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         if (negativeCount > 0) highlights.push(`${formatDisplayNumber(negativeCount)} Negative`);
         if (goldCount > 0) highlights.push(`${formatDisplayNumber(goldCount)} Golden`);
         if (rainbowCount > 0) highlights.push(`${formatDisplayNumber(rainbowCount)} Rainbow`);
-        showBanner(`Bought ${formatDisplayNumber(safeCount)} gemstones! (${highlights.join(' • ')})`);
+        if (!silent) {
+          showBanner(`Bought ${formatDisplayNumber(safeCount)} gemstones! (${highlights.join(' • ')})`);
+        }
       }
       renderAll(false);
+      return true;
     }
 
     function stackMapGetOrInit(map, key, typeId, tier, isShiny, isNeg, mutation, q) {
@@ -4826,7 +4976,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       renderAll(false);
     }
 
-    function mergeAllFreeInventoryGems() {
+    function mergeAllFreeInventoryGems(silent = false) {
       let mergedCount = 0;
 
       for (let tIdx = 0; tIdx < GEM_TIERS.length - 1; tIdx++) {
@@ -4946,8 +5096,13 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       }
 
       applyInventoryCheckboxSort();
-      showBanner(mergedCount > 0 ? `Auto-fused ${formatDisplayNumber(mergedCount)} compatible gemstone group(s)!` : 'No affordable compatible stored gemstone groups to fuse.');
-      renderAll(false);
+      if (!silent) {
+        showBanner(mergedCount > 0 ? `Auto-fused ${formatDisplayNumber(mergedCount)} compatible gemstone group(s)!` : 'No affordable compatible stored gemstone groups to fuse.');
+      }
+      if (!silent || mergedCount > 0) {
+        renderAll(false);
+      }
+      return mergedCount;
     }
 
     // ==================== MUTATION FORGE (STACK-AWARE) ====================
@@ -6069,6 +6224,260 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       executeRunResetAfterRebirth(false);
     }
 
+
+    // ==================== NEW REBIRTH AUTOMATION HELPERS ====================
+    function getGemstonePowerScore(gem) {
+      if (!gem) return -1;
+      const def = GEM_DEF_MAP[gem.typeId];
+      const classRank = def ? GEM_CLASS_META[def.gemClass].rank : 0;
+      const tierIdx = GEM_TIER_INDEX[gem.tier] || 0;
+      const mutScore = gem.mutation === 'RAINBOW' ? 3 : gem.mutation === 'GOLD' ? 2 : 1;
+      const effectScore = (isGemShiny(gem) ? 1.5 : 0) + (isGemNegative(gem) ? 2 : 0);
+      const statScale = typeof getGemEffectiveStatScale === 'function' ? getGemEffectiveStatScale(gem) : 1;
+      return classRank * 1000000 + tierIdx * 10000 + mutScore * 1000 + effectScore * 100 + statScale;
+    }
+
+    function getAutoEquipGemIntervalSeconds() {
+      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoEquipGemLevel || 0));
+      return lvl <= 0 ? 5.0 : Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
+    }
+
+    function toggleAutoEquipBestGem(enabled) {
+      state.autoEquipBestGemEnabled = Boolean(enabled);
+      state.lastAutoEquipGemTime = Date.now();
+      showBanner(`Auto-Equip Best Gemstone ${state.autoEquipBestGemEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoEquipBestGem() {
+      const lvl = state.rebirth.upgrades.autoEquipGemLevel || 0;
+      if (lvl <= 0 || !state.autoEquipBestGemEnabled || state.rebirth.pendingReset) return;
+      if (!state.gemInventory || state.gemInventory.length === 0) return;
+
+      const now = Date.now();
+      if (now - (state.lastAutoEquipGemTime || 0) < getAutoEquipGemIntervalSeconds() * 1000) return;
+      state.lastAutoEquipGemTime = now;
+
+      let bestInvGem = null;
+      let bestInvScore = -1;
+      for (const g of state.gemInventory) {
+        const score = getGemstonePowerScore(g);
+        if (score > bestInvScore) {
+          bestInvScore = score;
+          bestInvGem = g;
+        }
+      }
+      if (!bestInvGem) return;
+
+      reconcilePedestalSlots();
+      const emptySlot = state.equippedGems.findIndex(s => s === null);
+      if (emptySlot !== -1) {
+        equipGemFromInventory(bestInvGem.id);
+        return;
+      }
+
+      if (isGemNegative(bestInvGem)) {
+        equipGemFromInventory(bestInvGem.id);
+        return;
+      }
+
+      let worstSlotIdx = -1;
+      let worstEquippedScore = Infinity;
+      for (let i = 0; i < state.equippedGems.length; i++) {
+        const eq = state.equippedGems[i];
+        if (!eq) continue;
+        const score = getGemstonePowerScore(eq);
+        if (score < worstEquippedScore) {
+          worstEquippedScore = score;
+          worstSlotIdx = i;
+        }
+      }
+
+      if (worstSlotIdx !== -1 && bestInvScore > worstEquippedScore) {
+        const displaced = state.equippedGems[worstSlotIdx];
+        const promoted = consumeOneFromInventoryStack(bestInvGem.id);
+        if (!promoted) return;
+        state.equippedGems[worstSlotIdx] = promoted;
+        addGemToInventory(displaced, 1);
+        applyInventoryCheckboxSort();
+        reconcilePedestalSlots();
+        renderAll(false);
+      }
+    }
+
+    function tickAutoPedestalBuy() {
+      if (!state.rebirth.upgrades.unlockAutoPedestalBuy || state.rebirth.pendingReset) return;
+      const now = Date.now();
+      if (now - (state.lastAutoPedestalBuyTime || 0) < 1000) return;
+      state.lastAutoPedestalBuyTime = now;
+
+      const maxAllowed = getMaxBasePedestalSlots();
+      const cost = getPedestalUnlockCost();
+      if (state.pedestalSlots < maxAllowed && D(state.points).gte(cost)) {
+        unlockPedestalSlot();
+      }
+    }
+
+    function getAutoCraftGoldIntervalSeconds() {
+      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoCraftGoldLevel || 0));
+      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+    }
+
+    function toggleAutoCraftGold(enabled) {
+      state.autoCraftGoldEnabled = Boolean(enabled);
+      state.lastAutoCraftGoldTime = Date.now();
+      showBanner(`Auto-Craft All Gold ${state.autoCraftGoldEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoCraftGold() {
+      const lvl = state.rebirth.upgrades.autoCraftGoldLevel || 0;
+      if (lvl <= 0 || !state.rebirth.upgrades.unlockCraftAllGold || !state.autoCraftGoldEnabled || state.rebirth.pendingReset) return;
+      const now = Date.now();
+      if (now - (state.lastAutoCraftGoldTime || 0) < getAutoCraftGoldIntervalSeconds() * 1000) return;
+      state.lastAutoCraftGoldTime = now;
+
+      const req = getGoldCraftRequiredCount();
+      let normalUnits = 0;
+      for (const g of state.gemInventory) {
+        if (g.mutation === 'NORMAL') normalUnits += (g.count || 1);
+      }
+      if (normalUnits >= req) {
+        mergeAllGoldInventoryGems();
+      }
+    }
+
+    function getAutoSacrificeClassesIntervalSeconds() {
+      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoSacrificeClassesLevel || 0));
+      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+    }
+
+    function toggleAutoSacrificeClasses(enabled) {
+      state.autoSacrificeClassesEnabled = Boolean(enabled);
+      state.lastAutoSacrificeClassesTime = Date.now();
+      showBanner(`Auto-Sacrifice All Classes ${state.autoSacrificeClassesEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoSacrificeClasses() {
+      const lvl = state.rebirth.upgrades.autoSacrificeClassesLevel || 0;
+      if (lvl <= 0 || !state.rebirth.upgrades.unlockSacrificeAllClasses || !state.autoSacrificeClassesEnabled || state.rebirth.pendingReset) return;
+      const now = Date.now();
+      if (now - (state.lastAutoSacrificeClassesTime || 0) < getAutoSacrificeClassesIntervalSeconds() * 1000) return;
+      state.lastAutoSacrificeClassesTime = now;
+
+      if (getTotalAvailableClassSacrificeBatches() > 0) {
+        sacrificeAllClasses();
+      }
+    }
+
+    function getAutoCraftRainbowIntervalSeconds() {
+      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoCraftRainbowLevel || 0));
+      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+    }
+
+    function toggleAutoCraftRainbow(enabled) {
+      state.autoCraftRainbowEnabled = Boolean(enabled);
+      state.lastAutoCraftRainbowTime = Date.now();
+      showBanner(`Auto-Craft All Rainbow ${state.autoCraftRainbowEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoCraftRainbow() {
+      const lvl = state.rebirth.upgrades.autoCraftRainbowLevel || 0;
+      if (lvl <= 0 || !state.rebirth.upgrades.unlockCraftAllRainbow || !state.autoCraftRainbowEnabled || state.rebirth.pendingReset) return;
+      const now = Date.now();
+      if (now - (state.lastAutoCraftRainbowTime || 0) < getAutoCraftRainbowIntervalSeconds() * 1000) return;
+      state.lastAutoCraftRainbowTime = now;
+
+      const req = getRainbowCraftRequiredCount();
+      let goldUnits = 0;
+      for (const g of state.gemInventory) {
+        if (g.mutation === 'GOLD') goldUnits += (g.count || 1);
+      }
+      if (goldUnits >= req) {
+        mergeAllRainbowInventoryGems();
+      }
+    }
+
+    function getAutoMergeAllIntervalSeconds() {
+      const lvl = Math.min(REBIRTH_AUTO_MERGE_ALL_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoMergeAllLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_MERGE_ALL_INTERVALS[lvl - 1];
+    }
+
+    function toggleAutoMergeAll(enabled) {
+      state.autoMergeAllEnabled = Boolean(enabled);
+      state.lastAutoMergeAllTime = Date.now();
+      showBanner(`Auto-Merge All Tiers ${state.autoMergeAllEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoMergeAll() {
+      const lvl = state.rebirth.upgrades.autoMergeAllLevel || 0;
+      if (lvl <= 0 || !state.autoMergeAllEnabled || state.rebirth.pendingReset) return;
+      if (!state.gemInventory || state.gemInventory.length < 2) return;
+      const now = Date.now();
+      if (now - (state.lastAutoMergeAllTime || 0) < getAutoMergeAllIntervalSeconds() * 1000) return;
+      state.lastAutoMergeAllTime = now;
+      mergeAllFreeInventoryGems(true);
+    }
+
+    function getAutoBuyGemIntervalSeconds() {
+      const lvl = Math.min(REBIRTH_AUTO_BUY_GEM_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoBuyGemLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_BUY_GEM_INTERVALS[lvl - 1];
+    }
+
+    function toggleAutoBuyGem(enabled) {
+      state.autoBuyGemEnabled = Boolean(enabled);
+      state.lastAutoBuyGemTime = Date.now();
+      showBanner(`Auto-Buy Gemstones ${state.autoBuyGemEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function updateAutoBuyGemCount(commitClamp = false) {
+      const input = document.getElementById('settingsAutoBuyGemCountInput');
+      if (!input) return;
+      const cleaned = input.value.replace(/[^0-9]/g, '');
+      if (cleaned !== input.value) {
+        input.value = cleaned;
+      }
+      if (cleaned === '') {
+        if (commitClamp) {
+          state.autoBuyGemCount = 1;
+          input.value = '1';
+        }
+      } else {
+        let val = Math.floor(Number(cleaned));
+        if (!Number.isFinite(val) || val < 1) val = 1;
+        if (val > MAX_CUSTOM_GEM_BUY) {
+          val = MAX_CUSTOM_GEM_BUY;
+          input.value = String(MAX_CUSTOM_GEM_BUY);
+        } else if (commitClamp) {
+          input.value = String(val);
+        }
+        state.autoBuyGemCount = val;
+      }
+      const costLabel = document.getElementById('settingsAutoBuyGemCostLabel');
+      if (costLabel) {
+        const qty = Math.min(MAX_CUSTOM_GEM_BUY, Math.max(1, Math.floor(Number(state.autoBuyGemCount)) || 1));
+        const totalCost = getSummonCost().mul(qty);
+        costLabel.textContent = `Batch Cost: ${formatDisplayNumber(totalCost)} pts`;
+      }
+    }
+
+    function tickAutoBuyGem() {
+      const lvl = state.rebirth.upgrades.autoBuyGemLevel || 0;
+      if (lvl <= 0 || !state.autoBuyGemEnabled || state.rebirth.pendingReset) return;
+      const now = Date.now();
+      if (now - (state.lastAutoBuyGemTime || 0) < getAutoBuyGemIntervalSeconds() * 1000) return;
+      state.lastAutoBuyGemTime = now;
+
+      const qty = Math.min(MAX_CUSTOM_GEM_BUY, Math.max(1, Math.floor(Number(state.autoBuyGemCount)) || 1));
+      const totalCost = getSummonCost().mul(qty);
+      if (D(state.points).lt(totalCost)) return;
+      summonGemstonesBatch(qty, true);
+    }
+
     function buyRebirthUpgrade(key) {
       const upg = state.rebirth.upgrades;
       let coins = D(state.rebirth.coins);
@@ -6173,6 +6582,79 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.autoBuyShopEnabled = true;
         state.lastAutoBuyShopTime = Date.now();
         showBanner(`Upgraded Auto-Buy Cheapest Shop Upgrade to Lv.${upg.autoBuyShopLevel} (${getAutoBuyShopIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoEquipGem' && (upg.autoEquipGemLevel || 0) < REBIRTH_AUTO_EQUIP_COSTS.length) {
+        const lvl = upg.autoEquipGemLevel || 0;
+        const cost = REBIRTH_AUTO_EQUIP_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoEquipGemLevel = lvl + 1;
+        state.autoEquipBestGemEnabled = true;
+        state.lastAutoEquipGemTime = Date.now();
+        showBanner(`Upgraded Auto-Equip Best Gemstone to Lv.${upg.autoEquipGemLevel} (${getAutoEquipGemIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'unlockAutoPedestalBuy' && !upg.unlockAutoPedestalBuy && upg.unlockTier50) {
+        const cost = D(875);
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.unlockAutoPedestalBuy = true;
+        state.lastAutoPedestalBuyTime = Date.now();
+        showBanner(`Unlocked 🏛️ Auto-Buy Pedestals (attempts every 1.0s)!`);
+      } else if (key === 'autoCraftGold' && upg.unlockCraftAllGold && (upg.autoCraftGoldLevel || 0) < REBIRTH_AUTO_CRAFT_GOLD_COSTS.length) {
+        const lvl = upg.autoCraftGoldLevel || 0;
+        const cost = REBIRTH_AUTO_CRAFT_GOLD_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoCraftGoldLevel = lvl + 1;
+        state.autoCraftGoldEnabled = true;
+        state.lastAutoCraftGoldTime = Date.now();
+        showBanner(`Upgraded Auto-Craft All Gold to Lv.${upg.autoCraftGoldLevel} (${getAutoCraftGoldIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoSacrificeClasses' && upg.unlockSacrificeAllClasses && (upg.autoSacrificeClassesLevel || 0) < REBIRTH_AUTO_SACRIFICE_COSTS.length) {
+        const lvl = upg.autoSacrificeClassesLevel || 0;
+        const cost = REBIRTH_AUTO_SACRIFICE_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoSacrificeClassesLevel = lvl + 1;
+        state.autoSacrificeClassesEnabled = true;
+        state.lastAutoSacrificeClassesTime = Date.now();
+        showBanner(`Upgraded Auto-Sacrifice All Classes to Lv.${upg.autoSacrificeClassesLevel} (${getAutoSacrificeClassesIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoCraftRainbow' && upg.unlockCraftAllRainbow && (upg.autoCraftRainbowLevel || 0) < REBIRTH_AUTO_CRAFT_RAINBOW_COSTS.length) {
+        const lvl = upg.autoCraftRainbowLevel || 0;
+        const cost = REBIRTH_AUTO_CRAFT_RAINBOW_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoCraftRainbowLevel = lvl + 1;
+        state.autoCraftRainbowEnabled = true;
+        state.lastAutoCraftRainbowTime = Date.now();
+        showBanner(`Upgraded Auto-Craft All Rainbow to Lv.${upg.autoCraftRainbowLevel} (${getAutoCraftRainbowIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoMergeAll' && (upg.autoMergeAllLevel || 0) < REBIRTH_AUTO_MERGE_ALL_COSTS.length) {
+        const lvl = upg.autoMergeAllLevel || 0;
+        const cost = REBIRTH_AUTO_MERGE_ALL_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoMergeAllLevel = lvl + 1;
+        state.autoMergeAllEnabled = true;
+        state.lastAutoMergeAllTime = Date.now();
+        showBanner(`Upgraded Auto-Merge All Tiers to Lv.${upg.autoMergeAllLevel} (${getAutoMergeAllIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoBuyGem' && (upg.autoBuyGemLevel || 0) < REBIRTH_AUTO_BUY_GEM_COSTS.length) {
+        const lvl = upg.autoBuyGemLevel || 0;
+        const cost = REBIRTH_AUTO_BUY_GEM_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoBuyGemLevel = lvl + 1;
+        state.autoBuyGemEnabled = true;
+        state.lastAutoBuyGemTime = Date.now();
+        showBanner(`Upgraded Auto-Buy Gemstones to Lv.${upg.autoBuyGemLevel} (${getAutoBuyGemIntervalSeconds().toFixed(1)}s interval — configure in Settings)!`);
       } else if (key === 'unlockBuyMaxHands' && !upg.unlockBuyMaxHands) {
         const cost = D(5);
         if (coins.lt(cost)) return;
@@ -6444,6 +6926,124 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         cost: abCost,
         maxed: abMaxed,
         key: 'autoBuyShop'
+      });
+
+      // Auto-Equip Best Gemstone (5.0s -> 0.5s)
+      const aeLvl = upg.autoEquipGemLevel || 0;
+      const aeMaxed = aeLvl >= REBIRTH_AUTO_EQUIP_COSTS.length;
+      const aeCost = aeMaxed ? null : REBIRTH_AUTO_EQUIP_COSTS[aeLvl];
+      const aeCurSec = aeLvl === 0 ? 'Off' : `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
+      const aeNextSec = aeMaxed ? '0.5s' : `${Math.max(0.5, 5.0 - aeLvl * 0.5).toFixed(1)}s`;
+      cards.push({
+        title: '💎 Auto-Equip Best Gemstone',
+        badge: `Lv.${aeLvl} / 10 (${aeCurSec})`,
+        desc: aeMaxed
+          ? 'Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every 0.5 seconds (toggleable in Settings).'
+          : `Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every ${aeNextSec} (toggleable in Settings).`,
+        cost: aeCost,
+        maxed: aeMaxed,
+        key: 'autoEquipGem'
+      });
+
+      // Auto-Buy Pedestal (875 Coins)
+      cards.push({
+        title: '🏛️ Auto-Buy Pedestals',
+        badge: upg.unlockAutoPedestalBuy ? 'UNLOCKED (1.0s)' : '875 Coins',
+        desc: 'Automatically attempts to purchase unlocked gemstone pedestal slots every second when affordable.',
+        cost: D(875),
+        maxed: upg.unlockAutoPedestalBuy,
+        key: 'unlockAutoPedestalBuy'
+      });
+
+      // Auto-Craft All Gold (gated behind unlockCraftAllGold)
+      if (upg.unlockCraftAllGold) {
+        const acgLvl = upg.autoCraftGoldLevel || 0;
+        const acgMaxed = acgLvl >= REBIRTH_AUTO_CRAFT_GOLD_COSTS.length;
+        const acgCost = acgMaxed ? null : REBIRTH_AUTO_CRAFT_GOLD_COSTS[acgLvl];
+        const acgCurSec = acgLvl === 0 ? 'Off' : `${getAutoCraftGoldIntervalSeconds().toFixed(1)}s`;
+        const acgNextSec = acgMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - acgLvl).toFixed(1)}s`;
+        cards.push({
+          title: '🪙 Auto-Craft All Gold',
+          badge: `Lv.${acgLvl} / 5 (${acgCurSec})`,
+          desc: acgMaxed
+            ? 'Automatically triggers Sacrifice All Gold every 1.0 second (toggleable in Settings).'
+            : `Automatically triggers Sacrifice All Gold every ${acgNextSec} (toggleable in Settings).`,
+          cost: acgCost,
+          maxed: acgMaxed,
+          key: 'autoCraftGold'
+        });
+      }
+
+      // Auto-Sacrifice All Classes (gated behind unlockSacrificeAllClasses)
+      if (upg.unlockSacrificeAllClasses) {
+        const ascLvl = upg.autoSacrificeClassesLevel || 0;
+        const ascMaxed = ascLvl >= REBIRTH_AUTO_SACRIFICE_COSTS.length;
+        const ascCost = ascMaxed ? null : REBIRTH_AUTO_SACRIFICE_COSTS[ascLvl];
+        const ascCurSec = ascLvl === 0 ? 'Off' : `${getAutoSacrificeClassesIntervalSeconds().toFixed(1)}s`;
+        const ascNextSec = ascMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - ascLvl).toFixed(1)}s`;
+        cards.push({
+          title: '🔥 Auto-Sacrifice All Classes',
+          badge: `Lv.${ascLvl} / 5 (${ascCurSec})`,
+          desc: ascMaxed
+            ? 'Automatically triggers Sacrifice All Classes every 1.0 second (toggleable in Settings).'
+            : `Automatically triggers Sacrifice All Classes every ${ascNextSec} (toggleable in Settings).`,
+          cost: ascCost,
+          maxed: ascMaxed,
+          key: 'autoSacrificeClasses'
+        });
+      }
+
+      // Auto-Craft All Rainbow (gated behind unlockCraftAllRainbow)
+      if (upg.unlockCraftAllRainbow) {
+        const acrLvl = upg.autoCraftRainbowLevel || 0;
+        const acrMaxed = acrLvl >= REBIRTH_AUTO_CRAFT_RAINBOW_COSTS.length;
+        const acrCost = acrMaxed ? null : REBIRTH_AUTO_CRAFT_RAINBOW_COSTS[acrLvl];
+        const acrCurSec = acrLvl === 0 ? 'Off' : `${getAutoCraftRainbowIntervalSeconds().toFixed(1)}s`;
+        const acrNextSec = acrMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - acrLvl).toFixed(1)}s`;
+        cards.push({
+          title: '🌈 Auto-Craft All Rainbow',
+          badge: `Lv.${acrLvl} / 5 (${acrCurSec})`,
+          desc: acrMaxed
+            ? 'Automatically triggers Sacrifice All Rainbow every 1.0 second (toggleable in Settings).'
+            : `Automatically triggers Sacrifice All Rainbow every ${acrNextSec} (toggleable in Settings).`,
+          cost: acrCost,
+          maxed: acrMaxed,
+          key: 'autoCraftRainbow'
+        });
+      }
+
+      // Auto-Merge All Tiers (50 -> 625 -> 1875 -> 12500 -> 120000; 5.0s -> 1.0s)
+      const amaLvl = upg.autoMergeAllLevel || 0;
+      const amaMaxed = amaLvl >= REBIRTH_AUTO_MERGE_ALL_COSTS.length;
+      const amaCost = amaMaxed ? null : REBIRTH_AUTO_MERGE_ALL_COSTS[amaLvl];
+      const amaCurSec = amaLvl === 0 ? 'Off' : `${getAutoMergeAllIntervalSeconds().toFixed(1)}s`;
+      const amaNextSec = amaMaxed ? '1.0s' : `${REBIRTH_AUTO_MERGE_ALL_INTERVALS[amaLvl].toFixed(1)}s`;
+      cards.push({
+        title: '🧬 Auto-Merge All Tiers',
+        badge: `Lv.${amaLvl} / ${REBIRTH_AUTO_MERGE_ALL_COSTS.length} (${amaCurSec})`,
+        desc: amaMaxed
+          ? 'Automatically merges all affordable compatible gemstone tiers every 1.0 second (toggleable in Settings).'
+          : `Automatically merges all affordable compatible gemstone tiers every ${amaNextSec} (toggleable in Settings).`,
+        cost: amaCost,
+        maxed: amaMaxed,
+        key: 'autoMergeAll'
+      });
+
+      // Auto-Buy Gemstones (2500 -> 21250 -> 125000 -> 875000 -> 4000000 -> 50000000; 5.0s -> 0.1s)
+      const abgLvl = upg.autoBuyGemLevel || 0;
+      const abgMaxed = abgLvl >= REBIRTH_AUTO_BUY_GEM_COSTS.length;
+      const abgCost = abgMaxed ? null : REBIRTH_AUTO_BUY_GEM_COSTS[abgLvl];
+      const abgCurSec = abgLvl === 0 ? 'Off' : `${getAutoBuyGemIntervalSeconds().toFixed(1)}s`;
+      const abgNextSec = abgMaxed ? '0.1s' : `${REBIRTH_AUTO_BUY_GEM_INTERVALS[abgLvl].toFixed(1)}s`;
+      cards.push({
+        title: '💠 Auto-Buy Gemstones',
+        badge: `Lv.${abgLvl} / ${REBIRTH_AUTO_BUY_GEM_COSTS.length} (${abgCurSec})`,
+        desc: abgMaxed
+          ? 'Automatically buys a custom batch of gemstones (up to 1,000,000) every 0.1 seconds when affordable (configurable in Settings).'
+          : `Automatically buys a custom batch of gemstones (up to 1,000,000) every ${abgNextSec} when affordable (configurable in Settings).`,
+        cost: abgCost,
+        maxed: abgMaxed,
+        key: 'autoBuyGem'
       });
 
       // Buy Max Hand Levels (5 coins) -> Individual Hand Max (30 coins)
@@ -7075,6 +7675,22 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       renderStartingDeckModal();
     }
 
+    function updateSdCustomCopyPreview(suffix, commitClamp = false) {
+      const input = document.getElementById(`sdCustomCopyInput_${suffix}`);
+      if (!input) return;
+      let val = Math.floor(Number(input.value.trim()));
+      if (!Number.isFinite(val) || val < 1) val = 1;
+      if (val > 10000) {
+        val = 10000;
+        input.value = 10000;
+      } else if (commitClamp) {
+        input.value = val;
+      }
+      state.ui.sd.customCopyQty = val;
+      const btn = document.getElementById(`btnSdCopyCustom_${suffix}`);
+      if (btn) btn.textContent = `⧉ Copy ×${formatDisplayNumber(val)}`;
+    }
+
     function sdApplyAction(action, param = null) {
       if (!state.rebirth.upgrades.unlockStartingDeck) return;
       const sd = state.ui.sd;
@@ -7158,23 +7774,31 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           c.image = createCardSvg(c);
         });
         showBanner(`Infused ${param} onto ${eligible.length} starting card(s)!`);
-      } else if (action === 'COPY' || action === 'COPY_MAX') {
+      } else if (action === 'COPY' || action === 'COPY_CUSTOM' || action === 'COPY_MAX') {
         const copiesToAdd = [];
         let totalSpent = D(0);
         let curCopyPurchases = state.rebirth.upgrades.sdCopyPurchases || 0;
 
-        if (action === 'COPY') {
-          for (let i = 0; i < targetCards.length; i++) {
-            const c = targetCards[i];
-            const cost = D(2 + getCardEnhancementTotalCost(c) + curCopyPurchases);
-            if (coins.sub(totalSpent).lt(cost)) break;
-            totalSpent = totalSpent.add(cost);
-            curCopyPurchases += 1;
-            copiesToAdd.push(cloneCardObject(c, 'sd'));
+        if (action === 'COPY' || action === 'COPY_CUSTOM') {
+          const passes = action === 'COPY_CUSTOM'
+            ? Math.max(1, Math.min(10000, Math.floor(Number(param ?? state.ui.sd.customCopyQty) || 1)))
+            : 1;
+          for (let p = 0; p < passes; p++) {
+            let boughtInPass = false;
+            for (let i = 0; i < targetCards.length; i++) {
+              const c = targetCards[i];
+              const cost = D(2 + getCardEnhancementTotalCost(c) + curCopyPurchases);
+              if (coins.sub(totalSpent).lt(cost)) break;
+              totalSpent = totalSpent.add(cost);
+              curCopyPurchases += 1;
+              copiesToAdd.push(cloneCardObject(c, 'sd'));
+              boughtInPass = true;
+            }
+            if (!boughtInPass) break;
           }
         } else {
           let safety = 0;
-          while (safety < 500) {
+          while (safety < 10000) {
             let boughtInPass = false;
             for (let i = 0; i < targetCards.length; i++) {
               const c = targetCards[i];
@@ -7195,7 +7819,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.rebirth.coins = coins.sub(totalSpent);
         state.rebirth.upgrades.sdCopyPurchases = curCopyPurchases;
         state.startingDeckTemplate.push(...copiesToAdd);
-        showBanner(`Added ${copiesToAdd.length} permanent copy/copies to your Starting Deck!`);
+        showBanner(`Added ${formatDisplayNumber(copiesToAdd.length)} permanent copy/copies to your Starting Deck!`);
       }
 
       renderStartingDeckModal();
@@ -7271,10 +7895,24 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
                   class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
                   ⧉ Copy (${formatDisplayNumber(copyFirstCost)} Coins)
                 </button>
-                <button onclick="sdApplyAction('COPY_MAX')" ${coins.gte(copyFirstCost) ? '' : 'disabled'}
-                  class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold text-xs cursor-pointer disabled:opacity-40">
-                  Buy Max Copies
-                </button>
+                <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-sky-400/40 rounded-xl p-1">
+                  <input id="sdCustomCopyInput_${suffix}" type="number" min="1" max="10000" value="${sd.customCopyQty || 1}"
+                    oninput="updateSdCustomCopyPreview('${suffix}', false)"
+                    onblur="updateSdCustomCopyPreview('${suffix}', true)"
+                    class="w-20 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs font-bold text-sky-200 text-center focus:outline-none focus:border-sky-400"
+                    aria-label="Custom starting deck clone quantity" />
+                  <button id="btnSdCopyCustom_${suffix}"
+                    onclick="sdApplyAction('COPY_CUSTOM', document.getElementById('sdCustomCopyInput_${suffix}').value)"
+                    ${coins.gte(copyFirstCost) ? '' : 'disabled'}
+                    class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40">
+                    ⧉ Copy ×${formatDisplayNumber(sd.customCopyQty || 1)}
+                  </button>
+                  <button onclick="sdApplyAction('COPY_MAX')" ${coins.gte(copyFirstCost) ? '' : 'disabled'}
+                    class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold text-xs cursor-pointer disabled:opacity-40"
+                    title="Buy maximum affordable copies (up to 10,000 passes)">
+                    Max
+                  </button>
+                </div>
 
                 <button onclick="sdApplyAction('DESTROY')" ${state.startingDeckTemplate.length > 5 && coins.gte(destroyCost) ? '' : 'disabled'}
                   class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 font-bold text-xs cursor-pointer disabled:opacity-40">
@@ -8515,6 +9153,81 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         }
       }
 
+      const autoEquipGemRow = document.getElementById('settingsAutoEquipGemRow');
+      if (autoEquipGemRow) {
+        const unlocked = (upg.autoEquipGemLevel || 0) > 0;
+        autoEquipGemRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoEquipGemIntervalLabel').textContent = `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
+          const aeChk = document.getElementById('settingsAutoEquipGemToggle');
+          if (aeChk) aeChk.checked = Boolean(state.autoEquipBestGemEnabled);
+        }
+      }
+
+      const autoCraftGoldRow = document.getElementById('settingsAutoCraftGoldRow');
+      if (autoCraftGoldRow) {
+        const unlocked = Boolean(upg.unlockCraftAllGold) && (upg.autoCraftGoldLevel || 0) > 0;
+        autoCraftGoldRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoCraftGoldIntervalLabel').textContent = `${getAutoCraftGoldIntervalSeconds().toFixed(1)}s`;
+          const acgChk = document.getElementById('settingsAutoCraftGoldToggle');
+          if (acgChk) acgChk.checked = Boolean(state.autoCraftGoldEnabled);
+        }
+      }
+
+      const autoSacrificeClassesRow = document.getElementById('settingsAutoSacrificeClassesRow');
+      if (autoSacrificeClassesRow) {
+        const unlocked = Boolean(upg.unlockSacrificeAllClasses) && (upg.autoSacrificeClassesLevel || 0) > 0;
+        autoSacrificeClassesRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoSacrificeClassesIntervalLabel').textContent = `${getAutoSacrificeClassesIntervalSeconds().toFixed(1)}s`;
+          const ascChk = document.getElementById('settingsAutoSacrificeClassesToggle');
+          if (ascChk) ascChk.checked = Boolean(state.autoSacrificeClassesEnabled);
+        }
+      }
+
+      const autoCraftRainbowRow = document.getElementById('settingsAutoCraftRainbowRow');
+      if (autoCraftRainbowRow) {
+        const unlocked = Boolean(upg.unlockCraftAllRainbow) && (upg.autoCraftRainbowLevel || 0) > 0;
+        autoCraftRainbowRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoCraftRainbowIntervalLabel').textContent = `${getAutoCraftRainbowIntervalSeconds().toFixed(1)}s`;
+          const acrChk = document.getElementById('settingsAutoCraftRainbowToggle');
+          if (acrChk) acrChk.checked = Boolean(state.autoCraftRainbowEnabled);
+        }
+      }
+
+      const autoMergeAllRow = document.getElementById('settingsAutoMergeAllRow');
+      if (autoMergeAllRow) {
+        const unlocked = (upg.autoMergeAllLevel || 0) > 0;
+        autoMergeAllRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoMergeAllIntervalLabel').textContent = `${getAutoMergeAllIntervalSeconds().toFixed(1)}s`;
+          const amaChk = document.getElementById('settingsAutoMergeAllToggle');
+          if (amaChk) amaChk.checked = Boolean(state.autoMergeAllEnabled);
+        }
+      }
+
+      const autoBuyGemRow = document.getElementById('settingsAutoBuyGemRow');
+      if (autoBuyGemRow) {
+        const unlocked = (upg.autoBuyGemLevel || 0) > 0;
+        autoBuyGemRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoBuyGemIntervalLabel').textContent = `${getAutoBuyGemIntervalSeconds().toFixed(1)}s`;
+          const abgChk = document.getElementById('settingsAutoBuyGemToggle');
+          if (abgChk) abgChk.checked = Boolean(state.autoBuyGemEnabled);
+          const qty = Math.min(MAX_CUSTOM_GEM_BUY, Math.max(1, Math.floor(Number(state.autoBuyGemCount)) || 1));
+          const countInput = document.getElementById('settingsAutoBuyGemCountInput');
+          if (countInput && document.activeElement !== countInput) {
+            countInput.value = String(qty);
+          }
+          const costLabel = document.getElementById('settingsAutoBuyGemCostLabel');
+          if (costLabel) {
+            costLabel.textContent = `Batch Cost: ${formatDisplayNumber(getSummonCost().mul(qty))} pts`;
+          }
+        }
+      }
+
       const handsSlider = document.getElementById('settingsActiveHandsSlider');
       handsSlider.max = state.maxHandsPerRound;
       handsSlider.value = state.activeHandsPerRound;
@@ -9329,7 +10042,14 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       setInterval(() => {
         tickAutoPlayBestHand();
         tickAutoBuyShop();
-      }, 200);
+        tickAutoEquipBestGem();
+        tickAutoPedestalBuy();
+        tickAutoCraftGold();
+        tickAutoSacrificeClasses();
+        tickAutoCraftRainbow();
+        tickAutoMergeAll();
+        tickAutoBuyGem();
+      }, 50);
       setInterval(() => {
         if (!document.getElementById('autoRebirthModal').classList.contains('hidden')) {
           updateAutoRebirthPreview();
