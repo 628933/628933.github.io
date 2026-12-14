@@ -1151,6 +1151,17 @@
             </label>
           </div>
 
+          <div id="settingsAutoPedestalBuyRow" class="hidden rounded-2xl bg-slate-900/80 border border-violet-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-violet-200">🏛️ Auto-Buy Pedestals (<span id="settingsAutoPedestalBuyIntervalLabel">1.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically purchases unlocked gemstone pedestal slots at your upgraded interval when affordable.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoPedestalBuyToggle" type="checkbox" onchange="toggleAutoPedestalBuy(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-500"></div>
+            </label>
+          </div>
+
           <div id="settingsAutoCraftGoldRow" class="hidden rounded-2xl bg-slate-900/80 border border-yellow-500/35 p-4 flex items-center justify-between gap-4">
             <div>
               <div class="text-sm font-bold text-yellow-200">🪙 Auto-Craft All Gold (<span id="settingsAutoCraftGoldIntervalLabel">5.0s</span>)</div>
@@ -1887,21 +1898,29 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     const REBIRTH_PERM_GEM_COSTS = [D(1000), D(5000), D(15000), D(50000), D(150000)];
     const REBIRTH_AUTO_PLAY_BEST_COSTS = [
       D(2500), D(10000), D(20000), D(50000), D(100000),
-      D(250000), D(500000), D(1000000), D(5000000), D(10000000)
+      D(250000), D(500000), D(1000000), D(5000000), D(10000000), D(90000000)
     ];
+    const REBIRTH_AUTO_PLAY_BEST_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1];
     const REBIRTH_AUTO_BUY_SHOP_COSTS = [
       D(1500), D(5000), D(10000), D(35000), D(100000),
-      D(250000), D(500000), D(1500000), D(5000000), D(15000000)
+      D(250000), D(500000), D(1500000), D(5000000), D(15000000), D(135000000)
     ];
+    const REBIRTH_AUTO_BUY_SHOP_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1];
     const REBIRTH_AUTO_EQUIP_COSTS = [
       D(250), D(500), D(1250), D(6500), D(15000),
-      D(45000), D(100000), D(320000), D(1200000), D(3500000)
+      D(45000), D(100000), D(320000), D(1200000), D(3500000), D(31500000)
     ];
-    const REBIRTH_AUTO_CRAFT_GOLD_COSTS = [D(1000), D(8750), D(67500), D(325000), D(1250000)];
-    const REBIRTH_AUTO_SACRIFICE_COSTS = [D(1250), D(10000), D(75000), D(425000), D(1575000)];
-    const REBIRTH_AUTO_CRAFT_RAINBOW_COSTS = [D(1875), D(12500), D(90000), D(525000), D(1900000)];
-    const REBIRTH_AUTO_MERGE_ALL_COSTS = [D(50), D(625), D(1875), D(12500), D(120000)];
-    const REBIRTH_AUTO_MERGE_ALL_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0];
+    const REBIRTH_AUTO_EQUIP_INTERVALS = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.1];
+    const REBIRTH_AUTO_PEDESTAL_BUY_COSTS = [D(875), D(87500)];
+    const REBIRTH_AUTO_PEDESTAL_BUY_INTERVALS = [1.0, 0.1];
+    const REBIRTH_AUTO_CRAFT_GOLD_COSTS = [D(1000), D(8750), D(67500), D(325000), D(1250000), D(11250000)];
+    const REBIRTH_AUTO_CRAFT_GOLD_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
+    const REBIRTH_AUTO_SACRIFICE_COSTS = [D(1250), D(10000), D(75000), D(425000), D(1575000), D(14175000)];
+    const REBIRTH_AUTO_SACRIFICE_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
+    const REBIRTH_AUTO_CRAFT_RAINBOW_COSTS = [D(1875), D(12500), D(90000), D(525000), D(1900000), D(17100000)];
+    const REBIRTH_AUTO_CRAFT_RAINBOW_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
+    const REBIRTH_AUTO_MERGE_ALL_COSTS = [D(50), D(625), D(1875), D(12500), D(120000), D(1080000)];
+    const REBIRTH_AUTO_MERGE_ALL_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
     const REBIRTH_AUTO_BUY_GEM_COSTS = [D(2500), D(21250), D(125000), D(875000), D(4000000), D(50000000)];
     const REBIRTH_AUTO_BUY_GEM_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
     const MAX_CUSTOM_GEM_BUY = 1000000;
@@ -2009,6 +2028,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       lastAutoBuyShopTime: 0,
       autoEquipBestGemEnabled: true,
       lastAutoEquipGemTime: 0,
+      autoPedestalBuyEnabled: true,
       lastAutoPedestalBuyTime: 0,
       autoCraftGoldEnabled: true,
       lastAutoCraftGoldTime: 0,
@@ -2065,6 +2085,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           autoPlayBestLevel: 0,
           autoBuyShopLevel: 0,
           autoEquipGemLevel: 0,
+          autoPedestalBuyLevel: 0,
           unlockAutoPedestalBuy: false,
           autoCraftGoldLevel: 0,
           autoSacrificeClassesLevel: 0,
@@ -2304,6 +2325,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         autoPlayBestEnabled: state.autoPlayBestEnabled,
         autoBuyShopEnabled: state.autoBuyShopEnabled,
         autoEquipBestGemEnabled: state.autoEquipBestGemEnabled,
+        autoPedestalBuyEnabled: state.autoPedestalBuyEnabled,
         autoCraftGoldEnabled: state.autoCraftGoldEnabled,
         autoSacrificeClassesEnabled: state.autoSacrificeClassesEnabled,
         autoCraftRainbowEnabled: state.autoCraftRainbowEnabled,
@@ -2374,6 +2396,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.autoPlayBestEnabled = data.autoPlayBestEnabled !== undefined ? Boolean(data.autoPlayBestEnabled) : true;
       state.autoBuyShopEnabled = data.autoBuyShopEnabled !== undefined ? Boolean(data.autoBuyShopEnabled) : true;
       state.autoEquipBestGemEnabled = data.autoEquipBestGemEnabled !== undefined ? Boolean(data.autoEquipBestGemEnabled) : true;
+      state.autoPedestalBuyEnabled = data.autoPedestalBuyEnabled !== undefined ? Boolean(data.autoPedestalBuyEnabled) : true;
       state.autoCraftGoldEnabled = data.autoCraftGoldEnabled !== undefined ? Boolean(data.autoCraftGoldEnabled) : true;
       state.autoSacrificeClassesEnabled = data.autoSacrificeClassesEnabled !== undefined ? Boolean(data.autoSacrificeClassesEnabled) : true;
       state.autoCraftRainbowEnabled = data.autoCraftRainbowEnabled !== undefined ? Boolean(data.autoCraftRainbowEnabled) : true;
@@ -2440,6 +2463,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           ? data.rebirth.permanentGems.map(g => ({ ...g, effects: Array.isArray(g.effects) ? g.effects.slice() : [], count: 1 }))
           : [];
         if (data.rebirth.upgrades) Object.assign(state.rebirth.upgrades, data.rebirth.upgrades);
+        if ((state.rebirth.upgrades.autoPedestalBuyLevel || 0) === 0 && state.rebirth.upgrades.unlockAutoPedestalBuy) {
+          state.rebirth.upgrades.autoPedestalBuyLevel = 1;
+        }
+        state.rebirth.upgrades.unlockAutoPedestalBuy = (state.rebirth.upgrades.autoPedestalBuyLevel || 0) > 0;
         if (data.rebirth.autoRebirth) Object.assign(state.rebirth.autoRebirth, data.rebirth.autoRebirth);
       }
 
@@ -2617,6 +2644,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.lastAutoBuyShopTime = 0;
       state.autoEquipBestGemEnabled = true;
       state.lastAutoEquipGemTime = 0;
+      state.autoPedestalBuyEnabled = true;
       state.lastAutoPedestalBuyTime = 0;
       state.autoCraftGoldEnabled = true;
       state.lastAutoCraftGoldTime = 0;
@@ -2680,6 +2708,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           autoPlayBestLevel: 0,
           autoBuyShopLevel: 0,
           autoEquipGemLevel: 0,
+          autoPedestalBuyLevel: 0,
           unlockAutoPedestalBuy: false,
           autoCraftGoldLevel: 0,
           autoSacrificeClassesLevel: 0,
@@ -3043,17 +3072,15 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       }
     }
 
-    function getAutoPlayBestIntervalMs() {
-      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoPlayBestLevel || 0));
-      if (lvl <= 0) return Infinity;
-      const seconds = Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
-      return seconds * 1000;
+    function getAutoPlayBestIntervalSeconds() {
+      const lvl = Math.min(REBIRTH_AUTO_PLAY_BEST_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoPlayBestLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_PLAY_BEST_INTERVALS[lvl - 1];
     }
 
-    function getAutoPlayBestIntervalSeconds() {
-      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoPlayBestLevel || 0));
-      if (lvl <= 0) return 5.0;
-      return Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
+    function getAutoPlayBestIntervalMs() {
+      const lvl = Math.min(REBIRTH_AUTO_PLAY_BEST_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoPlayBestLevel || 0));
+      if (lvl <= 0) return Infinity;
+      return getAutoPlayBestIntervalSeconds() * 1000;
     }
 
     function toggleAutoSortSetting(mode, enabled) {
@@ -3093,13 +3120,12 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     }
 
     function getAutoBuyShopIntervalSeconds() {
-      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
-      if (lvl <= 0) return 5.0;
-      return Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
+      const lvl = Math.min(REBIRTH_AUTO_BUY_SHOP_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_BUY_SHOP_INTERVALS[lvl - 1];
     }
 
     function getAutoBuyShopIntervalMs() {
-      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
+      const lvl = Math.min(REBIRTH_AUTO_BUY_SHOP_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
       if (lvl <= 0) return Infinity;
       return getAutoBuyShopIntervalSeconds() * 1000;
     }
@@ -6238,8 +6264,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     }
 
     function getAutoEquipGemIntervalSeconds() {
-      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoEquipGemLevel || 0));
-      return lvl <= 0 ? 5.0 : Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
+      const lvl = Math.min(REBIRTH_AUTO_EQUIP_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoEquipGemLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_EQUIP_INTERVALS[lvl - 1];
     }
 
     function toggleAutoEquipBestGem(enabled) {
@@ -6305,10 +6331,23 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       }
     }
 
+    function getAutoPedestalBuyIntervalSeconds() {
+      const lvl = Math.min(REBIRTH_AUTO_PEDESTAL_BUY_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoPedestalBuyLevel || 0));
+      return lvl <= 0 ? 1.0 : REBIRTH_AUTO_PEDESTAL_BUY_INTERVALS[lvl - 1];
+    }
+
+    function toggleAutoPedestalBuy(enabled) {
+      state.autoPedestalBuyEnabled = Boolean(enabled);
+      state.lastAutoPedestalBuyTime = Date.now();
+      showBanner(`Auto-Buy Pedestals ${state.autoPedestalBuyEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
     function tickAutoPedestalBuy() {
-      if (!state.rebirth.upgrades.unlockAutoPedestalBuy || state.rebirth.pendingReset) return;
+      const lvl = state.rebirth.upgrades.autoPedestalBuyLevel || (state.rebirth.upgrades.unlockAutoPedestalBuy ? 1 : 0);
+      if (lvl <= 0 || !state.autoPedestalBuyEnabled || state.rebirth.pendingReset) return;
       const now = Date.now();
-      if (now - (state.lastAutoPedestalBuyTime || 0) < 1000) return;
+      if (now - (state.lastAutoPedestalBuyTime || 0) < getAutoPedestalBuyIntervalSeconds() * 1000) return;
       state.lastAutoPedestalBuyTime = now;
 
       const maxAllowed = getMaxBasePedestalSlots();
@@ -6319,8 +6358,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     }
 
     function getAutoCraftGoldIntervalSeconds() {
-      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoCraftGoldLevel || 0));
-      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+      const lvl = Math.min(REBIRTH_AUTO_CRAFT_GOLD_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoCraftGoldLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_CRAFT_GOLD_INTERVALS[lvl - 1];
     }
 
     function toggleAutoCraftGold(enabled) {
@@ -6348,8 +6387,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     }
 
     function getAutoSacrificeClassesIntervalSeconds() {
-      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoSacrificeClassesLevel || 0));
-      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+      const lvl = Math.min(REBIRTH_AUTO_SACRIFICE_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoSacrificeClassesLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_SACRIFICE_INTERVALS[lvl - 1];
     }
 
     function toggleAutoSacrificeClasses(enabled) {
@@ -6372,8 +6411,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     }
 
     function getAutoCraftRainbowIntervalSeconds() {
-      const lvl = Math.min(5, Math.max(0, state.rebirth.upgrades.autoCraftRainbowLevel || 0));
-      return lvl <= 0 ? 5.0 : Math.max(1.0, 6.0 - lvl);
+      const lvl = Math.min(REBIRTH_AUTO_CRAFT_RAINBOW_INTERVALS.length, Math.max(0, state.rebirth.upgrades.autoCraftRainbowLevel || 0));
+      return lvl <= 0 ? 5.0 : REBIRTH_AUTO_CRAFT_RAINBOW_INTERVALS[lvl - 1];
     }
 
     function toggleAutoCraftRainbow(enabled) {
@@ -6593,13 +6632,18 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.autoEquipBestGemEnabled = true;
         state.lastAutoEquipGemTime = Date.now();
         showBanner(`Upgraded Auto-Equip Best Gemstone to Lv.${upg.autoEquipGemLevel} (${getAutoEquipGemIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
-      } else if (key === 'unlockAutoPedestalBuy' && !upg.unlockAutoPedestalBuy && upg.unlockTier50) {
-        const cost = D(875);
+      } else if (key === 'autoPedestalBuy' && (upg.autoPedestalBuyLevel || 0) < REBIRTH_AUTO_PEDESTAL_BUY_COSTS.length) {
+        const lvl = upg.autoPedestalBuyLevel || 0;
+        const cost = REBIRTH_AUTO_PEDESTAL_BUY_COSTS[lvl];
+        if (cost.gte(50) && !upg.unlockTier50) return;
+        if (cost.gte(1000) && !upg.unlockTier1000) return;
         if (coins.lt(cost)) return;
         state.rebirth.coins = coins.sub(cost);
+        upg.autoPedestalBuyLevel = lvl + 1;
         upg.unlockAutoPedestalBuy = true;
+        state.autoPedestalBuyEnabled = true;
         state.lastAutoPedestalBuyTime = Date.now();
-        showBanner(`Unlocked 🏛️ Auto-Buy Pedestals (attempts every 1.0s)!`);
+        showBanner(`Upgraded 🏛️ Auto-Buy Pedestals to Lv.${upg.autoPedestalBuyLevel} (${getAutoPedestalBuyIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
       } else if (key === 'autoCraftGold' && upg.unlockCraftAllGold && (upg.autoCraftGoldLevel || 0) < REBIRTH_AUTO_CRAFT_GOLD_COSTS.length) {
         const lvl = upg.autoCraftGoldLevel || 0;
         const cost = REBIRTH_AUTO_CRAFT_GOLD_COSTS[lvl];
@@ -6893,18 +6937,18 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         key: 'unlockBestHand'
       });
 
-      // Auto-Play Best Hand (Unlocked after Best Hand Auto-Selector; 10 tiers: 5.0s -> 0.5s)
+      // Auto-Play Best Hand (Unlocked after Best Hand Auto-Selector; 11 tiers: 5.0s -> 0.1s)
       if (upg.unlockBestHand) {
         const apLvl = upg.autoPlayBestLevel || 0;
         const apMaxed = apLvl >= REBIRTH_AUTO_PLAY_BEST_COSTS.length;
         const apCost = apMaxed ? null : REBIRTH_AUTO_PLAY_BEST_COSTS[apLvl];
         const curSec = apLvl === 0 ? 'Off' : `${getAutoPlayBestIntervalSeconds().toFixed(1)}s`;
-        const nextSec = apMaxed ? '0.5s' : `${Math.max(0.5, 5.0 - apLvl * 0.5).toFixed(1)}s`;
+        const nextSec = apMaxed ? '0.1s' : `${REBIRTH_AUTO_PLAY_BEST_INTERVALS[apLvl].toFixed(1)}s`;
         cards.push({
           title: '🤖 Auto-Play Best Hand',
-          badge: `Lv.${apLvl} / 10 (${curSec})`,
+          badge: `Lv.${apLvl} / ${REBIRTH_AUTO_PLAY_BEST_COSTS.length} (${curSec})`,
           desc: apMaxed
-            ? 'Automatically selects and plays your best hand every 0.5 seconds (toggleable in Settings).'
+            ? 'Automatically selects and plays your best hand every 0.1 seconds (toggleable in Settings).'
             : `Automatically selects and plays your best hand every ${nextSec} (toggleable in Settings).`,
           cost: apCost,
           maxed: apMaxed,
@@ -6916,57 +6960,64 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       const abMaxed = abLvl >= REBIRTH_AUTO_BUY_SHOP_COSTS.length;
       const abCost = abMaxed ? null : REBIRTH_AUTO_BUY_SHOP_COSTS[abLvl];
       const abCurSec = abLvl === 0 ? 'Off' : `${getAutoBuyShopIntervalSeconds().toFixed(1)}s`;
-      const abNextSec = abMaxed ? '0.5s' : `${Math.max(0.5, 5.0 - abLvl * 0.5).toFixed(1)}s`;
+      const abNextSec = abMaxed ? '0.1s' : `${REBIRTH_AUTO_BUY_SHOP_INTERVALS[abLvl].toFixed(1)}s`;
       cards.push({
         title: '🛒 Auto-Buy Cheapest Shop Upgrade',
-        badge: `Lv.${abLvl} / 10 (${abCurSec})`,
+        badge: `Lv.${abLvl} / ${REBIRTH_AUTO_BUY_SHOP_COSTS.length} (${abCurSec})`,
         desc: abMaxed
-          ? 'Automatically attempts to buy the cheapest available Shop upgrade every 0.5 seconds (toggleable in Settings).'
+          ? 'Automatically attempts to buy the cheapest available Shop upgrade every 0.1 seconds (toggleable in Settings).'
           : `Automatically attempts to buy the cheapest available Shop upgrade every ${abNextSec} (toggleable in Settings).`,
         cost: abCost,
         maxed: abMaxed,
         key: 'autoBuyShop'
       });
 
-      // Auto-Equip Best Gemstone (5.0s -> 0.5s)
+      // Auto-Equip Best Gemstone (5.0s -> 0.1s)
       const aeLvl = upg.autoEquipGemLevel || 0;
       const aeMaxed = aeLvl >= REBIRTH_AUTO_EQUIP_COSTS.length;
       const aeCost = aeMaxed ? null : REBIRTH_AUTO_EQUIP_COSTS[aeLvl];
       const aeCurSec = aeLvl === 0 ? 'Off' : `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
-      const aeNextSec = aeMaxed ? '0.5s' : `${Math.max(0.5, 5.0 - aeLvl * 0.5).toFixed(1)}s`;
+      const aeNextSec = aeMaxed ? '0.1s' : `${REBIRTH_AUTO_EQUIP_INTERVALS[aeLvl].toFixed(1)}s`;
       cards.push({
         title: '💎 Auto-Equip Best Gemstone',
-        badge: `Lv.${aeLvl} / 10 (${aeCurSec})`,
+        badge: `Lv.${aeLvl} / ${REBIRTH_AUTO_EQUIP_COSTS.length} (${aeCurSec})`,
         desc: aeMaxed
-          ? 'Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every 0.5 seconds (toggleable in Settings).'
+          ? 'Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every 0.1 seconds (toggleable in Settings).'
           : `Automatically equips your strongest gemstone or swaps out your weakest equipped gemstone every ${aeNextSec} (toggleable in Settings).`,
         cost: aeCost,
         maxed: aeMaxed,
         key: 'autoEquipGem'
       });
 
-      // Auto-Buy Pedestal (875 Coins)
+      // Auto-Buy Pedestals (875 -> 87,500; 1.0s -> 0.1s)
+      const apbLvl = upg.autoPedestalBuyLevel || (upg.unlockAutoPedestalBuy ? 1 : 0);
+      const apbMaxed = apbLvl >= REBIRTH_AUTO_PEDESTAL_BUY_COSTS.length;
+      const apbCost = apbMaxed ? null : REBIRTH_AUTO_PEDESTAL_BUY_COSTS[apbLvl];
+      const apbCurSec = apbLvl === 0 ? 'Off' : `${getAutoPedestalBuyIntervalSeconds().toFixed(1)}s`;
+      const apbNextSec = apbMaxed ? '0.1s' : `${REBIRTH_AUTO_PEDESTAL_BUY_INTERVALS[apbLvl].toFixed(1)}s`;
       cards.push({
         title: '🏛️ Auto-Buy Pedestals',
-        badge: upg.unlockAutoPedestalBuy ? 'UNLOCKED (1.0s)' : '875 Coins',
-        desc: 'Automatically attempts to purchase unlocked gemstone pedestal slots every second when affordable.',
-        cost: D(875),
-        maxed: upg.unlockAutoPedestalBuy,
-        key: 'unlockAutoPedestalBuy'
+        badge: `Lv.${apbLvl} / ${REBIRTH_AUTO_PEDESTAL_BUY_COSTS.length} (${apbCurSec})`,
+        desc: apbMaxed
+          ? 'Automatically attempts to purchase unlocked gemstone pedestal slots every 0.1 seconds when affordable (toggleable in Settings).'
+          : `Automatically attempts to purchase unlocked gemstone pedestal slots every ${apbNextSec} when affordable (toggleable in Settings).`,
+        cost: apbCost,
+        maxed: apbMaxed,
+        key: 'autoPedestalBuy'
       });
 
-      // Auto-Craft All Gold (gated behind unlockCraftAllGold)
+      // Auto-Craft All Gold (gated behind unlockCraftAllGold; 5.0s -> 0.1s)
       if (upg.unlockCraftAllGold) {
         const acgLvl = upg.autoCraftGoldLevel || 0;
         const acgMaxed = acgLvl >= REBIRTH_AUTO_CRAFT_GOLD_COSTS.length;
         const acgCost = acgMaxed ? null : REBIRTH_AUTO_CRAFT_GOLD_COSTS[acgLvl];
         const acgCurSec = acgLvl === 0 ? 'Off' : `${getAutoCraftGoldIntervalSeconds().toFixed(1)}s`;
-        const acgNextSec = acgMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - acgLvl).toFixed(1)}s`;
+        const acgNextSec = acgMaxed ? '0.1s' : `${REBIRTH_AUTO_CRAFT_GOLD_INTERVALS[acgLvl].toFixed(1)}s`;
         cards.push({
           title: '🪙 Auto-Craft All Gold',
-          badge: `Lv.${acgLvl} / 5 (${acgCurSec})`,
+          badge: `Lv.${acgLvl} / ${REBIRTH_AUTO_CRAFT_GOLD_COSTS.length} (${acgCurSec})`,
           desc: acgMaxed
-            ? 'Automatically triggers Sacrifice All Gold every 1.0 second (toggleable in Settings).'
+            ? 'Automatically triggers Sacrifice All Gold every 0.1 seconds (toggleable in Settings).'
             : `Automatically triggers Sacrifice All Gold every ${acgNextSec} (toggleable in Settings).`,
           cost: acgCost,
           maxed: acgMaxed,
@@ -6974,18 +7025,18 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         });
       }
 
-      // Auto-Sacrifice All Classes (gated behind unlockSacrificeAllClasses)
+      // Auto-Sacrifice All Classes (gated behind unlockSacrificeAllClasses; 5.0s -> 0.1s)
       if (upg.unlockSacrificeAllClasses) {
         const ascLvl = upg.autoSacrificeClassesLevel || 0;
         const ascMaxed = ascLvl >= REBIRTH_AUTO_SACRIFICE_COSTS.length;
         const ascCost = ascMaxed ? null : REBIRTH_AUTO_SACRIFICE_COSTS[ascLvl];
         const ascCurSec = ascLvl === 0 ? 'Off' : `${getAutoSacrificeClassesIntervalSeconds().toFixed(1)}s`;
-        const ascNextSec = ascMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - ascLvl).toFixed(1)}s`;
+        const ascNextSec = ascMaxed ? '0.1s' : `${REBIRTH_AUTO_SACRIFICE_INTERVALS[ascLvl].toFixed(1)}s`;
         cards.push({
           title: '🔥 Auto-Sacrifice All Classes',
-          badge: `Lv.${ascLvl} / 5 (${ascCurSec})`,
+          badge: `Lv.${ascLvl} / ${REBIRTH_AUTO_SACRIFICE_COSTS.length} (${ascCurSec})`,
           desc: ascMaxed
-            ? 'Automatically triggers Sacrifice All Classes every 1.0 second (toggleable in Settings).'
+            ? 'Automatically triggers Sacrifice All Classes every 0.1 seconds (toggleable in Settings).'
             : `Automatically triggers Sacrifice All Classes every ${ascNextSec} (toggleable in Settings).`,
           cost: ascCost,
           maxed: ascMaxed,
@@ -6993,18 +7044,18 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         });
       }
 
-      // Auto-Craft All Rainbow (gated behind unlockCraftAllRainbow)
+      // Auto-Craft All Rainbow (gated behind unlockCraftAllRainbow; 5.0s -> 0.1s)
       if (upg.unlockCraftAllRainbow) {
         const acrLvl = upg.autoCraftRainbowLevel || 0;
         const acrMaxed = acrLvl >= REBIRTH_AUTO_CRAFT_RAINBOW_COSTS.length;
         const acrCost = acrMaxed ? null : REBIRTH_AUTO_CRAFT_RAINBOW_COSTS[acrLvl];
         const acrCurSec = acrLvl === 0 ? 'Off' : `${getAutoCraftRainbowIntervalSeconds().toFixed(1)}s`;
-        const acrNextSec = acrMaxed ? '1.0s' : `${Math.max(1.0, 5.0 - acrLvl).toFixed(1)}s`;
+        const acrNextSec = acrMaxed ? '0.1s' : `${REBIRTH_AUTO_CRAFT_RAINBOW_INTERVALS[acrLvl].toFixed(1)}s`;
         cards.push({
           title: '🌈 Auto-Craft All Rainbow',
-          badge: `Lv.${acrLvl} / 5 (${acrCurSec})`,
+          badge: `Lv.${acrLvl} / ${REBIRTH_AUTO_CRAFT_RAINBOW_COSTS.length} (${acrCurSec})`,
           desc: acrMaxed
-            ? 'Automatically triggers Sacrifice All Rainbow every 1.0 second (toggleable in Settings).'
+            ? 'Automatically triggers Sacrifice All Rainbow every 0.1 seconds (toggleable in Settings).'
             : `Automatically triggers Sacrifice All Rainbow every ${acrNextSec} (toggleable in Settings).`,
           cost: acrCost,
           maxed: acrMaxed,
@@ -7012,17 +7063,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         });
       }
 
-      // Auto-Merge All Tiers (50 -> 625 -> 1875 -> 12500 -> 120000; 5.0s -> 1.0s)
+      // Auto-Merge All Tiers (50 -> 625 -> 1875 -> 12500 -> 120000 -> 1080000; 5.0s -> 0.1s)
       const amaLvl = upg.autoMergeAllLevel || 0;
       const amaMaxed = amaLvl >= REBIRTH_AUTO_MERGE_ALL_COSTS.length;
       const amaCost = amaMaxed ? null : REBIRTH_AUTO_MERGE_ALL_COSTS[amaLvl];
       const amaCurSec = amaLvl === 0 ? 'Off' : `${getAutoMergeAllIntervalSeconds().toFixed(1)}s`;
-      const amaNextSec = amaMaxed ? '1.0s' : `${REBIRTH_AUTO_MERGE_ALL_INTERVALS[amaLvl].toFixed(1)}s`;
+      const amaNextSec = amaMaxed ? '0.1s' : `${REBIRTH_AUTO_MERGE_ALL_INTERVALS[amaLvl].toFixed(1)}s`;
       cards.push({
         title: '🧬 Auto-Merge All Tiers',
         badge: `Lv.${amaLvl} / ${REBIRTH_AUTO_MERGE_ALL_COSTS.length} (${amaCurSec})`,
         desc: amaMaxed
-          ? 'Automatically merges all affordable compatible gemstone tiers every 1.0 second (toggleable in Settings).'
+          ? 'Automatically merges all affordable compatible gemstone tiers every 0.1 seconds (toggleable in Settings).'
           : `Automatically merges all affordable compatible gemstone tiers every ${amaNextSec} (toggleable in Settings).`,
         cost: amaCost,
         maxed: amaMaxed,
@@ -9161,6 +9212,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           document.getElementById('settingsAutoEquipGemIntervalLabel').textContent = `${getAutoEquipGemIntervalSeconds().toFixed(1)}s`;
           const aeChk = document.getElementById('settingsAutoEquipGemToggle');
           if (aeChk) aeChk.checked = Boolean(state.autoEquipBestGemEnabled);
+        }
+      }
+
+      const autoPedestalBuyRow = document.getElementById('settingsAutoPedestalBuyRow');
+      if (autoPedestalBuyRow) {
+        const unlocked = (upg.autoPedestalBuyLevel || (upg.unlockAutoPedestalBuy ? 1 : 0)) > 0;
+        autoPedestalBuyRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoPedestalBuyIntervalLabel').textContent = `${getAutoPedestalBuyIntervalSeconds().toFixed(1)}s`;
+          const apbChk = document.getElementById('settingsAutoPedestalBuyToggle');
+          if (apbChk) apbChk.checked = Boolean(state.autoPedestalBuyEnabled);
         }
       }
 
