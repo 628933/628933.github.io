@@ -1128,6 +1128,17 @@
               <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
           </div>
+
+          <div id="settingsAutoBuyShopRow" class="hidden rounded-2xl bg-slate-900/80 border border-amber-500/35 p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-amber-200">🛒 Auto-Buy Cheapest Shop Upgrade (<span id="settingsAutoBuyShopIntervalLabel">5.0s</span>)</div>
+              <div class="text-xs text-slate-400">Automatically attempts to purchase the cheapest available upgrade in the Shop when unlocked.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="settingsAutoBuyShopToggle" type="checkbox" onchange="toggleAutoBuyShop(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1803,6 +1814,10 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       D(2500), D(10000), D(20000), D(50000), D(100000),
       D(250000), D(500000), D(1000000), D(5000000), D(10000000)
     ];
+    const REBIRTH_AUTO_BUY_SHOP_COSTS = [
+      D(1500), D(5000), D(10000), D(35000), D(100000),
+      D(250000), D(500000), D(1500000), D(5000000), D(15000000)
+    ];
     const MAX_CUSTOM_GEM_BUY = 1000000;
     const MAX_CRAFT_REQ_REDUCTIONS = 4;
     const GEM_INVENTORY_RENDER_LIMIT = 80;
@@ -1904,6 +1919,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       autoSortMode: 'NONE',
       autoPlayBestEnabled: true,
       lastAutoPlayTime: 0,
+      autoBuyShopEnabled: true,
+      lastAutoBuyShopTime: 0,
       unlockedSecretTiers: false,
       shopRandomCardOffer: null,
       startingDeckTemplate: [],
@@ -1946,6 +1963,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           minesweeperLevel: 0,
           unlockBestHand: false,
           autoPlayBestLevel: 0,
+          autoBuyShopLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
           unlockBuyMaxHands: false,
@@ -2019,6 +2037,87 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     };
 
     // ==================== SAVE / LOAD SERIALIZATION SYSTEM ====================
+    
+    function compressIdArray(ids) {
+      if (!ids || ids.length === 0) return "";
+      const numIds = ids.map(id => typeof id === 'string' && id.startsWith('card_') ? parseInt(id.slice(5), 10) : id).filter(n => !isNaN(n));
+      if (numIds.length === 0) return "";
+      numIds.sort((a,b) => a-b);
+      const ranges = [];
+      let start = numIds[0];
+      let prev = numIds[0];
+      for (let i = 1; i < numIds.length; i++) {
+          if (numIds[i] === prev + 1) {
+              prev = numIds[i];
+          } else if (numIds[i] !== prev) {
+              ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+              start = numIds[i];
+              prev = numIds[i];
+          }
+      }
+      ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+      return ranges.join(',');
+    }
+
+    function decompressIdArray(str, prefix="card_") {
+      if (!str) return [];
+      const ids = [];
+      const parts = str.split(',');
+      for (const p of parts) {
+          if (p.includes('-')) {
+              const [s, e] = p.split('-').map(Number);
+              for (let i = s; i <= e; i++) ids.push(prefix + i);
+          } else {
+              ids.push(prefix + p);
+          }
+      }
+      return ids;
+    }
+
+    function compressDeck(deck) {
+      const grouped = [];
+      const seen = new Map();
+      deck.forEach(c => {
+           const key = `${c.rankCode}|${c.suit}|${c.isWild?1:0}|${c.isCrystal?1:0}|${(c.enhancements||[]).join(',')}|${(c.editions||[]).join(',')}`;
+           if (!seen.has(key)) {
+               const baseData = serializeCardData(c);
+               baseData[0] = "";
+               const group = { data: baseData, idNums: [] };
+               seen.set(key, group);
+               grouped.push(group);
+           }
+           seen.get(key).idNums.push(parseInt(c.id.replace('card_',''), 10));
+      });
+      return grouped.map(g => {
+           g.data[0] = compressIdArray(g.idNums);
+           return g.data;
+      });
+    }
+
+    function expandCompressedDeck(compressedDeck) {
+      if (!Array.isArray(compressedDeck)) return [];
+      const expanded = [];
+      for (const item of compressedDeck) {
+          if (Array.isArray(item) && typeof item[0] === 'string' && (item[0].includes('-') || item[0].includes(','))) {
+              const ids = decompressIdArray(item[0]);
+              for (const id of ids) {
+                  const copy = [...item];
+                  copy[0] = id;
+                  expanded.push(copy);
+              }
+          } else if (Array.isArray(item)) {
+              const idStr = String(item[0]);
+              if (!idStr.startsWith("card_") && /^\d+$/.test(idStr)) {
+                  item[0] = "card_" + idStr;
+              }
+              expanded.push(item);
+          } else {
+              expanded.push(item);
+          }
+      }
+      return expanded;
+    }
+
     function serializeCardData(c) {
       if (!c) return null;
       return [
@@ -2095,13 +2194,14 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         scientificAboveThousand: state.scientificAboveThousand,
         autoSortMode: state.autoSortMode,
         autoPlayBestEnabled: state.autoPlayBestEnabled,
+        autoBuyShopEnabled: state.autoBuyShopEnabled,
         unlockedSecretTiers: state.unlockedSecretTiers,
         shopRandomCardOffer: serializeCardData(state.shopRandomCardOffer),
-        startingDeckTemplate: state.startingDeckTemplate.map(serializeCardData),
-        fullDeck: state.fullDeck.map(serializeCardData),
-        drawShoeIds: state.drawShoe.map(c => c.id),
-        handIds: state.hand.map(c => c.id),
-        discardPileIds: state.discardPile.map(c => c.id),
+        startingDeckTemplate: compressDeck(state.startingDeckTemplate),
+        fullDeck: compressDeck(state.fullDeck),
+        drawShoeIds: compressIdArray(state.drawShoe.map(c => c.id)),
+        handIds: compressIdArray(state.hand.map(c => c.id)),
+        discardPileIds: compressIdArray(state.discardPile.map(c => c.id)),
         handLevels: handLevelsObj,
         handPlayCounts: { ...state.handPlayCounts },
         recentHands: state.recentHands.map(r => ({
@@ -2157,21 +2257,27 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.scientificAboveThousand = Boolean(data.scientificAboveThousand);
       state.autoSortMode = data.autoSortMode || 'NONE';
       state.autoPlayBestEnabled = data.autoPlayBestEnabled !== undefined ? Boolean(data.autoPlayBestEnabled) : true;
+      state.autoBuyShopEnabled = data.autoBuyShopEnabled !== undefined ? Boolean(data.autoBuyShopEnabled) : true;
       state.unlockedSecretTiers = Boolean(data.unlockedSecretTiers);
 
       state.startingDeckTemplate = Array.isArray(data.startingDeckTemplate) && data.startingDeckTemplate.length > 0
-        ? data.startingDeckTemplate.map(hydrateCardData)
+        ? expandCompressedDeck(data.startingDeckTemplate).map(hydrateCardData)
         : buildInitialDeck();
 
       state.fullDeck = Array.isArray(data.fullDeck) && data.fullDeck.length > 0
-        ? data.fullDeck.map(hydrateCardData)
+        ? expandCompressedDeck(data.fullDeck).map(hydrateCardData)
         : buildDeckFromStartingTemplate();
 
       const cardMap = new Map(state.fullDeck.map(c => [c.id, c]));
-      if (Array.isArray(data.drawShoeIds) || Array.isArray(data.handIds)) {
-        state.drawShoe = (data.drawShoeIds || []).map(id => cardMap.get(id)).filter(Boolean);
-        state.hand = (data.handIds || []).map(id => cardMap.get(id)).filter(Boolean);
-        state.discardPile = (data.discardPileIds || []).map(id => cardMap.get(id)).filter(Boolean);
+      if (data.drawShoeIds !== undefined || data.handIds !== undefined) {
+        const getCards = (raw) => {
+          if (Array.isArray(raw)) return raw.map(id => cardMap.get(id)).filter(Boolean);
+          if (typeof raw === 'string') return decompressIdArray(raw).map(id => cardMap.get(id)).filter(Boolean);
+          return [];
+        };
+        state.drawShoe = shuffle(getCards(data.drawShoeIds));
+        state.hand = getCards(data.handIds);
+        state.discardPile = getCards(data.discardPileIds);
       } else {
         state.drawShoe = shuffle(state.fullDeck);
         state.hand = state.drawShoe.splice(0, Math.min(state.handSize, state.drawShoe.length));
@@ -2383,6 +2489,8 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       state.autoSortMode = 'NONE';
       state.autoPlayBestEnabled = true;
       state.lastAutoPlayTime = 0;
+      state.autoBuyShopEnabled = true;
+      state.lastAutoBuyShopTime = 0;
       state.unlockedSecretTiers = false;
 
       state.startingDeckTemplate = buildInitialDeck();
@@ -2432,6 +2540,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           minesweeperLevel: 0,
           unlockBestHand: false,
           autoPlayBestLevel: 0,
+          autoBuyShopLevel: 0,
           unlockAutoSortRank: false,
           unlockAutoSortSuit: false,
           unlockBuyMaxHands: false,
@@ -2835,6 +2944,59 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       selectBestHand();
       if (state.selectedIndices.size > 0) {
         playSelectedHand();
+      }
+    }
+
+    function getAutoBuyShopIntervalSeconds() {
+      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
+      if (lvl <= 0) return 5.0;
+      return Math.max(0.5, Number((5.0 - (lvl - 1) * 0.5).toFixed(1)));
+    }
+
+    function getAutoBuyShopIntervalMs() {
+      const lvl = Math.min(10, Math.max(0, state.rebirth.upgrades.autoBuyShopLevel || 0));
+      if (lvl <= 0) return Infinity;
+      return getAutoBuyShopIntervalSeconds() * 1000;
+    }
+
+    function toggleAutoBuyShop(enabled) {
+      state.autoBuyShopEnabled = Boolean(enabled);
+      state.lastAutoBuyShopTime = Date.now();
+      showBanner(`Auto-Buy Cheapest Shop Upgrade ${state.autoBuyShopEnabled ? 'enabled' : 'disabled'}.`);
+      renderSettingsTab();
+    }
+
+    function tickAutoBuyShop() {
+      const lvl = state.rebirth.upgrades.autoBuyShopLevel || 0;
+      if (lvl <= 0 || !state.autoBuyShopEnabled) return;
+      if (state.isRoundActive || state.rebirth.pendingReset) return;
+
+      const now = Date.now();
+      if (now - (state.lastAutoBuyShopTime || 0) < getAutoBuyShopIntervalMs()) return;
+      state.lastAutoBuyShopTime = now;
+
+      const p = getShopPrices();
+      const candidates = [];
+      if (state.maxHandsPerRound < MAX_HANDS_CAP) candidates.push({ key: 'hands', cost: p.hands });
+      if (state.maxDiscardsPerHand < MAX_DISCARDS_CAP) candidates.push({ key: 'discards', cost: p.discards });
+      if (state.handSize < 10) candidates.push({ key: 'handSize', cost: p.handSize });
+      candidates.push({ key: 'randomCard', cost: p.randomCard });
+      if (p.classUnlock && state.purchases.classUnlockLevel < LOCKABLE_CLASS_SEQUENCE.length) {
+        candidates.push({ key: 'classUnlock', cost: p.classUnlock });
+      }
+      if (state.purchases.shinyChance < 9) candidates.push({ key: 'shinyChance', cost: p.shinyChance });
+      if (state.purchases.negativeChance < 1) candidates.push({ key: 'negativeChance', cost: p.negativeChance });
+      if (state.purchases.goldChance < 9) candidates.push({ key: 'goldChance', cost: p.goldChance });
+      if (state.purchases.rainbowChance < 4) candidates.push({ key: 'rainbowChance', cost: p.rainbowChance });
+      if (state.purchases.goldCraftReq < MAX_CRAFT_REQ_REDUCTIONS) candidates.push({ key: 'goldCraftReq', cost: p.goldCraftReq });
+      if (state.purchases.rainbowCraftReq < MAX_CRAFT_REQ_REDUCTIONS) candidates.push({ key: 'rainbowCraftReq', cost: p.rainbowCraftReq });
+
+      if (candidates.length === 0) return;
+      candidates.sort((a, b) => (a.cost.lt(b.cost) ? -1 : a.cost.gt(b.cost) ? 1 : 0));
+
+      const cheapest = candidates[0];
+      if (cheapest && D(state.points).gte(cheapest.cost)) {
+        buyShopUpgrade(cheapest.key);
       }
     }
 
@@ -6002,6 +6164,15 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         state.autoPlayBestEnabled = true;
         state.lastAutoPlayTime = Date.now();
         showBanner(`Upgraded Auto-Play Best Hand to Lv.${upg.autoPlayBestLevel} (${getAutoPlayBestIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
+      } else if (key === 'autoBuyShop' && upg.unlockTier1000 && (upg.autoBuyShopLevel || 0) < REBIRTH_AUTO_BUY_SHOP_COSTS.length) {
+        const lvl = upg.autoBuyShopLevel || 0;
+        const cost = REBIRTH_AUTO_BUY_SHOP_COSTS[lvl];
+        if (coins.lt(cost)) return;
+        state.rebirth.coins = coins.sub(cost);
+        upg.autoBuyShopLevel = lvl + 1;
+        state.autoBuyShopEnabled = true;
+        state.lastAutoBuyShopTime = Date.now();
+        showBanner(`Upgraded Auto-Buy Cheapest Shop Upgrade to Lv.${upg.autoBuyShopLevel} (${getAutoBuyShopIntervalSeconds().toFixed(1)}s interval — toggle in Settings)!`);
       } else if (key === 'unlockBuyMaxHands' && !upg.unlockBuyMaxHands) {
         const cost = D(5);
         if (coins.lt(cost)) return;
@@ -6258,6 +6429,22 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
           key: 'autoPlayBest'
         });
       }
+
+      const abLvl = upg.autoBuyShopLevel || 0;
+      const abMaxed = abLvl >= REBIRTH_AUTO_BUY_SHOP_COSTS.length;
+      const abCost = abMaxed ? null : REBIRTH_AUTO_BUY_SHOP_COSTS[abLvl];
+      const abCurSec = abLvl === 0 ? 'Off' : `${getAutoBuyShopIntervalSeconds().toFixed(1)}s`;
+      const abNextSec = abMaxed ? '0.5s' : `${Math.max(0.5, 5.0 - abLvl * 0.5).toFixed(1)}s`;
+      cards.push({
+        title: '🛒 Auto-Buy Cheapest Shop Upgrade',
+        badge: `Lv.${abLvl} / 10 (${abCurSec})`,
+        desc: abMaxed
+          ? 'Automatically attempts to buy the cheapest available Shop upgrade every 0.5 seconds (toggleable in Settings).'
+          : `Automatically attempts to buy the cheapest available Shop upgrade every ${abNextSec} (toggleable in Settings).`,
+        cost: abCost,
+        maxed: abMaxed,
+        key: 'autoBuyShop'
+      });
 
       // Buy Max Hand Levels (5 coins) -> Individual Hand Max (30 coins)
       cards.push({
@@ -8317,6 +8504,17 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         }
       }
 
+      const autoBuyShopRow = document.getElementById('settingsAutoBuyShopRow');
+      if (autoBuyShopRow) {
+        const unlocked = (upg.autoBuyShopLevel || 0) > 0;
+        autoBuyShopRow.classList.toggle('hidden', !unlocked);
+        if (unlocked) {
+          document.getElementById('settingsAutoBuyShopIntervalLabel').textContent = `${getAutoBuyShopIntervalSeconds().toFixed(1)}s`;
+          const abChk = document.getElementById('settingsAutoBuyShopToggle');
+          if (abChk) abChk.checked = Boolean(state.autoBuyShopEnabled);
+        }
+      }
+
       const handsSlider = document.getElementById('settingsActiveHandsSlider');
       handsSlider.max = state.maxHandsPerRound;
       handsSlider.value = state.activeHandsPerRound;
@@ -9130,6 +9328,7 @@ const BASE52_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
       msInitGame();
       setInterval(() => {
         tickAutoPlayBestHand();
+        tickAutoBuyShop();
       }, 200);
       setInterval(() => {
         if (!document.getElementById('autoRebirthModal').classList.contains('hidden')) {
