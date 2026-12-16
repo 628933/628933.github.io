@@ -2800,7 +2800,7 @@ img, video {
     const REBIRTH_AUTO_MERGE_ALL_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
     const REBIRTH_AUTO_BUY_GEM_COSTS = [D(2500), D(21250), D(125000), D(875000), D(4000000), D(50000000)];
     const REBIRTH_AUTO_BUY_GEM_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
-    const REBIRTH_AUTO_EQUIP_NEGATIVE_COST = D(500);
+    const REBIRTH_AUTO_EQUIP_NEGATIVE_COST = D(5150000);
     const REBIRTH_AUTO_BUY_HANDS_COSTS = [D(25), D(275), D(3250), D(42500), D(525000), D(9500000)];
     const REBIRTH_AUTO_BUY_HANDS_INTERVALS = [5.0, 4.0, 3.0, 2.0, 1.0, 0.1];
     const MAX_CUSTOM_GEM_BUY = 1000000;
@@ -3103,22 +3103,16 @@ img, video {
            if (!seen.has(key)) {
                const baseData = serializeCardData(c);
                baseData[0] = "";
-               const group = { data: baseData, idNums: [], count: 0 };
+               const group = { data: baseData, count: 0 };
                seen.set(key, group);
                grouped.push(group);
            }
            const group = seen.get(key);
            group.count += 1;
-           if (typeof c.id === 'string' && c.id.startsWith('card_')) {
-               const num = parseInt(c.id.slice(5), 10);
-               if (!Number.isNaN(num)) group.idNums.push(num);
-           }
       });
       return grouped.map(g => {
-           const compressedIds = compressIdArray(g.idNums);
-           g.data[0] = compressedIds;
-           const expandedIdCount = compressedIds ? decompressIdArray(compressedIds).length : 0;
-           if (g.count > Math.max(1, expandedIdCount)) {
+           g.data[0] = ""; // We don't save IDs anymore to save massive space
+           if (g.count > 1) {
                g.data[7] = g.count;
            }
            return g.data;
@@ -3133,18 +3127,19 @@ img, video {
               expanded.push(item);
               continue;
           }
+          const explicitCount = Number(item[7]) || 1;
+          // Legacy check: if item[0] has IDs, we might have multiple. But now we default to explicitCount.
           const rawId = item[0] != null ? String(item[0]).trim() : '';
-          let ids = [];
+          let idCount = 0;
           if (rawId.includes('-') || rawId.includes(',')) {
-              ids = decompressIdArray(rawId);
+              idCount = decompressIdArray(rawId).length;
           } else if (rawId) {
-              ids = [!rawId.startsWith('card_') && /^\d+$/.test(rawId) ? 'card_' + rawId : rawId];
+              idCount = 1;
           }
-          const explicitCount = Number(item[7]) || 0;
-          const totalCount = Math.max(1, ids.length, explicitCount);
+          const totalCount = Math.max(1, idCount, explicitCount);
           for (let i = 0; i < totalCount; i++) {
               const copy = item.slice(0, 7);
-              copy[0] = ids[i] || `card_${uidCounter++}`;
+              copy[0] = `card_${uidCounter++}`;
               expanded.push(copy);
           }
       }
@@ -4253,7 +4248,7 @@ img, video {
     function getNegativeEquippedCount() {
       let count = 0;
       for (let i = 0; i < state.equippedGems.length; i++) {
-        if (isGemNegative(state.equippedGems[i])) count++;
+        if (state.equippedGems[i] && isGemNegative(state.equippedGems[i])) count += (state.equippedGems[i].count || 1);
       }
       return count;
     }
@@ -4272,7 +4267,7 @@ img, video {
       if (isGemShiny(gem)) scale *= 2.5;
       if (gem.mutation === 'GOLD') scale *= 2.5;
       else if (gem.mutation === 'RAINBOW') scale *= 6.25;
-      return scale;
+      return scale * (gem.count || 1);
     }
 
     function recordGemDiscovery(gem) {
@@ -5424,15 +5419,26 @@ img, video {
 
     function reconcilePedestalSlots() {
       const targetTotal = getTotalEffectivePedestalSlots();
-      while (state.equippedGems.length < targetTotal) {
-        state.equippedGems.push(null);
+      let currentSlotsUsed = 0;
+      for (const g of state.equippedGems) {
+          if (g) currentSlotsUsed += (g.count || 1);
+          else currentSlotsUsed += 1;
       }
-      while (state.equippedGems.length > targetTotal) {
+      
+      // If we are under target, add empty slots.
+      while (currentSlotsUsed < targetTotal) {
+        state.equippedGems.push(null);
+        currentSlotsUsed++;
+      }
+      
+      // If we are over target (due to uneven unequip or upgrade), remove empty slots from the end.
+      while (currentSlotsUsed > targetTotal) {
         const trailingNullIdx = state.equippedGems.lastIndexOf(null);
         if (trailingNullIdx !== -1) {
           state.equippedGems.splice(trailingNullIdx, 1);
+          currentSlotsUsed--;
         } else {
-          break;
+          break; // Cannot remove more without unequipping gems
         }
       }
     }
@@ -5440,7 +5446,23 @@ img, video {
     function equipGemFromInventory(gemId) {
       const stack = state.gemInventory.find(g => g.id === gemId);
       if (!stack) return;
+      
       const emptySlot = state.equippedGems.findIndex(s => s === null);
+      
+      // Look for existing identical gem to stack with
+      const matchingEqIdx = state.equippedGems.findIndex(g => g && g.typeId === stack.typeId && g.tier === stack.tier && g.mutation === stack.mutation && (g.effects || []).join(',') === (stack.effects || []).join(','));
+      
+      if (matchingEqIdx !== -1 && emptySlot !== -1 && emptySlot > matchingEqIdx) {
+          // We have space to increment an existing stack
+          const singleGem = consumeOneFromInventoryStack(gemId);
+          if (!singleGem) return;
+          state.equippedGems[matchingEqIdx].count = (state.equippedGems[matchingEqIdx].count || 1) + 1;
+          state.equippedGems.splice(emptySlot, 1); // remove an empty slot to balance
+          reconcilePedestalSlots();
+          renderAll(false);
+          return;
+      }
+
       if (emptySlot !== -1) {
         const singleGem = consumeOneFromInventoryStack(gemId);
         if (!singleGem) return;
@@ -5449,10 +5471,18 @@ img, video {
         renderAll(false);
         return;
       }
+      
       if (isGemNegative(stack)) {
-        const singleGem = consumeOneFromInventoryStack(gemId);
-        if (!singleGem) return;
-        state.equippedGems.push(singleGem);
+        // Negative gems give their own slot, so they can always be stacked or added
+        if (matchingEqIdx !== -1) {
+            const singleGem = consumeOneFromInventoryStack(gemId);
+            if (!singleGem) return;
+            state.equippedGems[matchingEqIdx].count = (state.equippedGems[matchingEqIdx].count || 1) + 1;
+        } else {
+            const singleGem = consumeOneFromInventoryStack(gemId);
+            if (!singleGem) return;
+            state.equippedGems.push(singleGem);
+        }
         reconcilePedestalSlots();
         renderAll(false);
         return;
@@ -5463,8 +5493,15 @@ img, video {
     function unequipPedestal(slotIdx) {
       const gem = state.equippedGems[slotIdx];
       if (!gem) return;
-      state.equippedGems[slotIdx] = null;
-      addGemToInventory(gem, 1);
+      if ((gem.count || 1) > 1) {
+          gem.count -= 1;
+          addGemToInventory(gem, 1);
+          // Need to add an empty slot back to represent the freed space
+          state.equippedGems.push(null);
+      } else {
+          state.equippedGems[slotIdx] = null;
+          addGemToInventory(gem, 1);
+      }
       applyInventoryCheckboxSort();
       reconcilePedestalSlots();
       if (state.ui.refineTargetGemId === gem.id) {
@@ -8326,6 +8363,18 @@ img, video {
         cost: abgCost,
         maxed: abgMaxed,
         key: 'autoBuyGem'
+      });
+
+
+      cards.push({
+        title: '🌑 Auto-Equip All Negative Gemstones',
+        badge: upg.unlockAutoEquipNegative ? 'UNLOCKED' : '5.15M Coins',
+        desc: 'Unlocks a toggle to automatically equip all Negative gemstones from your inventory into your pedestals every 0.1s. Requires Auto-Equip Gemstone Lv.6 and Double Negative Odds.',
+        cost: D(5150000),
+        maxed: upg.unlockAutoEquipNegative,
+        locked: ((upg.autoEquipGemLevel || 0) < 6) || !upg.doubleNegative,
+        lockLabel: '🔒 Req. Auto-Equip Lv.6 & Double Neg',
+        key: 'unlockAutoEquipNegative'
       });
 
       // Buy Max Hand Levels (5 coins) -> Individual Hand Max (30 coins)
